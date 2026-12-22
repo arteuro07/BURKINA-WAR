@@ -210,7 +210,7 @@ const soldierToQuaternius={
 };
 async function loadCombatAnimationLibrary(targetRoot){
  const targetMesh=[];targetRoot.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)targetMesh.push(o);});
- if(!targetMesh.length){diag().textContent='ANIMATIONS : squelette cible introuvable';return;}
+ if(!targetMesh.length){document.querySelector('#modeldiag').textContent='ANIMATIONS : squelette cible introuvable';return;}
  const target=targetMesh[0];
  try{
   const base=await soldierLoader.loadAsync('./assets/animations/kinemiq-cc0/GLB/KinemIQ_Mannequin.glb');
@@ -237,9 +237,9 @@ async function loadCombatAnimationLibrary(targetRoot){
   retargetedAnimationsReady=loaded>0;
   // Réutiliser les clips retargetés sur les copies ennemies du même rig.
   for(const t of targets){if(!t.enemyMixer)continue;for(const a of playerActions){if(a.imported&&!t.enemyActions.some(x=>x.name===a.name)){t.enemyActions.push({name:a.name,action:t.enemyMixer.clipAction(a.clip)});}}}
-  diag().textContent='SOLDAT ANIMÉ · '+loaded+'/'+combatAnimationFiles.length+' clips retargetés · '+failed+' ignorés · CC0';
+  document.querySelector('#modeldiag').textContent='SOLDAT ANIMÉ · '+loaded+'/'+combatAnimationFiles.length+' clips retargetés · '+failed+' ignorés · CC0';
   setPlayerAnimation('idle');
- }catch(err){diag().textContent='ANIMATIONS CC0 : '+String(err.message||err).slice(0,110);}
+ }catch(err){document.querySelector('#modeldiag').textContent='ANIMATIONS CC0 : '+String(err.message||err).slice(0,110);}
 }
 function attachEnemySoldiers(source,clips){
  for(const t of targets){if(t.enemyVisual)continue;
