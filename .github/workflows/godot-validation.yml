@@ -20,6 +20,9 @@ jobs:
           version: 4.3.0
           use-dotnet: false
 
+      - name: Validate Burkina Faso administrative data
+        run: python3 tools/validate_burkina_admin.py
+
       - name: Import project
         run: godot --headless --editor --path . --quit
 
