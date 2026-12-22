@@ -2,6 +2,7 @@ extends CanvasLayer
 
 @export var player_path: NodePath = NodePath("../Player")
 var player: CharacterBody3D
+var aiming := false
 
 func _ready() -> void:
 	player = get_node_or_null(player_path)
@@ -47,11 +48,20 @@ func _build_controls() -> void:
 
 	var jump := _button("SAUT", Vector2(viewport_size.x - unit * 3.2, viewport_size.y - unit - 24), Vector2(unit * 1.25, unit))
 	var sprint := _button("COURSE", Vector2(viewport_size.x - unit * 2.0 - 20, viewport_size.y - unit * 2.25 - 32), Vector2(unit * 1.45, unit * 0.8))
+	var aim := _button("VISÉE", Vector2(viewport_size.x - unit * 3.2, viewport_size.y - unit * 2.15 - 32), Vector2(unit * 1.35, unit * 0.8))
 	var fire := _button("TIR", Vector2(viewport_size.x - unit * 1.65 - 20, viewport_size.y - unit - 24), Vector2(unit * 1.25, unit))
 	jump.button_down.connect(_set_action.bind("jump", true))
 	sprint.button_down.connect(_set_action.bind("sprint", true))
 	sprint.button_up.connect(_set_action.bind("sprint", false))
 	fire.button_down.connect(_fire)
+	aim.button_down.connect(_toggle_aim)
+	var reticle := Label.new()
+	reticle.text = "+"
+	reticle.add_theme_font_size_override("font_size", 28)
+	reticle.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55, 0.95))
+	reticle.position = viewport_size * 0.5 - Vector2(8, 18)
+	reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(reticle)
 
 func _bind_hold(button: Button, action: String) -> void:
 	button.button_down.connect(_set_action.bind(action, true))
@@ -68,3 +78,9 @@ func _set_action(action: String, pressed: bool) -> void:
 func _fire() -> void:
 	if player != null:
 		player.mobile_fire()
+
+func _toggle_aim() -> void:
+	if player == null:
+		return
+	aiming = not aiming
+	player.set_aiming(aiming)
