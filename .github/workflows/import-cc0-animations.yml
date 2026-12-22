@@ -47,6 +47,18 @@ jobs:
           open('preview/assets/animations/kinemiq-cc0/animation_manifest.json','w').write(json.dumps({'license':'CC0-1.0','source':'https://github.com/Kinemiq/free-game-animations','files':out},indent=2))
           print('GLB_COUNT',len(out))
           for x in out: print(x['file'], 'bones',len(x['bones']),'clips',x['clips'])
+          soldier='preview/assets/models/infantry-soldier.glb'
+          if os.path.exists(soldier):
+              b=open(soldier,'rb').read()
+              n,typ=struct.unpack_from('<I4s',b,12)
+              doc=json.loads(b[20:20+n].decode('utf-8'))
+              nodes=doc.get('nodes',[])
+              skins=doc.get('skins',[])
+              report={'nodes':[x.get('name','') for x in nodes if x.get('name')],'skins':[]}
+              for sk in skins:
+                  report['skins'].append([nodes[i].get('name','') for i in sk.get('joints',[])])
+              open('preview/assets/animations/kinemiq-cc0/soldier_rig_report.json','w').write(json.dumps(report,indent=2))
+              print('SOLDIER_RIG',json.dumps(report))
           PY
           python /tmp/inspect.py
           test "$(find preview/assets/animations/kinemiq-cc0/GLB -iname '*.glb' | wc -l)" -ge 30
