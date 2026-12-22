@@ -53,7 +53,7 @@ func _build_camera() -> void:
 
 	camera = Camera3D.new()
 	camera.current = true
-	camera.position = Vector3(0, 0, camera_distance)
+	camera.position = Vector3.ZERO
 	spring_arm.add_child(camera)
 	camera_pivot.rotation.x = camera_pitch
 
@@ -96,7 +96,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
+	var move_basis := Basis(Vector3.UP, camera_yaw)
+	var direction := (move_basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
 	var speed := sprint_speed if Input.is_action_pressed("sprint") else move_speed
 	if direction:
 		velocity.x = direction.x * speed
