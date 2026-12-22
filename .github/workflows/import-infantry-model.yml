@@ -1,0 +1,40 @@
+name: Import verified infantry soldier model
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/import-infantry-model.yml"
+permissions:
+  contents: write
+jobs:
+  import-model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download official GLB
+        run: |
+          mkdir -p preview/assets/models
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://vinish-models.pages.dev/soldiers/infantry-soldier.glb" \
+            -o preview/assets/models/infantry-soldier.glb
+          test "$(stat -c%s preview/assets/models/infantry-soldier.glb)" -gt 500000
+          python3 - <<'PY'
+          import struct
+          p='preview/assets/models/infantry-soldier.glb'
+          with open(p,'rb') as f:
+              h=f.read(12)
+          magic,version,length=struct.unpack('<4sII',h)
+          assert magic==b'glTF' and version==2, (magic,version)
+          import os
+          assert length==os.path.getsize(p), (length,os.path.getsize(p))
+          print('Valid GLB 2.0:',length,'bytes')
+          PY
+      - name: Commit verified model
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview/assets/models/infantry-soldier.glb
+          git commit -m "assets: vendor verified Vinish infantry soldier GLB"
+          git push
