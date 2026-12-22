@@ -108,7 +108,6 @@ func _spawn_glb(path: String, position: Vector3, scale_value: float = 1.0, yaw_d
 func _build_imported_asset_showcase() -> void:
 	# First visual integration pass. These are lightweight CC0 GLB scenes.
 	# Imported models are visual-only for now; gameplay collision/animation comes next.
-	_spawn_glb("res://assets/imported/characters/q-toonshooter-character-soldier.glb", Vector3(5.0, 0.0, -13.0), 1.0, 180.0)
 	_spawn_glb("res://assets/imported/vehicles/k-car-truck.glb", Vector3(31.0, 0.0, 12.0), 1.4, -90.0)
 	_spawn_glb("res://assets/imported/nature/k-nature-tree-palm.glb", Vector3(-28.0, 0.0, 12.0), 1.6)
 	_spawn_glb("res://assets/imported/nature/k-nature-plant-bush.glb", Vector3(-24.0, 0.0, 8.0), 1.8)
