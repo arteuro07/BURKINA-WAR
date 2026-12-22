@@ -50,3 +50,7 @@ Remplacer progressivement les primitives et assets cartoon par des modèles réa
 - La détection de tir inclut désormais les meshes des soldats ennemis clonés.
 - Ce mécanisme est une première étape de validation visuelle; il ne constitue pas encore un système complet d'animation de combat ni une attache d'arme aux mains.
 - Les animaux, armes procédurales, bâtiments et végétation de la preview restent à remplacer par lots validés.
+
+
+## Attribution intégrée à la preview
+- Infantry Soldier — vinish.dev, https://vinish.dev/free-3d-models/soldiers — CC BY 4.0. Modèle utilisé comme personnage joueur et base des clones ennemis dans la preview; adaptation d'échelle et intégration Three.js.
