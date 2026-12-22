@@ -26,7 +26,7 @@
 #roll{right:220px;bottom:112px;width:46px;height:46px;border-color:#b9c6a0;background:#263027d9;font-size:9px}
 #weapon{right:220px;bottom:42px;width:46px;height:46px;border-color:#d6b35f;background:#3b321bd9;font-size:9px}
 #help{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#fff9;text-shadow:0 1px 4px #000;white-space:nowrap;pointer-events:none}
-#stats{position:fixed;right:12px;top:65px;text-align:right;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.7;pointer-events:none}
+#stats{position:fixed;right:12px;top:65px;text-align:right;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.7;pointer-events:none}\n#modeldiag{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);max-width:94vw;padding:5px 8px;border:1px solid #ffffff30;border-radius:6px;background:#101810c9;color:#e8e4d5;font-size:9px;line-height:1.35;text-align:center;pointer-events:none;white-space:normal}
 @media(hover:hover) and (pointer:fine){#joy,.action{opacity:.35}#help{bottom:12px}}
 </style>
 </head>
@@ -35,7 +35,7 @@
 <div id="top"><div><div class="brand"><b>BURKINA</b> WAR</div><div class="sub">OPEN WORLD · BUILD 0.8.0 · ARSENAL</div></div><div class="pill" id="state">CHARGEMENT DU MONDE</div></div>
 <div id="mission"><strong>MISSION 01 · ZONE D'ENTRAÎNEMENT</strong>Neutralise les cinq adversaires. Ils peuvent te repérer, avancer vers toi et t'infliger des dégâts à courte portée.</div>
 <div id="stats">CIBLES : <b id="score">0 / 5</b><br>VIE : <b id="health">100 %</b><br>MUNITIONS : <b id="ammo">12 / 48</b></div>
-<div id="cross"></div><div id="toast"></div>
+<div id="cross"></div><div id="toast"></div><div id="modeldiag">MODÈLE : ANALYSE EN COURS…</div>
 <div id="controls"><div id="joy"><div id="nub"></div></div><button class="action" id="fire">TIR</button><button class="action" id="run">SPRINT</button><button class="action" id="jump">SAUT</button><button class="action" id="reload">RECH.</button><button class="action" id="crouch">BAS</button><button class="action" id="aim">VISÉE</button><button class="action" id="roll">ROULADE</button><button class="action" id="weapon">ARME</button></div>
 <div id="help">JOYSTICK : DÉPLACER · VISÉE : ZOOM · Q : ROULADE</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -110,11 +110,15 @@ buildWeapon(weaponIndex);
 function switchWeapon(){saveWeaponAmmo();weaponIndex=(weaponIndex+1)%weaponNames.length;loadWeaponAmmo();buildWeapon(weaponIndex);document.querySelector('#weapon').textContent=weaponNames[weaponIndex];updateAmmo();toast('ARME : '+weaponNames[weaponIndex]);}
 document.querySelector('#weapon').textContent=weaponNames[weaponIndex];
 let playerMixer=null,playerActions=[],activePlayerAction=null,playerModel=null,playerMoving=false,playerAnimTime=0;
+const modelDiagnostics={bones:[],clips:[],rightArm:[],leftArm:[],hands:[]};
 new GLTFLoader().load('https://raw.githubusercontent.com/arteuro07/BURKINA-WAR/main/assets/imported/characters/q-toonshooter-character-soldier.glb',g=>{
  player.remove(fallback);const obj=g.scene;const b=new THREE.Box3().setFromObject(obj);const size=b.getSize(new THREE.Vector3());obj.scale.setScalar(1.8/Math.max(size.y,.01));const bb=new THREE.Box3().setFromObject(obj);obj.position.y=-bb.min.y;player.add(obj);playerModel=obj;
+ obj.traverse(o=>{if(o.isBone){const name=o.name||'bone';modelDiagnostics.bones.push(name);const k=name.toLowerCase();if(/right|_r|\.r/.test(k)&&/arm|shoulder|elbow|hand|wrist/.test(k))modelDiagnostics.rightArm.push(name);if(/left|_l|\.l/.test(k)&&/arm|shoulder|elbow|hand|wrist/.test(k))modelDiagnostics.leftArm.push(name);if(/hand|wrist/.test(k))modelDiagnostics.hands.push(name);}});
+ modelDiagnostics.clips=(g.animations||[]).map(c=>c.name);
  if(g.animations&&g.animations.length){playerMixer=new THREE.AnimationMixer(obj);playerActions=g.animations.map(clip=>({clip,action:playerMixer.clipAction(clip),name:clip.name.toLowerCase()}));const idle=playerActions.find(a=>/idle|stand|breath/.test(a.name))||playerActions[0];if(idle){idle.action.play();activePlayerAction=idle;}}
- document.querySelector('#state').textContent=g.animations?.length?'PERSONNAGE ANIMÉ':'MONDE CHARGÉ';
-},undefined,()=>{document.querySelector('#state').textContent='MODE PERSONNAGE SECOURS'});
+ const diag=document.querySelector('#modeldiag');const boneCount=modelDiagnostics.bones.length,clipCount=modelDiagnostics.clips.length;const armInfo='bras D '+modelDiagnostics.rightArm.length+' / G '+modelDiagnostics.leftArm.length;const handInfo=modelDiagnostics.hands.length?'mains '+modelDiagnostics.hands.join(', '):'mains non détectées';const clipInfo=clipCount?'clips '+modelDiagnostics.clips.join(', '):'aucun clip intégré';diag.textContent='SQUELETTE : '+boneCount+' os · '+armInfo+' · '+handInfo+' · '+clipInfo;
+ document.querySelector('#state').textContent=clipCount?'ANIMATIONS GLB DÉTECTÉES':'MODÈLE 3D CHARGÉ';
+},undefined,()=>{document.querySelector('#state').textContent='MODE PERSONNAGE SECOURS';document.querySelector('#modeldiag').textContent='MODÈLE GLB INDISPONIBLE · PERSONNAGE DE SECOURS'});
 function setPlayerAnimation(moving,fast=false){
  if(!playerMixer||!playerActions.length)return;
  const wanted=moving?(fast?playerActions.find(a=>/run|sprint/.test(a.name)):playerActions.find(a=>/walk|run|move/.test(a.name))):playerActions.find(a=>/idle|stand|breath/.test(a.name));
