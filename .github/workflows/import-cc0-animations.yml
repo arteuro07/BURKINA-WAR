@@ -13,21 +13,48 @@ jobs:
       - uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Download and verify CC0 GLB animation pack
+      - name: Download, verify, flatten and inspect CC0 GLB animations
         run: |
           set -euo pipefail
-          mkdir -p preview/assets/animations/kinemiq-cc0
+          mkdir -p preview/assets/animations/kinemiq-cc0/GLB
           curl -fL --retry 3 'https://github.com/Kinemiq/free-game-animations/releases/download/v1.0/KinemIQ_Free_Animations_CC0_GLB.zip' -o /tmp/animations.zip
           echo '64ca5ab4a92c9da079c5e88ca509391b0a58a24ccf2a1307b16e2f0fc6b23ffc  /tmp/animations.zip' | sha256sum -c -
-          unzip -o /tmp/animations.zip -d /tmp/animations
-          find /tmp/animations -type f -maxdepth 4 -printf '%p %s bytes\n' | sort
-          find /tmp/animations -type f \( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.bin' -o -iname '*.png' -o -iname '*.jpg' -o -iname 'readme*' -o -iname 'license*' \) -exec cp --parents '{}' preview/assets/animations/kinemiq-cc0/ \;
-          test "$(find preview/assets/animations/kinemiq-cc0 -iname '*.glb' | wc -l)" -ge 1
+          rm -rf /tmp/animations
+          unzip -q /tmp/animations.zip -d /tmp/animations
+          find /tmp/animations -type f -iname '*.glb' -exec cp '{}' preview/assets/animations/kinemiq-cc0/GLB/ \;
+          cp /tmp/animations/README.txt preview/assets/animations/kinemiq-cc0/README.txt
+          cat > /tmp/inspect.py <<'PY'
+          import json,struct,glob,os
+          out=[]
+          for p in sorted(glob.glob('preview/assets/animations/kinemiq-cc0/GLB/*.glb')):
+              b=open(p,'rb').read()
+              magic,version,total=struct.unpack_from('<4sII',b,0)
+              n,typ=struct.unpack_from('<I4s',b,12)
+              doc=json.loads(b[20:20+n].decode('utf-8'))
+              nodes=doc.get('nodes',[])
+              skins=doc.get('skins',[])
+              bone_names=[]
+              for sk in skins:
+                  bone_names += [nodes[i].get('name','') for i in sk.get('joints',[])]
+              clips=[]
+              for a in doc.get('animations',[]):
+                  names=[]
+                  for ch in a.get('channels',[]):
+                      ni=ch.get('target',{}).get('node')
+                      if ni is not None and ni<len(nodes): names.append(nodes[ni].get('name',''))
+                  clips.append({'name':a.get('name',''), 'tracks':len(a.get('channels',[])), 'targets':sorted(set(names))})
+              out.append({'file':os.path.basename(p),'bytes':len(b),'bones':bone_names,'clips':clips})
+          open('preview/assets/animations/kinemiq-cc0/animation_manifest.json','w').write(json.dumps({'license':'CC0-1.0','source':'https://github.com/Kinemiq/free-game-animations','files':out},indent=2))
+          print('GLB_COUNT',len(out))
+          for x in out: print(x['file'], 'bones',len(x['bones']),'clips',x['clips'])
+          PY
+          python /tmp/inspect.py
+          test "$(find preview/assets/animations/kinemiq-cc0/GLB -iname '*.glb' | wc -l)" -ge 30
           du -sh preview/assets/animations/kinemiq-cc0
-      - name: Commit imported animations
+      - name: Commit imported animation library
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add preview/assets/animations/kinemiq-cc0
-          git commit -m 'assets: import verified CC0 humanoid animation library' || exit 0
+          git add -A preview/assets/animations/kinemiq-cc0
+          git commit -m 'assets: normalize and inspect CC0 soldier animation library' || exit 0
           git push
