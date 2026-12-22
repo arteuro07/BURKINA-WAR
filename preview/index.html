@@ -143,7 +143,7 @@ function updateProceduralRig(dt,state,now){
 const enemyVisualMixers=[];
 const soldierLoader=new GLTFLoader();
 soldierLoader.setMeshoptDecoder(MeshoptDecoder);
-soldierLoader.load('https://vinish-models.pages.dev/soldiers/infantry-soldier.glb',g=>{
+soldierLoader.load('./assets/models/infantry-soldier.glb',g=>{
  player.remove(fallback);const obj=g.scene;const b=new THREE.Box3().setFromObject(obj);const size=b.getSize(new THREE.Vector3());obj.scale.setScalar(1.8/Math.max(size.y,.01));const bb=new THREE.Box3().setFromObject(obj);obj.position.y=-bb.min.y;player.add(obj);playerModel=obj;
  cacheProceduralRig(obj);attachEnemySoldiers(obj,g.animations||[]);attachWeaponToSkeleton(obj);
  obj.traverse(o=>{const name=o.name||'mesh';const k=name.toLowerCase();if(o.isMesh){modelDiagnostics.meshes.push(name);if(/weapon|gun|rifle|shotgun|pistol|sniper|firearm|blaster/.test(k)){o.visible=false;modelDiagnostics.hiddenProps.push(name);}}if(o.isBone){modelDiagnostics.bones.push(name);if(/right|_r|\\.r/.test(k)&&/arm|shoulder|elbow|hand|wrist/.test(k))modelDiagnostics.rightArm.push(name);if(/left|_l|\\.l/.test(k)&&/arm|shoulder|elbow|hand|wrist/.test(k))modelDiagnostics.leftArm.push(name);if(/hand|wrist/.test(k))modelDiagnostics.hands.push(name);}});
