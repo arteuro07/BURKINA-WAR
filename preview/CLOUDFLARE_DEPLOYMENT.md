@@ -2,4 +2,4 @@
 
 Hosted on Cloudflare Pages. Preview root: `/preview`.
 
-Automatic deployment is enabled from the main branch.
+Automatic production deployments run from the `main` branch.
