@@ -133,8 +133,8 @@ function setPlayerAnimation(moving,fast=false){
 function attachEnemySoldiers(source,clips){
  for(const t of targets){if(t.enemyVisual)continue;
   t.body.visible=false;t.head.visible=false;t.arms.forEach(a=>a.visible=false);
-  const clone=SkeletonUtils.clone(source);clone.position.copy(source.position);clone.scale.copy(source.scale);clone.rotation.y=Math.PI;
-  clone.traverse(n=>{if(n.isMesh){n.castShadow=false;n.receiveShadow=false;if(n.material){n.material=n.material.clone();if(n.material.color)n.material.color.multiplyScalar(.72);}}});
+  const clone=SkeletonUtils.clone(source);clone.position.copy(source.position);clone.scale.copy(source.scale);
+  clone.traverse(n=>{if(n.isMesh){enemyMeshes.push(n);n.castShadow=false;n.receiveShadow=false;if(n.material){n.material=n.material.clone();if(n.material.color)n.material.color.multiplyScalar(.72);}}});
   t.group.add(clone);t.enemyVisual=clone;
   if(clips.length){const mixer=new THREE.AnimationMixer(clone);const actions=clips.map(clip=>({name:clip.name.toLowerCase(),action:mixer.clipAction(clip)}));const idle=actions.find(a=>/idle|stand|breath/.test(a.name))||actions[0];if(idle){idle.action.play();t.enemyAction=idle;}t.enemyMixer=mixer;t.enemyActions=actions;enemyVisualMixers.push(mixer);}
  }
