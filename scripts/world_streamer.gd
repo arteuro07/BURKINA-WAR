@@ -61,6 +61,28 @@ func _create_sector(coord: Vector2i, detailed: bool) -> Node3D:
 	sector.name = "Sector_%d_%d" % [coord.x, coord.y]
 	sector.position = Vector3(coord.x * chunk_size, 0.0, coord.y * chunk_size)
 	add_child(sector)
+
+	# Each sector owns its terrain mesh. Collision is only enabled for the
+	# detailed ring; outer rings are visual-only until they move closer.
+	var terrain := MeshInstance3D.new()
+	var terrain_mesh := PlaneMesh.new()
+	terrain_mesh.size = Vector2(chunk_size, chunk_size)
+	terrain.mesh = terrain_mesh
+	var terrain_material := StandardMaterial3D.new()
+	terrain_material.albedo_color = Color(0.48, 0.38, 0.20)
+	terrain_material.roughness = 1.0
+	terrain.material_override = terrain_material
+	sector.add_child(terrain)
+	if detailed:
+		var ground_body := StaticBody3D.new()
+		var ground_collision := CollisionShape3D.new()
+		var ground_shape := BoxShape3D.new()
+		ground_shape.size = Vector3(chunk_size, 0.5, chunk_size)
+		ground_collision.shape = ground_shape
+		ground_collision.position.y = -0.25
+		ground_body.add_child(ground_collision)
+		sector.add_child(ground_body)
+
 	var rng := RandomNumberGenerator.new()
 	rng.seed = abs(hash(coord)) + 1
 	if detailed:
