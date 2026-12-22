@@ -150,9 +150,14 @@ func _fire_test_ray() -> void:
 	if not hit.is_empty():
 		var collider: Object = hit.get("collider")
 		if collider is Node and collider.is_in_group("training_target"):
-			var target_name := (collider as Node).name
-			shot_feedback.emit(true, target_name)
-			print("BURKINA WAR | cible touchée : ", target_name)
+			var target_node := collider as Node
+			var target_name := target_node.name
+			if target_node.has_method("register_hit") and target_node.register_hit():
+				shot_feedback.emit(true, target_name)
+				print("BURKINA WAR | cible touchée : ", target_name)
+			else:
+				shot_feedback.emit(false, "")
+				print("BURKINA WAR | cible déjà neutralisée")
 		else:
 			shot_feedback.emit(false, "")
 			print("BURKINA WAR | impact sur le décor")
