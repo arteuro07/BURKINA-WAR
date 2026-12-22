@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/mobile_hud.gd" id="3_hud"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
@@ -19,3 +20,6 @@ environment = SubResource("Environment_world")
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 1.1, 0)
 script = ExtResource("2_player")
+
+[node name="MobileHUD" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")
