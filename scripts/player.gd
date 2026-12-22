@@ -12,6 +12,8 @@ var camera_pitch := -0.22
 var camera_pivot: Node3D
 var spring_arm: SpringArm3D
 var camera: Camera3D
+var mobile_input := Vector2.ZERO
+var mobile_sprinting := false
 
 func _ready() -> void:
 	_build_character()
@@ -89,6 +91,25 @@ func _rotate_camera(delta: Vector2) -> void:
 	camera_pitch = clamp(camera_pitch - delta.y * mouse_sensitivity, -0.85, 0.25)
 	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
 
+func set_mobile_action(action: String, pressed: bool) -> void:
+	match action:
+		"move_forward":
+			mobile_input.y = -1.0 if pressed else (0.0 if mobile_input.y < 0.0 else mobile_input.y)
+		"move_back":
+			mobile_input.y = 1.0 if pressed else (0.0 if mobile_input.y > 0.0 else mobile_input.y)
+		"move_left":
+			mobile_input.x = -1.0 if pressed else (0.0 if mobile_input.x < 0.0 else mobile_input.x)
+		"move_right":
+			mobile_input.x = 1.0 if pressed else (0.0 if mobile_input.x > 0.0 else mobile_input.x)
+		"sprint":
+			mobile_sprinting = pressed
+		"jump":
+			if pressed and is_on_floor():
+				velocity.y = jump_velocity
+
+func mobile_fire() -> void:
+	_fire_test_ray()
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -96,9 +117,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if mobile_input.length_squared() > 0.0:
+		input_vector = mobile_input.normalized()
 	var move_basis := Basis(Vector3.UP, camera_yaw)
 	var direction := (move_basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
-	var speed := sprint_speed if Input.is_action_pressed("sprint") else move_speed
+	var speed := sprint_speed if Input.is_action_pressed("sprint") or mobile_sprinting else move_speed
 	if direction:
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
