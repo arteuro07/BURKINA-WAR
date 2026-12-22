@@ -24,6 +24,7 @@
 #crouch{right:162px;bottom:42px;width:48px;height:48px;border-color:#b9c6a0;background:#263027d9;font-size:9px}
 #aim{right:166px;bottom:112px;width:46px;height:46px;border-color:#e0b34f;background:#49371dd9;font-size:9px}
 #roll{right:220px;bottom:112px;width:46px;height:46px;border-color:#b9c6a0;background:#263027d9;font-size:9px}
+#weapon{right:220px;bottom:42px;width:46px;height:46px;border-color:#d6b35f;background:#3b321bd9;font-size:9px}
 #help{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#fff9;text-shadow:0 1px 4px #000;white-space:nowrap;pointer-events:none}
 #stats{position:fixed;right:12px;top:65px;text-align:right;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:11px;line-height:1.7;pointer-events:none}
 @media(hover:hover) and (pointer:fine){#joy,.action{opacity:.35}#help{bottom:12px}}
@@ -31,11 +32,11 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="top"><div><div class="brand"><b>BURKINA</b> WAR</div><div class="sub">OPEN WORLD · BUILD 0.6.0 · COMBAT</div></div><div class="pill" id="state">CHARGEMENT DU MONDE</div></div>
+<div id="top"><div><div class="brand"><b>BURKINA</b> WAR</div><div class="sub">OPEN WORLD · BUILD 0.7.0 · ARMES</div></div><div class="pill" id="state">CHARGEMENT DU MONDE</div></div>
 <div id="mission"><strong>MISSION 01 · ZONE D'ENTRAÎNEMENT</strong>Neutralise les cinq adversaires. Ils peuvent te repérer, avancer vers toi et t'infliger des dégâts à courte portée.</div>
 <div id="stats">CIBLES : <b id="score">0 / 5</b><br>VIE : <b id="health">100 %</b><br>MUNITIONS : <b id="ammo">12 / 48</b></div>
 <div id="cross"></div><div id="toast"></div>
-<div id="controls"><div id="joy"><div id="nub"></div></div><button class="action" id="fire">TIR</button><button class="action" id="run">SPRINT</button><button class="action" id="jump">SAUT</button><button class="action" id="reload">RECH.</button><button class="action" id="crouch">BAS</button><button class="action" id="aim">VISÉE</button><button class="action" id="roll">ROULADE</button></div>
+<div id="controls"><div id="joy"><div id="nub"></div></div><button class="action" id="fire">TIR</button><button class="action" id="run">SPRINT</button><button class="action" id="jump">SAUT</button><button class="action" id="reload">RECH.</button><button class="action" id="crouch">BAS</button><button class="action" id="aim">VISÉE</button><button class="action" id="roll">ROULADE</button><button class="action" id="weapon">ARME</button></div>
 <div id="help">JOYSTICK : DÉPLACER · VISÉE : ZOOM · Q : ROULADE</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -86,6 +87,28 @@ for(let i=0;i<5;i++){const b=new THREE.Group();const wingmat=mat(0x302f26);const
 // Personnage : modèle GLB réel, capsule de secours si indisponible.
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,18);
 const fallback=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.95,4,7),mat(0x354b34));fallback.position.y=1;player.add(fallback);
+// Arme portée par le personnage : géométrie légère, indépendante du modèle GLB.
+const weaponRoot=new THREE.Group();weaponRoot.position.set(.32,1.12,.34);weaponRoot.rotation.x=-.04;player.add(weaponRoot);
+let weaponIndex=0,weaponKick=0;
+const weaponNames=['FUSIL','POMPE','SNIPER'];
+function weaponPart(parent,w,h,d,x,y,z,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.28}));m.position.set(x,y,z);parent.add(m);return m}
+function buildWeapon(kind){
+ while(weaponRoot.children.length){const o=weaponRoot.children.pop();o.traverse?.(v=>{if(v.geometry)v.geometry.dispose();if(v.material){if(Array.isArray(v.material))v.material.forEach(m=>m.dispose());else v.material.dispose();}});}
+ const metal=kind===2?0x252b2d:0x303632,stock=kind===1?0x59432d:0x4b3928,barrel=kind===1?.48:(kind===2?1.18:.88);
+ weaponPart(weaponRoot,.13,.15,.48,0,0,-.27,stock);
+ weaponPart(weaponRoot,.12,.13,barrel,0,.035,.12,metal);
+ weaponPart(weaponRoot,.17,.12,.32,0,-.035,-.02,stock);
+ const tube=new THREE.Mesh(new THREE.CylinderGeometry(kind===1?.055:.035,kind===1?.055:.035,barrel,7),new THREE.MeshStandardMaterial({color:0x171b1a,metalness:.72,roughness:.35}));
+ tube.rotation.x=Math.PI/2;tube.position.set(0,.035,.22+barrel*.25);weaponRoot.add(tube);
+ weaponPart(weaponRoot,.085,.22,.16,0,-.19,.12,metal);
+ weaponPart(weaponRoot,.06,.12,.08,0,.13,.02,0x161a18);
+ weaponPart(weaponRoot,.035,.06,.11,0,.16,.27,0x111513);
+ if(kind===2){weaponPart(weaponRoot,.12,.13,.5,0,.13,-.12,0x202522);weaponPart(weaponRoot,.07,.07,.42,0,.22,-.12,0x111513);}
+ if(kind===1)weaponPart(weaponRoot,.15,.12,.28,0,-.12,-.23,0x6b5131);
+}
+buildWeapon(weaponIndex);
+function switchWeapon(){weaponIndex=(weaponIndex+1)%weaponNames.length;buildWeapon(weaponIndex);document.querySelector('#weapon').textContent=weaponNames[weaponIndex];toast('ARME : '+weaponNames[weaponIndex]);}
+document.querySelector('#weapon').textContent=weaponNames[weaponIndex];
 let playerMixer=null,playerActions=[],activePlayerAction=null,playerModel=null,playerMoving=false,playerAnimTime=0;
 new GLTFLoader().load('https://raw.githubusercontent.com/arteuro07/BURKINA-WAR/main/assets/imported/characters/q-toonshooter-character-soldier.glb',g=>{
  player.remove(fallback);const obj=g.scene;const b=new THREE.Box3().setFromObject(obj);const size=b.getSize(new THREE.Vector3());obj.scale.setScalar(1.8/Math.max(size.y,.01));const bb=new THREE.Box3().setFromObject(obj);obj.position.y=-bb.min.y;player.add(obj);playerModel=obj;
@@ -120,7 +143,7 @@ function cameraUpdate(){const dist=aiming?4.65:6.2;desired.set(Math.sin(yaw)*dis
 function startRoll(){const now=performance.now();if(rolling||now<rollCooldown||!onGround||health<=0||reloading)return;rolling=true;rollStart=now;rollUntil=now+650;rollCooldown=now+1800;crouching=false;document.querySelector('#crouch').textContent='BAS';toast('ROULADE')}
 function updateAmmo(){document.querySelector('#ammo').textContent=ammo+' / '+reserveAmmo;}
 function reload(){if(reloading||ammo===12||reserveAmmo<=0||health<=0)return;reloading=true;reloadEnd=performance.now()+1350;toast('RECHARGEMENT…');}
-function shoot(){initAudio();const now=performance.now();if(now-lastShot<260||health<=0||reloading)return;if(ammo<=0){toast('CHARGEUR VIDE · RECHARGE');return;}lastShot=now;ammo--;updateAmmo();recoil=Math.min(.09,recoil+.045);soundShot();muzzleFlash();const dir=new THREE.Vector3();camera.getWorldDirection(dir);raycaster.set(camera.position,dir);const hits=raycaster.intersectObjects(enemyMeshes,false);let hit=null;for(const h of hits){const t=targets.find(x=>x.group===h.object.parent||x.group===h.object.parent?.parent);if(t&&t.alive){hit=t;break}}if(!hit){for(const t of targets){if(!t.alive)continue;const center=t.group.position.clone().add(new THREE.Vector3(0,1.1,0));const to=center.sub(camera.position);if(to.length()<65&&dir.angleTo(to.normalize())<(aiming?.065:.045)){hit=t;break}}}if(hit){soundHit();burst(hit.group.position.clone().add(new THREE.Vector3(0,1.1,0)),0xff9b45,10);hit.alive=false;hit.dying=1.15;score++;document.querySelector('#score').textContent=score+' / 5';toast('ENNEMI NEUTRALISÉ');if(score===5){document.querySelector('#mission').innerHTML='<strong>MISSION TERMINÉE</strong>Zone sécurisée. Les cinq adversaires ont été neutralisés.';toast('MISSION TERMINÉE')}}else toast('TIR EFFECTUÉ')}
+function shoot(){initAudio();const now=performance.now();if(now-lastShot<260||health<=0||reloading)return;if(ammo<=0){toast('CHARGEUR VIDE · RECHARGE');return;}lastShot=now;ammo--;updateAmmo();recoil=Math.min(.09,recoil+.045);weaponKick=.11;soundShot();muzzleFlash();const dir=new THREE.Vector3();camera.getWorldDirection(dir);raycaster.set(camera.position,dir);const hits=raycaster.intersectObjects(enemyMeshes,false);let hit=null;for(const h of hits){const t=targets.find(x=>x.group===h.object.parent||x.group===h.object.parent?.parent);if(t&&t.alive){hit=t;break}}if(!hit){for(const t of targets){if(!t.alive)continue;const center=t.group.position.clone().add(new THREE.Vector3(0,1.1,0));const to=center.sub(camera.position);if(to.length()<65&&dir.angleTo(to.normalize())<(aiming?.065:.045)){hit=t;break}}}if(hit){soundHit();burst(hit.group.position.clone().add(new THREE.Vector3(0,1.1,0)),0xff9b45,10);hit.alive=false;hit.dying=1.15;score++;document.querySelector('#score').textContent=score+' / 5';toast('ENNEMI NEUTRALISÉ');if(score===5){document.querySelector('#mission').innerHTML='<strong>MISSION TERMINÉE</strong>Zone sécurisée. Les cinq adversaires ont été neutralisés.';toast('MISSION TERMINÉE')}}else toast('TIR EFFECTUÉ')}
 function toast(s){const e=document.querySelector('#toast');e.textContent=s;e.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.opacity=0,850)}
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 const joy=document.querySelector('#joy'),nub=document.querySelector('#nub');let joyId=null;
@@ -132,13 +155,14 @@ document.querySelector('#reload').addEventListener('pointerdown',e=>{e.preventDe
 document.querySelector('#crouch').addEventListener('pointerdown',e=>{e.preventDefault();if(!rolling){crouching=!crouching;document.querySelector('#crouch').textContent=crouching?'DEB.':'BAS';}});
 document.querySelector('#aim').addEventListener('pointerdown',e=>{e.preventDefault();aiming=!aiming;document.querySelector('#aim').textContent=aiming?'ZOOM':'VISÉE';document.querySelector('#cross').style.transform=aiming?'translate(-50%,-50%) scale(.62)':'translate(-50%,-50%) scale(1)';});
 document.querySelector('#roll').addEventListener('pointerdown',e=>{e.preventDefault();startRoll()});
-const keys={};addEventListener('keydown',e=>{initAudio();keys[e.code]=true;if(e.code==='Space'&&onGround){vertical=6;onGround=false}if(e.code==='KeyF')shoot();if(e.code==='KeyR')reload();if(e.code==='KeyQ')startRoll();if(e.code==='KeyV'){aiming=!aiming;document.querySelector('#aim').textContent=aiming?'ZOOM':'VISÉE';document.querySelector('#cross').style.transform=aiming?'translate(-50%,-50%) scale(.62)':'translate(-50%,-50%) scale(1)';}if(e.code==='ControlLeft'||e.code==='KeyC'){crouching=true;document.querySelector('#crouch').textContent='DEB.'}});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ControlLeft'||e.code==='KeyC'){crouching=false;document.querySelector('#crouch').textContent='BAS'}});
+document.querySelector('#weapon').addEventListener('pointerdown',e=>{e.preventDefault();switchWeapon()});
+const keys={};addEventListener('keydown',e=>{initAudio();keys[e.code]=true;if(e.code==='Space'&&onGround){vertical=6;onGround=false}if(e.code==='KeyF')shoot();if(e.code==='KeyR')reload();if(e.code==='KeyQ')startRoll();if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3'){weaponIndex=Number(e.code.slice(-1))-1;buildWeapon(weaponIndex);document.querySelector('#weapon').textContent=weaponNames[weaponIndex]}if(e.code==='KeyV'){aiming=!aiming;document.querySelector('#aim').textContent=aiming?'ZOOM':'VISÉE';document.querySelector('#cross').style.transform=aiming?'translate(-50%,-50%) scale(.62)':'translate(-50%,-50%) scale(1)';}if(e.code==='ControlLeft'||e.code==='KeyC'){crouching=true;document.querySelector('#crouch').textContent='DEB.'}});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ControlLeft'||e.code==='KeyC'){crouching=false;document.querySelector('#crouch').textContent='BAS'}});
 let prev=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.04);prev=now;const ix=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=moveY+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=forward.multiplyScalar(-iy).add(right.multiplyScalar(ix));if(dir.lengthSq()>1)dir.normalize();if(rolling&&now>=rollUntil){rolling=false;if(playerModel)playerModel.rotation.z=0;fallback.rotation.z=0;}const fast=(sprinting||keys.ShiftLeft)&&!crouching&&!rolling;const speed=rolling?10.5:(crouching?2.1:(fast?8:4.8));player.position.addScaledVector(dir,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-95,95);playerMoving=dir.lengthSq()>.001; if(playerMoving)player.rotation.y=Math.atan2(dir.x,dir.z);setPlayerAnimation(playerMoving,fast);if(rolling){const p=THREE.MathUtils.clamp((now-rollStart)/650,0,1),tilt=Math.sin(p*Math.PI)*1.15;if(playerModel)playerModel.rotation.z=tilt;else fallback.rotation.z=tilt;}player.scale.y+=( (crouching?.72:1)-player.scale.y)*Math.min(1,dt*10);if(playerMixer)playerMixer.update(dt);else if(playerMoving)playerAnimTime+=dt*(fast?13:9);if(!playerMixer&&playerModel)playerModel.position.y=Math.abs(Math.sin(playerAnimTime))*.045;vertical-=18*dt;player.position.y+=vertical*dt;if(player.position.y<=0){player.position.y=0;vertical=0;onGround=true}
  // Animation légère de la faune, avec déplacements autour de son secteur.
  for(const a of fauna){a.phase+=dt*a.speed*2.2;if(Math.sin(a.phase)>.88)a.dir+=dt*.55;const walking=Math.sin(a.phase)>.25; if(walking){a.group.position.x+=Math.sin(a.dir)*a.speed*dt;a.group.position.z+=Math.cos(a.dir)*a.speed*dt;}if(Math.hypot(a.group.position.x-a.origin.x,a.group.position.z-a.origin.z)>8)a.dir=Math.atan2(a.origin.x-a.group.position.x,a.origin.z-a.group.position.z);a.group.rotation.y=a.dir;for(let j=0;j<a.legs.length;j++)a.legs[j].rotation.x=walking?Math.sin(a.phase+j*Math.PI/2)*.38:0;}
  for(const b of birds){b.group.position.x+=dt*2.2;b.group.position.y+=Math.sin(now*.001+b.phase)*dt*.7;if(b.group.position.x>55)b.group.position.x=-55;}
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.userData.life-=dt;p.position.addScaledVector(p.userData.v,dt);p.userData.v.y-=5*dt;p.scale.multiplyScalar(.96);if(p.userData.life<=0){scene.remove(p);p.geometry.dispose();p.material.dispose();particles.splice(i,1)}}
- if(reloading&&now>=reloadEnd){const need=12-ammo,take=Math.min(need,reserveAmmo);ammo+=take;reserveAmmo-=take;reloading=false;updateAmmo();toast('CHARGEUR REMPLACÉ')};recoil=Math.max(0,recoil-dt*.22);pitch=THREE.MathUtils.clamp(pitch+recoil*.08,-.55,.28);
+ if(reloading&&now>=reloadEnd){const need=12-ammo,take=Math.min(need,reserveAmmo);ammo+=take;reserveAmmo-=take;reloading=false;updateAmmo();toast('CHARGEUR REMPLACÉ')};recoil=Math.max(0,recoil-dt*.22);weaponKick=Math.max(0,weaponKick-dt*.75);weaponRoot.position.z=.34-weaponKick;weaponRoot.rotation.x=-.04+weaponKick*.55;pitch=THREE.MathUtils.clamp(pitch+recoil*.08,-.55,.28);
  if(dir.lengthSq()>.001&&now-lastStep>(crouching?650:430)){soundStep();lastStep=now}
  if(now-lastCall>11500&&fauna.length){const a=fauna[Math.floor(Math.random()*fauna.length)];if(Math.hypot(a.group.position.x-player.position.x,a.group.position.z-player.position.z)<45)animalCall(a.type);lastCall=now}
  // IA simple : les adversaires repèrent le joueur et avancent vers lui.
