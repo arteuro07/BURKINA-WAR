@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal shot_feedback(hit: bool, target_name: String)
+
 @export var move_speed := 6.0
 @export var sprint_speed := 9.0
 @export var jump_velocity := 5.2
@@ -143,6 +145,14 @@ func _fire_test_ray() -> void:
 	query.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
-		print("BURKINA WAR | cible de test touchée : ", hit.position)
+		var collider: Object = hit.get("collider")
+		if collider is Node and collider.is_in_group("training_target"):
+			var target_name := (collider as Node).name
+			shot_feedback.emit(true, target_name)
+			print("BURKINA WAR | cible touchée : ", target_name)
+		else:
+			shot_feedback.emit(false, "")
+			print("BURKINA WAR | impact sur le décor")
 	else:
-		print("BURKINA WAR | tir de test")
+		shot_feedback.emit(false, "")
+		print("BURKINA WAR | tir manqué")
