@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2_player"]
@@ -10,12 +10,11 @@ ambient_light_source = 2
 ambient_light_color = Color(0.78, 0.78, 0.72, 1)
 ambient_light_energy = 0.8
 
-[sub_resource type="World3D" id="World3D_main"]
-environment = SubResource("Environment_world")
-
 [node name="Main" type="Node3D"]
 script = ExtResource("1_world")
-world_3d = SubResource("World3D_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_world")
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(0, 1.1, 0)
