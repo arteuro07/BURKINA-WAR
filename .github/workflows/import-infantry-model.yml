@@ -6,6 +6,9 @@ on:
       - ".github/workflows/import-infantry-model.yml"
 permissions:
   contents: write
+concurrency:
+  group: infantry-model-import
+  cancel-in-progress: false
 jobs:
   import-model:
     runs-on: ubuntu-latest
