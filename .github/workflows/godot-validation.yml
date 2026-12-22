@@ -52,6 +52,19 @@ jobs:
             echo "No asset changes to commit."
           fi
 
+      - name: Validate browser preview JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("preview/index.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">(.*?)</script>', html, re.S)
+          if not match:
+              raise SystemExit("Module script not found")
+          Path("/tmp/burkina-preview.mjs").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/burkina-preview.mjs
+
       - name: Import project
         run: godot --headless --editor --path . --quit
 
