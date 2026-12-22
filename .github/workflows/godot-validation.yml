@@ -1,4 +1,4 @@
-name: Godot project validation
+name: Godot project validation and asset import
 
 on:
   push:
@@ -7,12 +7,22 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Install Godot
         uses: chickensoft-games/setup-godot@v2
@@ -22,6 +32,22 @@ jobs:
 
       - name: Validate Burkina Faso administrative data
         run: python3 tools/validate_burkina_admin.py
+
+      - name: Download curated free CC0 3D starter assets
+        run: python3 tools/import_free_assets.py
+
+      - name: Commit imported binary assets
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/imported
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: import curated free CC0 3D starter pack"
+            git push
+          else
+            echo "No asset changes to commit."
+          fi
 
       - name: Import project
         run: godot --headless --editor --path . --quit
