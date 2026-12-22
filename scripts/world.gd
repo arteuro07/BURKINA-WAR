@@ -90,6 +90,7 @@ func _build_training_range() -> void:
 	]
 	for i in range(target_positions.size()):
 		var target := StaticBody3D.new()
+		target.set_script(load("res://scripts/training_target.gd"))
 		target.name = "Cible_%02d" % (i + 1)
 		target.position = target_positions[i]
 		target.add_to_group("training_target")
@@ -108,6 +109,7 @@ func _build_training_range() -> void:
 		plate_mesh.top_radius = 0.62
 		plate_mesh.bottom_radius = 0.62
 		plate_mesh.height = 0.16
+		plate.name = "Plate"
 		plate.mesh = plate_mesh
 		plate.position = Vector3(0.0, 1.25, 0.0)
 		plate.rotation_degrees.x = 90.0
