@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111910"><title>BURKINA WAR — Prévisualisation 3D</title>
+<style>
+:root{color-scheme:dark;--bg:#0b100d;--panel:#141d16;--line:#2a392d;--text:#eef4e8;--muted:#9ba998;--gold:#d6a84b;--green:#8fbf65}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#293b25 0%,#0b100d 60%);color:var(--text);font:14px system-ui,Arial,sans-serif}
+header{padding:15px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:900;letter-spacing:1.8px}.brand span{color:var(--gold)}.sub{font-size:10px;color:var(--muted);letter-spacing:1.4px;margin-top:3px}
+.status{font-size:10px;color:var(--green);border:1px solid #48613d;padding:6px 9px;border-radius:30px}
+main{max-width:1050px;margin:auto;padding:12px;display:grid;gap:12px}
+.viewer{position:relative;height:min(58vh,520px);min-height:310px;background:#9a9b78;border:1px solid var(--line);border-radius:13px;overflow:hidden;touch-action:none}
+#scene{width:100%;height:100%;display:block}.overlay{position:absolute;left:12px;top:12px;background:#0b100dcc;padding:8px 10px;border-radius:8px;font-size:11px;pointer-events:none}.hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:10px;color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap}.toolbar button,.asset{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 11px;font:inherit}.toolbar button.active{border-color:var(--gold);color:var(--gold)}button{cursor:pointer}
+.panel{background:linear-gradient(145deg,#172119,#111812);border:1px solid var(--line);border-radius:12px;padding:12px}.panel h2{font-size:13px;letter-spacing:1px;margin:0 0 9px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.asset{text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:48px}.asset small{color:var(--muted);font-size:10px}.asset.selected{border-color:var(--green);background:#203021}
+.info{color:var(--muted);font-size:11px;line-height:1.5}.bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px}
+@media(min-width:760px){main{grid-template-columns:1.55fr 1fr;align-items:start}.viewer{grid-row:1 / span 3;height:68vh;max-height:650px}.asset-panel{grid-column:2}.info-panel{grid-column:2}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><span>BURKINA</span> WAR</div><div class="sub">OPEN WORLD · 3D PREVIEW LAB</div></div><div class="status" id="status">INITIALISATION…</div></header>
+<main>
+<section class="viewer"><canvas id="scene"></canvas><div class="overlay" id="sceneLabel">ZONE DE TEST · SAVANE</div><div class="hint">Glisse pour tourner · Pince ou molette pour zoomer</div></section>
+<section class="panel"><h2>SCÈNES DE PRÉVISUALISATION</h2><div class="toolbar"><button class="active" data-scene="village">Village</button><button data-scene="savane">Savane</button><button data-scene="camp">Camp</button></div><p class="info">Maquette visuelle interactive. Les bâtiments du village sont des volumes de prévisualisation, pas encore les bâtiments finaux du jeu.</p></section>
+<section class="panel asset-panel"><h2>MODÈLES 3D IMPORTÉS</h2><div class="toolbar" id="filters"></div><div class="grid" id="assets"></div><p class="info" id="assetInfo">Choisis un modèle pour le voir dans la scène.</p></section>
+<section class="panel info-panel"><h2>APERÇU DU PROJET</h2><div class="info">Moteur du jeu : Godot 4 · Rendu Compatibility · Caméra troisième personne · Cible Android 4 Go RAM.<br>Cette page sert à visualiser les modèles et les directions artistiques. Elle ne remplace pas le jeu Godot ni les tests sur téléphone.</div></section>
+<div class="bottom"><span>BURKINA WAR — Prototype de prévisualisation</span><span id="loadState">Chargement des ressources…</span></div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const BASE='https://raw.githubusercontent.com/arteuro07/BURKINA-WAR/main/';
+const canvas=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb7aa7d);scene.fog=new THREE.Fog(0xb7aa7d,65,155);
+const camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,240);camera.position.set(25,20,30);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.48;controls.minDistance=7;controls.maxDistance=90;
+scene.add(new THREE.HemisphereLight(0xe8edcf,0x66513a,2));const sun=new THREE.DirectionalLight(0xffe0a1,2.1);sun.position.set(-25,45,18);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0xb69a61,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+const grid=new THREE.GridHelper(180,36,0x796d4c,0x9a875b);grid.position.y=-.08;scene.add(grid);
+const world=new THREE.Group();scene.add(world);
+function mat(color){return new THREE.MeshStandardMaterial({color,roughness:1})}
+function box(parent,x,y,z,w,h,d,color){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));o.position.set(x,y,z);parent.add(o);return o}
+function hut(parent,x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);box(g,0,1.25,0,4*s,2.5*s,4*s,0xb58a55);const roof=new THREE.Mesh(new THREE.ConeGeometry(3.15*s,1.25*s,4),mat(0x665039));roof.position.y=3.05*s;roof.rotation.y=Math.PI/4;g.add(roof);box(g,0,.8,2.02*s,.85*s,1.6*s,.08,0x493525)}
+function tree(parent,x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*s,.25*s,2.2*s,5),mat(0x64442b));trunk.position.y=1.1*s;g.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45*s,7,5),mat(0x405a2d));crown.scale.set(1.4,.55,1.2);crown.position.y=2.6*s;g.add(crown)}
+function clearWorld(){for(const c of [...world.children]){world.remove(c);c.traverse?.(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of(Array.isArray(o.material)?o.material:[o.material]))m.dispose()}})}}
+function build(kind){clearWorld();if(kind==='village'){hut(world,-8,-4,1.2);hut(world,1,-7,.9);hut(world,10,-3,1);hut(world,-1,7,1.1);tree(world,-14,7,1.6);tree(world,14,8,1.4);tree(world,15,-12,1.1);box(world,0,.03,0,36,.05,2,0x9b8050);box(world,0,.04,0,2,.06,30,0x9b8050)}else if(kind==='camp'){for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(2.5,2.7,4),mat(0x8c815b));t.position.set((i%2)*8-4,1.35,Math.floor(i/2)*8-4);world.add(t)}box(world,0,.04,0,28,.06,1.2,0x8a744c);tree(world,-13,10,1.4);tree(world,13,-10,1.2)}else{for(let i=0;i<14;i++)tree(world,Math.sin(i*2.4)*30,Math.cos(i*1.8)*28,.8+(i%3)*.25)}}
+build('village');
+const manifest=[['Soldat','characters','characters/q-toonshooter-character-soldier.glb'],['Personnage A','characters','characters/k-blocky-characters-character-a.glb'],['Fusil court','weapons','weapons/k-weapon-shotgunshort.glb'],['Fusil de précision','weapons','weapons/q-guns50-sniperrifle-1.glb'],['Mitrailleuse','weapons','weapons/k-weapon-ammo-machinegun.glb'],['Camion','vehicles','vehicles/k-car-truck.glb'],['Fourgon','vehicles','vehicles/k-car-van.glb'],['Camion plat','vehicles','vehicles/k-car-truck-flat.glb'],['Palmier','nature','nature/k-nature-tree-palm.glb'],['Buisson','nature','nature/k-nature-plant-bush.glb'],['Buisson large','nature','nature/k-nature-plant-bushlarge.glb'],['Porte de bâtiment','buildings','buildings/k-building-wall-doorway-round.glb'],['Mur fenêtre','buildings','buildings/k-building-wall-window-square.glb'],['Baril','props','props/k-food-barrel.glb']];
+let activeCategory='all',current=null,loaded=0;const loader=new GLTFLoader();const modelGroup=new THREE.Group();scene.add(modelGroup);
+const filters=document.querySelector('#filters'),assets=document.querySelector('#assets');
+const cats=[['all','Tout'],['characters','Soldats'],['weapons','Armes'],['vehicles','Véhicules'],['buildings','Bâtiments'],['nature','Nature'],['props','Objets']];
+cats.forEach(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.className=id==='all'?'active':'';b.onclick=()=>{activeCategory=id;filters.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderAssets()};filters.append(b)});
+function renderAssets(){assets.innerHTML='';manifest.filter(x=>activeCategory==='all'||x[1]===activeCategory).forEach(item=>{const b=document.createElement('button');b.className='asset'+(current===item?' selected':'');b.innerHTML='<span>'+item[0]+'</span><small>'+item[1]+'</small>';b.onclick=()=>showModel(item,b);assets.append(b)})}
+function showModel(item,button){modelGroup.clear();current=item;document.querySelectorAll('.asset').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');document.querySelector('#assetInfo').textContent='Chargement : '+item[0];loader.load(BASE+'assets/imported/'+item[2],g=>{modelGroup.clear();const obj=g.scene;const bounds=new THREE.Box3().setFromObject(obj);const size=bounds.getSize(new THREE.Vector3());const center=bounds.getCenter(new THREE.Vector3());obj.position.sub(center);const max=Math.max(size.x,size.y,size.z)||1;obj.scale.setScalar(5/max);modelGroup.add(obj);modelGroup.position.set(0,2.4,0);document.querySelector('#assetInfo').textContent=item[0]+' · modèle chargé depuis le dépôt GitHub.'},undefined,e=>{document.querySelector('#assetInfo').textContent='Modèle indisponible pour le moment : '+item[0];console.warn(e)});renderAssets()}
+renderAssets();document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('active',x===b));build(b.dataset.scene);document.querySelector('#sceneLabel').textContent=b.textContent.toUpperCase()+' · PRÉVISUALISATION'});
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+document.querySelector('#status').textContent='APERÇU INTERACTIF';document.querySelector('#loadState').textContent='Scène 3D prête · modèles chargés à la demande';
+</script>
+</body></html>
