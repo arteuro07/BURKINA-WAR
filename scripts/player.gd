@@ -1,0 +1,118 @@
+extends CharacterBody3D
+
+@export var move_speed := 6.0
+@export var sprint_speed := 9.0
+@export var jump_velocity := 5.2
+@export var mouse_sensitivity := 0.0025
+@export var camera_distance := 5.2
+
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var camera_yaw := 0.0
+var camera_pitch := -0.22
+var camera_pivot: Node3D
+var spring_arm: SpringArm3D
+var camera: Camera3D
+
+func _ready() -> void:
+	_build_character()
+	_build_camera()
+	_setup_input()
+	if not OS.has_feature("android"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _build_character() -> void:
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.42
+	capsule.height = 1.8
+	var body_mesh := MeshInstance3D.new()
+	body_mesh.mesh = capsule
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = Color(0.20, 0.29, 0.22)
+	body_mat.roughness = 0.9
+	body_mesh.material_override = body_mat
+	body_mesh.position.y = 0.9
+	add_child(body_mesh)
+
+	var collision := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.42
+	shape.height = 1.8
+	collision.shape = shape
+	collision.position.y = 0.9
+	add_child(collision)
+
+func _build_camera() -> void:
+	camera_pivot = Node3D.new()
+	camera_pivot.position = Vector3(0, 1.55, 0)
+	add_child(camera_pivot)
+
+	spring_arm = SpringArm3D.new()
+	spring_arm.spring_length = camera_distance
+	spring_arm.margin = 0.2
+	camera_pivot.add_child(spring_arm)
+
+	camera = Camera3D.new()
+	camera.current = true
+	camera.position = Vector3(0, 0, camera_distance)
+	spring_arm.add_child(camera)
+	camera_pivot.rotation.x = camera_pitch
+
+func _setup_input() -> void:
+	_add_key_action("move_forward", [KEY_W, KEY_Z, KEY_UP])
+	_add_key_action("move_back", [KEY_S, KEY_DOWN])
+	_add_key_action("move_left", [KEY_A, KEY_Q, KEY_LEFT])
+	_add_key_action("move_right", [KEY_D, KEY_RIGHT])
+	_add_key_action("sprint", [KEY_SHIFT])
+	_add_key_action("jump", [KEY_SPACE])
+
+func _add_key_action(action: String, keys: Array) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for keycode in keys:
+		var event := InputEventKey.new()
+		event.physical_keycode = keycode
+		if not InputMap.action_has_event(action, event):
+			InputMap.action_add_event(action, event)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_rotate_camera(event.relative)
+	elif event is InputEventScreenDrag:
+		_rotate_camera(event.relative)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_fire_test_ray()
+	elif event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _rotate_camera(delta: Vector2) -> void:
+	camera_yaw -= delta.x * mouse_sensitivity
+	camera_pitch = clamp(camera_pitch - delta.y * mouse_sensitivity, -0.85, 0.25)
+	camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = jump_velocity
+
+	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var direction := (global_transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
+	var speed := sprint_speed if Input.is_action_pressed("sprint") else move_speed
+	if direction:
+		velocity.x = direction.x * speed
+		velocity.z = direction.z * speed
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * 7.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * 7.0 * delta)
+	move_and_slide()
+
+func _fire_test_ray() -> void:
+	var from := camera.global_position
+	var to := from - camera.global_transform.basis.z * 100.0
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		print("BURKINA WAR | cible de test touchée : ", hit.position)
+	else:
+		print("BURKINA WAR | tir de test")
