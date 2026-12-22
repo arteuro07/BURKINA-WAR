@@ -1,0 +1,4 @@
+Selected GLB models sourced from Touhid-HZ/shooter-asset-library.
+The upstream repository states that its models originate from CC0 packs by Kenney and Quaternius.
+No attribution is required under CC0; source credit is retained here for provenance.
+Upstream license and attribution: https://github.com/Touhid-HZ/shooter-asset-library
