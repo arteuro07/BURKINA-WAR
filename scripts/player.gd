@@ -17,7 +17,8 @@ var camera: Camera3D
 var mobile_input := Vector2.ZERO
 var mobile_sprinting := false
 var aiming := false
-var body_mesh: MeshInstance3D
+var body_visual: Node3D
+var body_base_y := 0.0
 var walk_phase := 0.0
 
 func _ready() -> void:
@@ -28,17 +29,28 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _build_character() -> void:
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.42
-	capsule.height = 1.8
-	body_mesh = MeshInstance3D.new()
-	body_mesh.mesh = capsule
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = Color(0.20, 0.29, 0.22)
-	body_mat.roughness = 0.9
-	body_mesh.material_override = body_mat
-	body_mesh.position.y = 0.9
-	add_child(body_mesh)
+	var soldier_scene := load("res://assets/imported/characters/q-toonshooter-character-soldier.glb") as PackedScene
+	if soldier_scene != null:
+		body_visual = soldier_scene.instantiate() as Node3D
+		if body_visual != null:
+			body_visual.name = "SoldierVisual"
+			body_visual.scale = Vector3.ONE * 0.9
+			body_base_y = 0.0
+			add_child(body_visual)
+
+	if body_visual == null:
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.42
+		capsule.height = 1.8
+		var fallback := MeshInstance3D.new()
+		fallback.mesh = capsule
+		var body_mat := StandardMaterial3D.new()
+		body_mat.albedo_color = Color(0.20, 0.29, 0.22)
+		body_mat.roughness = 0.9
+		fallback.material_override = body_mat
+		body_visual = fallback
+		body_base_y = 0.9
+		add_child(body_visual)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -171,10 +183,10 @@ func _update_procedural_motion(delta: float, direction: Vector3) -> void:
 	if moving:
 		var pace := 13.0 if horizontal_speed > move_speed * 1.15 else 9.0
 		walk_phase += delta * pace
-		body_mesh.position.y = 0.9 + absf(sin(walk_phase)) * 0.07
-		body_mesh.rotation.z = sin(walk_phase * 0.5) * 0.035
-		body_mesh.rotation.y = atan2(direction.x, direction.z)
+		body_visual.position.y = body_base_y + absf(sin(walk_phase)) * 0.07
+		body_visual.rotation.z = sin(walk_phase * 0.5) * 0.035
+		body_visual.rotation.y = atan2(direction.x, direction.z)
 	else:
 		walk_phase = move_toward(walk_phase, 0.0, delta * 5.0)
-		body_mesh.position.y = move_toward(body_mesh.position.y, 0.9, delta * 0.5)
-		body_mesh.rotation.z = lerp_angle(body_mesh.rotation.z, 0.0, delta * 5.0)
+		body_visual.position.y = move_toward(body_visual.position.y, body_base_y, delta * 0.5)
+		body_visual.rotation.z = lerp_angle(body_visual.rotation.z, 0.0, delta * 5.0)
