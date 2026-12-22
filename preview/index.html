@@ -42,6 +42,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const canvas=document.querySelector('#game');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -111,14 +112,16 @@ function switchWeapon(){saveWeaponAmmo();weaponIndex=(weaponIndex+1)%weaponNames
 document.querySelector('#weapon').textContent=weaponNames[weaponIndex];
 let playerMixer=null,playerActions=[],activePlayerAction=null,playerModel=null,playerMoving=false,playerAnimTime=0;
 const modelDiagnostics={bones:[],clips:[],rightArm:[],leftArm:[],hands:[],hiddenProps:[],meshes:[]};
-new GLTFLoader().load('/api/soldier',g=>{
+const soldierLoader=new GLTFLoader();
+soldierLoader.setMeshoptDecoder(MeshoptDecoder);
+soldierLoader.load('https://models.codelove.in/models/military-male-01.glb',g=>{
  player.remove(fallback);const obj=g.scene;const b=new THREE.Box3().setFromObject(obj);const size=b.getSize(new THREE.Vector3());obj.scale.setScalar(1.8/Math.max(size.y,.01));const bb=new THREE.Box3().setFromObject(obj);obj.position.y=-bb.min.y;player.add(obj);playerModel=obj;
  obj.traverse(o=>{const name=o.name||'mesh';const k=name.toLowerCase();if(o.isMesh){modelDiagnostics.meshes.push(name);if(/weapon|gun|rifle|shotgun|pistol|sniper|firearm|blaster/.test(k)){o.visible=false;modelDiagnostics.hiddenProps.push(name);}}if(o.isBone){modelDiagnostics.bones.push(name);if(/right|_r|\\.r/.test(k)&&/arm|shoulder|elbow|hand|wrist/.test(k))modelDiagnostics.rightArm.push(name);if(/left|_l|\\.l/.test(k)&&/arm|shoulder|elbow|hand|wrist/.test(k))modelDiagnostics.leftArm.push(name);if(/hand|wrist/.test(k))modelDiagnostics.hands.push(name);}});
  modelDiagnostics.clips=(g.animations||[]).map(c=>c.name);
  if(g.animations&&g.animations.length){playerMixer=new THREE.AnimationMixer(obj);playerActions=g.animations.map(clip=>({clip,action:playerMixer.clipAction(clip),name:clip.name.toLowerCase()}));const idle=playerActions.find(a=>/idle|stand|breath/.test(a.name))||playerActions[0];if(idle){idle.action.play();activePlayerAction=idle;}}
  const diag=document.querySelector('#modeldiag');const boneCount=modelDiagnostics.bones.length,clipCount=modelDiagnostics.clips.length;const armInfo='bras D '+modelDiagnostics.rightArm.length+' / G '+modelDiagnostics.leftArm.length;const handInfo=modelDiagnostics.hands.length?'mains '+modelDiagnostics.hands.join(', '):'mains non détectées';const clipInfo=clipCount?'clips '+modelDiagnostics.clips.join(', '):'aucun clip intégré';diag.textContent='CODELOVE SOLDIER 01 · '+boneCount+' os · '+armInfo+' · '+handInfo+' · '+clipInfo;
- document.querySelector('#state').textContent=clipCount?'ANIMATIONS GLB DÉTECTÉES':'MODÈLE 3D CHARGÉ';
-},undefined,(err)=>{document.querySelector('#state').textContent='MODE PERSONNAGE SECOURS';document.querySelector('#modeldiag').textContent='ÉCHEC CHARGEMENT SOLDAT : '+(err?.message||'réseau / format GLB')+' · SECOURS ACTIF'});
+ document.querySelector('#state').textContent=clipCount?'SOLDAT CHARGÉ · '+clipCount+' ANIMATIONS':'SOLDAT CHARGÉ · '+boneCount+' OS';
+},undefined,(err)=>{console.error('Soldier GLB load failed',err);document.querySelector('#state').textContent='ÉCHEC MODÈLE · SECOURS';document.querySelector('#modeldiag').textContent='ÉCHEC CHARGEMENT SOLDAT : '+(err?.message||'réseau / format GLB')+' · SECOURS ACTIF'});
 function setPlayerAnimation(moving,fast=false){
  if(!playerMixer||!playerActions.length)return;
  const wanted=moving?(fast?playerActions.find(a=>/run|sprint/.test(a.name)):playerActions.find(a=>/walk|run|move/.test(a.name))):playerActions.find(a=>/idle|stand|breath/.test(a.name));
