@@ -6,7 +6,11 @@ func _ready() -> void:
 	_build_lighting()
 	_build_ground()
 	_build_village()
-	_build_landmarks()
+	# Distant vegetation is managed by WorldStreamer to bound memory use.
+	var streamer := Node3D.new()
+	streamer.name = "WorldStreamer"
+	streamer.set_script(load("res://scripts/world_streamer.gd"))
+	add_child(streamer)
 	_build_training_range()
 	_build_imported_asset_showcase()
 
