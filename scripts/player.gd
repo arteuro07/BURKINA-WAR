@@ -14,6 +14,7 @@ var spring_arm: SpringArm3D
 var camera: Camera3D
 var mobile_input := Vector2.ZERO
 var mobile_sprinting := false
+var aiming := false
 
 func _ready() -> void:
 	_build_character()
@@ -107,6 +108,11 @@ func set_mobile_action(action: String, pressed: bool) -> void:
 			if pressed and is_on_floor():
 				velocity.y = jump_velocity
 
+func set_aiming(value: bool) -> void:
+	aiming = value
+	spring_arm.spring_length = 3.1 if aiming else camera_distance
+	camera_pivot.position.x = 0.55 if aiming else 0.0
+
 func mobile_fire() -> void:
 	_fire_test_ray()
 
@@ -121,7 +127,7 @@ func _physics_process(delta: float) -> void:
 		input_vector = mobile_input.normalized()
 	var move_basis := Basis(Vector3.UP, camera_yaw)
 	var direction := (move_basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
-	var speed := sprint_speed if Input.is_action_pressed("sprint") or mobile_sprinting else move_speed
+	var speed := sprint_speed if (Input.is_action_pressed("sprint") or mobile_sprinting) and not aiming else (move_speed * 0.72 if aiming else move_speed)
 	if direction:
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
