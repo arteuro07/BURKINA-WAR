@@ -4,7 +4,7 @@ const TERRAIN_SIZE := 180.0
 
 func _ready() -> void:
 	_build_lighting()
-	_build_ground()
+	# Terrain is generated and streamed sector-by-sector by WorldStreamer.
 	_build_village()
 	# Distant vegetation is managed by WorldStreamer to bound memory use.
 	var streamer := Node3D.new()
