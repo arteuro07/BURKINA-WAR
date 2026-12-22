@@ -7,6 +7,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_village()
 	_build_landmarks()
+	_build_training_range()
 
 func _material(color: Color, roughness: float = 0.95) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -78,3 +79,44 @@ func _build_landmarks() -> void:
 		add_child(tree)
 		_box(tree, Vector3(0.7, 3.0, 0.7), Vector3(0, 1.5, 0), trunk_mat)
 		_box(tree, Vector3(3.2, 3.2, 3.2), Vector3(0, 3.5, 0), tree_mat)
+
+func _build_training_range() -> void:
+	var target_mat := _material(Color(0.78, 0.16, 0.10), 0.65)
+	var base_mat := _material(Color(0.20, 0.19, 0.16))
+	var target_positions := [
+		Vector3(-8.0, 0.0, -22.0),
+		Vector3(0.0, 0.0, -26.0),
+		Vector3(8.0, 0.0, -22.0)
+	]
+	for i in range(target_positions.size()):
+		var target := StaticBody3D.new()
+		target.name = "Cible_%02d" % (i + 1)
+		target.position = target_positions[i]
+		target.add_to_group("training_target")
+		add_child(target)
+
+		var base := MeshInstance3D.new()
+		var base_mesh := BoxMesh.new()
+		base_mesh.size = Vector3(1.1, 0.25, 0.8)
+		base.mesh = base_mesh
+		base.position.y = 0.125
+		base.material_override = base_mat
+		target.add_child(base)
+
+		var plate := MeshInstance3D.new()
+		var plate_mesh := CylinderMesh.new()
+		plate_mesh.top_radius = 0.62
+		plate_mesh.bottom_radius = 0.62
+		plate_mesh.height = 0.16
+		plate.mesh = plate_mesh
+		plate.position = Vector3(0.0, 1.25, 0.0)
+		plate.rotation_degrees.x = 90.0
+		plate.material_override = target_mat
+		target.add_child(plate)
+
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(1.25, 1.5, 0.45)
+		collision.shape = shape
+		collision.position.y = 1.0
+		target.add_child(collision)
