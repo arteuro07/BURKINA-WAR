@@ -165,7 +165,7 @@ soldierLoader.load('./assets/models/infantry-soldier.glb',g=>{
  cacheProceduralRig(obj);attachEnemySoldiers(obj,g.animations||[]);attachWeaponToSkeleton(obj);
  obj.traverse(o=>{const name=o.name||'mesh';const k=name.toLowerCase();if(o.isMesh){modelDiagnostics.meshes.push(name);if(/weapon|gun|rifle|shotgun|pistol|sniper|firearm|blaster/.test(k)){o.visible=false;modelDiagnostics.hiddenProps.push(name);}}if(o.isBone){modelDiagnostics.bones.push(name);if(/right|_r|\\.r/.test(k)&&/arm|shoulder|elbow|hand|wrist/.test(k))modelDiagnostics.rightArm.push(name);if(/left|_l|\\.l/.test(k)&&/arm|shoulder|elbow|hand|wrist/.test(k))modelDiagnostics.leftArm.push(name);if(/hand|wrist/.test(k))modelDiagnostics.hands.push(name);}});
  modelDiagnostics.clips=(g.animations||[]).map(c=>c.name);
- if(g.animations&&g.animations.length){playerMixer=new THREE.AnimationMixer(obj);playerActions=g.animations.map(clip=>({clip,action:playerMixer.clipAction(clip),name:clip.name.toLowerCase()}));const idle=playerActions.find(a=>/idle|stand|breath/.test(a.name))||playerActions[0];if(idle){idle.action.play();activePlayerAction=idle;}}
+ playerMixer=new THREE.AnimationMixer(obj);if(g.animations&&g.animations.length){playerActions=g.animations.map(clip=>({clip,action:playerMixer.clipAction(clip),name:clip.name.toLowerCase(),native:true}));const idle=playerActions.find(a=>/idle|stand|breath/.test(a.name))||playerActions[0];if(idle){idle.action.play();activePlayerAction=idle;}}loadCombatAnimationLibrary(obj);
  const diag=document.querySelector('#modeldiag');const boneCount=modelDiagnostics.bones.length,clipCount=modelDiagnostics.clips.length;const rigInfo=Object.keys(proceduralRig.bones).join(', ')||'aucun os bras reconnu';const handInfo=modelDiagnostics.hands.length?'mains '+modelDiagnostics.hands.join(', '):'mains non détectées';const clipInfo=clipCount?'clips '+modelDiagnostics.clips.join(', '):'aucun clip intégré';diag.textContent='VINISH INFANTRY · '+boneCount+' os · RIG '+rigInfo+' · '+handInfo+' · '+clipInfo+' · CC BY 4.0';
  document.querySelector('#state').textContent=clipCount?'SOLDAT ANIMÉ · '+clipCount+' CLIPS':'SOLDAT CHARGÉ · '+boneCount+' OS';
 },undefined,(err)=>{console.error('Soldier GLB load failed',err);document.querySelector('#state').textContent='ÉCHEC MODÈLE · SECOURS';document.querySelector('#modeldiag').textContent='ÉCHEC CHARGEMENT SOLDAT : '+(err?.message||'réseau / format GLB')+' · SECOURS ACTIF'});
@@ -185,13 +185,60 @@ function attachWeaponToSkeleton(root){
 let fireAnimUntil=0;
 function setPlayerAnimation(state){
  if(!playerMixer||!playerActions.length)return;
- const patterns={idle:[/idle|stand|breath/],walk:[/walk|move|locomotion/],run:[/run|sprint|jog/],crouch:[/crouch|sneak|low/],aim:[/aim|rifle.?ready|combat.?idle|weapon.?idle/],fire:[/fire|shoot|attack/],reload:[/reload|magazine/],roll:[/roll|dodge|tumble/]};
+ const patterns={idle:[/idle_relaxed|idle|stand|breath/],walk:[/walk_forwards|walk_carrying|walk|move|locomotion/],run:[/run_sprint|run_jog|run|sprint|jog/],crouch:[/idle_crouching|walk_crouched|crouch|sneak|low/],aim:[/aim|rifle.?ready|combat.?idle|weapon.?idle/],fire:[/fire|shoot|attack/],reload:[/reload|magazine/],roll:[/dodge_roll|roll|dodge|tumble/]};
  const wantedPatterns=patterns[state]||patterns.idle;
  let next=null;for(const re of wantedPatterns){next=playerActions.find(a=>re.test(a.name));if(next)break;}
  if(!next){const fallback=state==='run'?patterns.walk:state==='crouch'||state==='aim'||state==='fire'||state==='reload'||state==='roll'?patterns.idle:[];for(const re of fallback){next=playerActions.find(a=>re.test(a.name));if(next)break;}}
  next=next||playerActions[0];
  if(activePlayerAction!==next){next.action.reset().fadeIn(.24).play();if(activePlayerAction)activePlayerAction.action.fadeOut(.24);activePlayerAction=next;}
  if(activePlayerAction){activePlayerAction.action.timeScale=state==='run'?1.22:state==='walk'?.92:1;}
+}
+let retargetedAnimationsReady=false,retargetSourceScene=null,importedAnimationNames=[];
+const combatAnimationFiles=[
+ 'Idle_relaxed.glb','Idle_crouching.glb','Walk_forwards.glb','Walk_carrying.glb','Walk_crouched_forwards.glb',
+ 'Run_jog_forwards.glb','Run_sprint.glb','Jump_take_off.glb','Jump_in_the_air.glb','Jump_landing.glb',
+ 'Dodge_roll.glb','Hit_to_the_chest.glb','Hit_to_the_head.glb','Hit_knockback.glb','Death_fall_backwards.glb',
+ 'Move_get_up_from_the_ground.glb','Move_climb_up_1_m.glb','Action_interact.glb','Action_pick_up_from_a_table.glb',
+ 'Action_sit_down.glb','Action_stand_up_from_sitting.glb','Punch_jab_left_2.glb','Punch_cross_right_2.glb','Punch_hook_right_2.glb'
+];
+const soldierToQuaternius={
+ Hips:'pelvis',Spine:'spine_01',Chest:'spine_02',Neck:'neck_01',Head:'Head',
+ UpperArm_L:'upperarm_l',LowerArm_L:'lowerarm_l',Hand_L:'hand_l',
+ UpperArm_R:'upperarm_r',LowerArm_R:'lowerarm_r',Hand_R:'hand_r',
+ UpperLeg_L:'thigh_l',LowerLeg_L:'calf_l',Foot_L:'foot_l',
+ UpperLeg_R:'thigh_r',LowerLeg_R:'calf_r',Foot_R:'foot_r'
+};
+async function loadCombatAnimationLibrary(targetRoot){
+ const targetMesh=[];targetRoot.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)targetMesh.push(o);});
+ if(!targetMesh.length){diag().textContent='ANIMATIONS : squelette cible introuvable';return;}
+ const target=targetMesh[0];
+ try{
+  const base=await soldierLoader.loadAsync('./assets/animations/kinemiq-cc0/GLB/KinemIQ_Mannequin.glb');
+  retargetSourceScene=base.scene;
+  let source=null;base.scene.traverse(o=>{if(!source&&o.isSkinnedMesh&&o.skeleton)source=o;});
+  if(!source)throw new Error('squelette source CC0 absent');
+  let loaded=0,failed=0;
+  for(const file of combatAnimationFiles){
+   try{
+    const asset=await soldierLoader.loadAsync('./assets/animations/kinemiq-cc0/GLB/'+file);
+    const clip=asset.animations&&asset.animations[0];
+    if(!clip)throw new Error('clip absent');
+    const mapped=SkeletonUtils.retargetClip(target,source,clip,{
+      names:soldierToQuaternius,hip:'pelvis',fps:30,
+      preserveBoneMatrix:true,preserveBonePositions:true,useFirstFramePosition:false
+    });
+    mapped.name=file.replace(/\.glb$/i,'');
+    const action=playerMixer.clipAction(mapped);
+    playerActions.push({clip:mapped,action,name:mapped.name.toLowerCase(),imported:true});
+    importedAnimationNames.push(mapped.name);loaded++;
+    asset.scene.traverse(o=>{if(o.isMesh){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}});
+   }catch(err){failed++;console.warn('Animation non retargetée',file,err);}
+  }
+  retargetedAnimationsReady=loaded>0;
+  // L'animation importée pilote les os ; ne pas superposer la pose procédurale des bras.
+  diag().textContent='SOLDAT ANIMÉ · '+loaded+'/'+combatAnimationFiles.length+' clips retargetés · '+failed+' ignorés · CC0';
+  setPlayerAnimation('idle');
+ }catch(err){diag().textContent='ANIMATIONS CC0 : '+String(err.message||err).slice(0,110);}
 }
 function attachEnemySoldiers(source,clips){
  for(const t of targets){if(t.enemyVisual)continue;
@@ -252,7 +299,7 @@ document.querySelector('#aim').addEventListener('pointerdown',e=>{e.preventDefau
 document.querySelector('#roll').addEventListener('pointerdown',e=>{e.preventDefault();startRoll()});
 document.querySelector('#weapon').addEventListener('pointerdown',e=>{e.preventDefault();switchWeapon()});
 const keys={};addEventListener('keydown',e=>{initAudio();keys[e.code]=true;if(e.code==='Space'&&onGround){vertical=6;onGround=false}if(e.code==='KeyF')shoot();if(e.code==='KeyR')reload();if(e.code==='KeyQ')startRoll();if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3'){saveWeaponAmmo();weaponIndex=Number(e.code.slice(-1))-1;loadWeaponAmmo();buildWeapon(weaponIndex);updateAmmo();document.querySelector('#weapon').textContent=weaponNames[weaponIndex]}if(e.code==='KeyV'){aiming=!aiming;document.querySelector('#aim').textContent=aiming?'ZOOM':'VISÉE';document.querySelector('#cross').style.transform=aiming?'translate(-50%,-50%) scale(.62)':'translate(-50%,-50%) scale(1)';}if(e.code==='ControlLeft'||e.code==='KeyC'){crouching=true;document.querySelector('#crouch').textContent='DEB.'}});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ControlLeft'||e.code==='KeyC'){crouching=false;document.querySelector('#crouch').textContent='BAS'}});
-let prev=performance.now();function loop(now){requestAnimationFrame(loop);if(fireHeld&&now-lastShot>weaponStats[weaponIndex].delay)shoot();const dt=Math.min((now-prev)/1000,.04);prev=now;const ix=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=moveY+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=forward.multiplyScalar(-iy).add(right.multiplyScalar(ix));if(dir.lengthSq()>1)dir.normalize();if(rolling&&now>=rollUntil){rolling=false;if(playerModel)playerModel.rotation.z=0;fallback.rotation.z=0;}const fast=(sprinting||keys.ShiftLeft)&&!crouching&&!rolling;const speed=rolling?10.5:(crouching?2.1:(fast?8:4.8));player.position.addScaledVector(dir,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-95,95);playerMoving=dir.lengthSq()>.001; if(playerMoving)player.rotation.y=Math.atan2(dir.x,dir.z);const animState=rolling?'roll':reloading?'reload':now<fireAnimUntil?'fire':crouching?'crouch':aiming?'aim':playerMoving?(fast?'run':'walk'):'idle';setPlayerAnimation(animState);proceduralState=animState;if(!playerMixer)updateProceduralRig(dt,animState,now);if(rolling){const p=THREE.MathUtils.clamp((now-rollStart)/650,0,1),tilt=Math.sin(p*Math.PI)*1.15;if(playerModel)playerModel.rotation.z=tilt;else fallback.rotation.z=tilt;}player.scale.y+=( (crouching?.72:1)-player.scale.y)*Math.min(1,dt*10);if(playerMixer)playerMixer.update(dt);if(playerModel)updateProceduralRig(dt,animState,now);playerAnimTime+=dt*(fast?13:playerMoving?9:1.4);if(playerModel){playerModel.rotation.x=aiming?-.035:Math.sin(now*.0018)*.008;playerModel.rotation.y=0;playerModel.position.y+=(playerMoving?Math.abs(Math.sin(playerAnimTime))*.018:Math.sin(now*.0017)*.008-playerModel.position.y)*Math.min(1,dt*8);}
+let prev=performance.now();function loop(now){requestAnimationFrame(loop);if(fireHeld&&now-lastShot>weaponStats[weaponIndex].delay)shoot();const dt=Math.min((now-prev)/1000,.04);prev=now;const ix=moveX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=moveY+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=forward.multiplyScalar(-iy).add(right.multiplyScalar(ix));if(dir.lengthSq()>1)dir.normalize();if(rolling&&now>=rollUntil){rolling=false;if(playerModel)playerModel.rotation.z=0;fallback.rotation.z=0;}const fast=(sprinting||keys.ShiftLeft)&&!crouching&&!rolling;const speed=rolling?10.5:(crouching?2.1:(fast?8:4.8));player.position.addScaledVector(dir,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-95,95);player.position.z=THREE.MathUtils.clamp(player.position.z,-95,95);playerMoving=dir.lengthSq()>.001; if(playerMoving)player.rotation.y=Math.atan2(dir.x,dir.z);const animState=rolling?'roll':reloading?'reload':now<fireAnimUntil?'fire':crouching?'crouch':aiming?'aim':playerMoving?(fast?'run':'walk'):'idle';setPlayerAnimation(animState);proceduralState=animState;if(!playerMixer||!retargetedAnimationsReady)updateProceduralRig(dt,animState,now);if(rolling){const p=THREE.MathUtils.clamp((now-rollStart)/650,0,1),tilt=Math.sin(p*Math.PI)*1.15;if(playerModel)playerModel.rotation.z=tilt;else fallback.rotation.z=tilt;}player.scale.y+=( (crouching?.72:1)-player.scale.y)*Math.min(1,dt*10);if(playerMixer)playerMixer.update(dt);if(playerModel&&!retargetedAnimationsReady)updateProceduralRig(dt,animState,now);playerAnimTime+=dt*(fast?13:playerMoving?9:1.4);if(playerModel){playerModel.rotation.x=aiming?-.035:Math.sin(now*.0018)*.008;playerModel.rotation.y=0;playerModel.position.y+=(playerMoving?Math.abs(Math.sin(playerAnimTime))*.018:Math.sin(now*.0017)*.008-playerModel.position.y)*Math.min(1,dt*8);}
   for(const m of enemyVisualMixers)m.update(dt);if(!playerMixer&&playerModel)playerModel.position.y=Math.abs(Math.sin(playerAnimTime))*(playerMoving?.045:.008);vertical-=18*dt;player.position.y+=vertical*dt;if(player.position.y<=0){player.position.y=0;vertical=0;onGround=true}
  // Animation légère de la faune, avec déplacements autour de son secteur.
  for(const a of fauna){a.phase+=dt*a.speed*2.2;if(Math.sin(a.phase)>.88)a.dir+=dt*.55;const walking=Math.sin(a.phase)>.25; if(walking){a.group.position.x+=Math.sin(a.dir)*a.speed*dt;a.group.position.z+=Math.cos(a.dir)*a.speed*dt;}if(Math.hypot(a.group.position.x-a.origin.x,a.group.position.z-a.origin.z)>8)a.dir=Math.atan2(a.origin.x-a.group.position.x,a.origin.z-a.group.position.z);a.group.rotation.y=a.dir;for(let j=0;j<a.legs.length;j++)a.legs[j].rotation.x=walking?Math.sin(a.phase+j*Math.PI/2)*.38:0;}
