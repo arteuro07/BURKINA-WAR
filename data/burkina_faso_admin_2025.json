@@ -4,96 +4,753 @@
   "administrative_totals": {
     "regions": 17,
     "provinces": 47,
-    "departments": 350
+    "departments": 350,
+    "departments_listed_in_annex": 351,
+    "departments_stated_in_decree_article_1": 350
   },
   "coordinate_reference": "WGS84 (EPSG:4326)",
   "regions": [
-    {"name":"Bankui","capital":"Dédougou","provinces":[
-      {"name":"Mouhoun","capital":"Dédougou","departments":["Bondokuy","Dédougou","Douroula","Kona","Ouarkoye","Safané","Tchériba"]},
-      {"name":"Balé","capital":"Boromo","departments":["Bagassi","Bana","Boromo","Fara","Pa","Pompoï","Poura","Oury","Siby","Yaho"]},
-      {"name":"Banwa","capital":"Solenzo","departments":["Balavé","Kouka","Sami","Sanaba","Solenzo","Tansila"]}
-    ]},
-    {"name":"Djôrô","capital":"Gaoua","provinces":[
-      {"name":"Bougouriba","capital":"Diébougou","departments":["Gbondjigui","Diébougou","Dolo","Nioronioro","Tiankoura"]},
-      {"name":"Ioba","capital":"Dano","departments":["Dano","Dissihn","Guéguéré","Koper","Niégo","Oronkua","Ouéssa","Zambo"]},
-      {"name":"Noumbiel","capital":"Batié","departments":["Batié","Boussoukoula","Kpéré","Legmoin","Midebdo"]},
-      {"name":"Poni","capital":"Gaoua","departments":["Bouroum-Bouroum","Bousséra","Djigouè","Gaoua","Gbomblora","Kampti","Loropéni","Malba","Nako","Périgban"]}
-    ]},
-    {"name":"Goulmou","capital":"Fada N’Gourma","provinces":[
-      {"name":"Gourma","capital":"Fada N’Gourma","departments":["Diabo","Diapangou","Fada N’Gourma","Matiacoali","Tibga","Yamba"]},
-      {"name":"Kompienga","capital":"Pama","departments":["Kompienga","Pama","Madjoari"]}
-    ]},
-    {"name":"Guiriko","capital":"Bobo-Dioulasso","provinces":[
-      {"name":"Houet","capital":"Bobo-Dioulasso","departments":["Bama","Bobo-Dioulasso","Dandé","Karangasso-Sambla","Karangasso-Viguè","Koundougou","Faramana","Fô","Léna","Padéma","Péni","Satiri","Toussiana"]},
-      {"name":"Kénédougou","capital":"Orodara","departments":["Banzon","Djigouèra","Kangala","Kayan","Koloko","Kourouma","Kourinion","Morolaba","N’Dorola","Orodara","Samôgôyiri","Samorogouan","Sindo"]},
-      {"name":"Tuy","capital":"Houndé","departments":["Békuy","Béréba","Boni","Founzan","Houndé","Koti","Koumbia"]}
-    ]},
-    {"name":"Kadiogo","capital":"Ouagadougou","provinces":[
-      {"name":"Kadiogo","capital":"Ouagadougou","departments":["Komki-Ipala","Komsilga","Koubri","Pabré","Saaba","Tanghin-Dassouri","Ouagadougou"]}
-    ]},
-    {"name":"Koulsé","capital":"Kaya","provinces":[
-      {"name":"Bam","capital":"Kongoussi","departments":["Bourzanga","Guibaré","Kongoussi","Nasséré","Tikaré","Sabcé","Rollo","Rouko","Zimtenga"]},
-      {"name":"Namentenga","capital":"Boulsa","departments":["Boala","Boulsa","Bouroum","Dargo","Tougouri","Nagbingou","Yalgo","Zéguédéguin"]},
-      {"name":"Sandbondtenga","capital":"Kaya","departments":["Barsalogho","Boussouma","Dablo","Kaya","Korsimoro","Mané","Namissiguima","Pensa","Pibaoré","Pissila","Ziga"]}
-    ]},
-    {"name":"Liptako","capital":"Dori","provinces":[
-      {"name":"Oudalan","capital":"Gorom-Gorom","departments":["Déou","Gorom-Gorom","Markoye","Oursi","Tinakoff"]},
-      {"name":"Séno","capital":"Dori","departments":["Bani","Dori","Falangountou","Gorgadji","Sampelga","Seytenga"]},
-      {"name":"Yagha","capital":"Sebba","departments":["Boundoré","Mansila","Sebba","Solhan","Tankougounadié","Titabé"]}
-    ]},
-    {"name":"Nakambé","capital":"Tenkodogo","provinces":[
-      {"name":"Boulgou","capital":"Tenkodogo","departments":["Bagré","Bané","Béguédo","Bittou","Bissiga","Boussouma","Garango","Komtoèga","Niaogho","Tenkodogo","Zabré","Zoaga","Zonsé"]},
-      {"name":"Koulpelogo","capital":"Ouargaye","departments":["Comin-Yanga","Dourtenga","Lalgaye","Ouargaye","Sangha","Soudougui","Yargatenga","Yondé"]},
-      {"name":"Kourittenga","capital":"Koupèla","departments":["Andemtenga","Baskouré","Dialgaye","Gounghin","Kando","Koupèla","Pouytenga","Tansobentenga","Yargo"]}
-    ]},
-    {"name":"Nando","capital":"Koudougou","provinces":[
-      {"name":"Boulkiemdé","capital":"Koudougou","departments":["Bingo","Imasgo","Kindi","Kokologo","Koudougou","Nanoro","Nandiala","Pella","Poa","Ramongo","Sabou","Siglé","Soaw","Sourgou","Thiou"]},
-      {"name":"Sanguié","capital":"Réo","departments":["Dassa","Didyr","Godyr","Kordié","Kyon","Pouni","Réo","Ténado","Zamo","Zawara"]},
-      {"name":"Sissili","capital":"Léo","departments":["Biéha","Boura","Léo","Nébiélianayou","Niambouri","Silly","Tô"]},
-      {"name":"Ziro","capital":"Sapouy","departments":["Bakata","Bougnounou","Dalô","Gaô","Kassou","Sapouy"]}
-    ]},
-    {"name":"Nazinon","capital":"Manga","provinces":[
-      {"name":"Bazèga","capital":"Kombissiri","departments":["Doulougou","Gaongo","Ipelcé","Kayao","Kombissiri","Saponé","Toécé"]},
-      {"name":"Nahouri","capital":"Pô","departments":["Guiaro","Pô","Tiébélé","Zecco","Ziou"]},
-      {"name":"Zoundwéogo","capital":"Manga","departments":["Béré","Bindé","Gogo","Gomboussougou","Guiba","Manga","Nobéré"]}
-    ]},
-    {"name":"Oubri","capital":"Ziniaré","provinces":[
-      {"name":"Bassitenga","capital":"Ziniaré","departments":["Absouya","Dapélogo","Loumbila","Nagréongo","Ourgou-Manega","Ziniaré","Zitenga"]},
-      {"name":"Ganzourgou","capital":"Zorgho","departments":["Boudry","Kogho","Méguet","Mogtédo","Salogo","Zam","Zorgho","Zoungou"]},
-      {"name":"Kourwéogo","capital":"Boussé","departments":["Boussé","Laye","Niou","Sourgoubila","Toéghin"]}
-    ]},
-    {"name":"Sirba","capital":"Bogandé","provinces":[
-      {"name":"Gnagna","capital":"Bogandé","departments":["Bilanga","Bogandé","Coalla","Liptougou","Mani","Pièla","Thion"]},
-      {"name":"Komondjari","capital":"Gayéri","departments":["Bartiébougou","Gayéri","Foutouri"]}
-    ]},
-    {"name":"Soum","capital":"Djibo","provinces":[
-      {"name":"Djelgodji","capital":"Djibo","departments":["Baraboulé","Diguel","Djibo","Kelbo","Nassoumbou","Pobé-Mengao","Tongomayel"]},
-      {"name":"Karo-Peli","capital":"Arbinda","departments":["Arbinda","Koutougou"]}
-    ]},
-    {"name":"Sourou","capital":"Tougan","provinces":[
-      {"name":"Koosin","capital":"Nouna","departments":["Barani","Bomborokuy","Bourasso","Djibasso","Dokuy","Doumbala","Kombori","Madouba","Nouna","Sono"]},
-      {"name":"Nayala","capital":"Toma","departments":["Gassan","Gossina","Kougny","Toma","Yaba","Yé"]},
-      {"name":"Sourou","capital":"Tougan","departments":["Di","Gomboro","Kassoum","Kiembara","Lanfièra","Lankoué","Toéni","Tougan"]}
-    ]},
-    {"name":"Tannounyan","capital":"Banfora","provinces":[
-      {"name":"Comoé","capital":"Banfora","departments":["Banfora","Bérégadougou","Mangodara","Moussodougou","Niangoloko","Ouô","Sidéradougou","Soubakaniédougou","Tiéfora"]},
-      {"name":"Léraba","capital":"Sindou","departments":["Dakôrô","Douna","Kankalaba","Loumana","Niankôrôdougou","Ouéléni","Sindou","Wolonkoto"]}
-    ]},
-    {"name":"Tapoa","capital":"Diapaga","provinces":[
-      {"name":"Dyamongou","capital":"Kantchari","departments":["Botou","Kantchari"]},
-      {"name":"Gobnangou","capital":"Diapaga","departments":["Diapaga","Logobou","Namounou","Partiaga","Tambaga","Tansarga"]}
-    ]},
-    {"name":"Yaadga","capital":"Ouahigouya","provinces":[
-      {"name":"Lorum","capital":"Titao","departments":["Banh","Ouindigui","Titao","Sollé"]},
-      {"name":"Passoré","capital":"Yako","departments":["Arbollé","Bagaré","Bokin","Gomponsom","Kirsi","La-Toden","Pilimpikou","Samba","Yako"]},
-      {"name":"Yatenga","capital":"Ouahigouya","departments":["Barga","Kalsaka","Kaïn","Kossouka","Koumbri","Namissiguima","Ouahigouya","Oula","Rambo","Séguénéga","Tangaye","Thiou","Zogoré"]},
-      {"name":"Zondoma","capital":"Gourci","departments":["Bassi","Boussou","Gourci","Léba","Tougo"]}
-    ]}
+    {
+      "name": "Bankui",
+      "capital": "Dédougou",
+      "provinces": [
+        {
+          "name": "Mouhoun",
+          "capital": "Dédougou",
+          "departments": [
+            "Bondokuy",
+            "Dédougou",
+            "Douroula",
+            "Kona",
+            "Ouarkoye",
+            "Safané",
+            "Tchériba"
+          ]
+        },
+        {
+          "name": "Balé",
+          "capital": "Boromo",
+          "departments": [
+            "Bagassi",
+            "Bana",
+            "Boromo",
+            "Fara",
+            "Pa",
+            "Pompoï",
+            "Poura",
+            "Oury",
+            "Siby",
+            "Yaho"
+          ]
+        },
+        {
+          "name": "Banwa",
+          "capital": "Solenzo",
+          "departments": [
+            "Balavé",
+            "Kouka",
+            "Sami",
+            "Sanaba",
+            "Solenzo",
+            "Tansila"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Djôrô",
+      "capital": "Gaoua",
+      "provinces": [
+        {
+          "name": "Bougouriba",
+          "capital": "Diébougou",
+          "departments": [
+            "Gbondjigui",
+            "Diébougou",
+            "Dolo",
+            "Nioronioro",
+            "Tiankoura"
+          ]
+        },
+        {
+          "name": "Ioba",
+          "capital": "Dano",
+          "departments": [
+            "Dano",
+            "Dissihn",
+            "Guéguéré",
+            "Koper",
+            "Niégo",
+            "Oronkua",
+            "Ouéssa",
+            "Zambo"
+          ]
+        },
+        {
+          "name": "Noumbiel",
+          "capital": "Batié",
+          "departments": [
+            "Batié",
+            "Boussoukoula",
+            "Kpéré",
+            "Legmoin",
+            "Midebdo"
+          ]
+        },
+        {
+          "name": "Poni",
+          "capital": "Gaoua",
+          "departments": [
+            "Bouroum-Bouroum",
+            "Bousséra",
+            "Djigouè",
+            "Gaoua",
+            "Gbomblora",
+            "Kampti",
+            "Loropéni",
+            "Malba",
+            "Nako",
+            "Périgban"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goulmou",
+      "capital": "Fada N’Gourma",
+      "provinces": [
+        {
+          "name": "Gourma",
+          "capital": "Fada N’Gourma",
+          "departments": [
+            "Diabo",
+            "Diapangou",
+            "Fada N’Gourma",
+            "Matiacoali",
+            "Tibga",
+            "Yamba"
+          ]
+        },
+        {
+          "name": "Kompienga",
+          "capital": "Pama",
+          "departments": [
+            "Kompienga",
+            "Pama",
+            "Madjoari"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Guiriko",
+      "capital": "Bobo-Dioulasso",
+      "provinces": [
+        {
+          "name": "Houet",
+          "capital": "Bobo-Dioulasso",
+          "departments": [
+            "Bama",
+            "Bobo-Dioulasso",
+            "Dandé",
+            "Karangasso-Sambla",
+            "Karangasso-Viguè",
+            "Koundougou",
+            "Faramana",
+            "Fô",
+            "Léna",
+            "Padéma",
+            "Péni",
+            "Satiri",
+            "Toussiana"
+          ]
+        },
+        {
+          "name": "Kénédougou",
+          "capital": "Orodara",
+          "departments": [
+            "Banzon",
+            "Djigouèra",
+            "Kangala",
+            "Kayan",
+            "Koloko",
+            "Kourouma",
+            "Kourinion",
+            "Morolaba",
+            "N’Dorola",
+            "Orodara",
+            "Samôgôyiri",
+            "Samorogouan",
+            "Sindo"
+          ]
+        },
+        {
+          "name": "Tuy",
+          "capital": "Houndé",
+          "departments": [
+            "Békuy",
+            "Béréba",
+            "Boni",
+            "Founzan",
+            "Houndé",
+            "Koti",
+            "Koumbia"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kadiogo",
+      "capital": "Ouagadougou",
+      "provinces": [
+        {
+          "name": "Kadiogo",
+          "capital": "Ouagadougou",
+          "departments": [
+            "Komki-Ipala",
+            "Komsilga",
+            "Koubri",
+            "Pabré",
+            "Saaba",
+            "Tanghin-Dassouri",
+            "Ouagadougou"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Koulsé",
+      "capital": "Kaya",
+      "provinces": [
+        {
+          "name": "Bam",
+          "capital": "Kongoussi",
+          "departments": [
+            "Bourzanga",
+            "Guibaré",
+            "Kongoussi",
+            "Nasséré",
+            "Tikaré",
+            "Sabcé",
+            "Rollo",
+            "Rouko",
+            "Zimtenga"
+          ]
+        },
+        {
+          "name": "Namentenga",
+          "capital": "Boulsa",
+          "departments": [
+            "Boala",
+            "Boulsa",
+            "Bouroum",
+            "Dargo",
+            "Tougouri",
+            "Nagbingou",
+            "Yalgo",
+            "Zéguédéguin"
+          ]
+        },
+        {
+          "name": "Sandbondtenga",
+          "capital": "Kaya",
+          "departments": [
+            "Barsalogho",
+            "Boussouma",
+            "Dablo",
+            "Kaya",
+            "Korsimoro",
+            "Mané",
+            "Namissiguima",
+            "Pensa",
+            "Pibaoré",
+            "Pissila",
+            "Ziga"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Liptako",
+      "capital": "Dori",
+      "provinces": [
+        {
+          "name": "Oudalan",
+          "capital": "Gorom-Gorom",
+          "departments": [
+            "Déou",
+            "Gorom-Gorom",
+            "Markoye",
+            "Oursi",
+            "Tinakoff"
+          ]
+        },
+        {
+          "name": "Séno",
+          "capital": "Dori",
+          "departments": [
+            "Bani",
+            "Dori",
+            "Falangountou",
+            "Gorgadji",
+            "Sampelga",
+            "Seytenga"
+          ]
+        },
+        {
+          "name": "Yagha",
+          "capital": "Sebba",
+          "departments": [
+            "Boundoré",
+            "Mansila",
+            "Sebba",
+            "Solhan",
+            "Tankougounadié",
+            "Titabé"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nakambé",
+      "capital": "Tenkodogo",
+      "provinces": [
+        {
+          "name": "Boulgou",
+          "capital": "Tenkodogo",
+          "departments": [
+            "Bagré",
+            "Bané",
+            "Béguédo",
+            "Bittou",
+            "Bissiga",
+            "Boussouma",
+            "Garango",
+            "Komtoèga",
+            "Niaogho",
+            "Tenkodogo",
+            "Zabré",
+            "Zoaga",
+            "Zonsé"
+          ]
+        },
+        {
+          "name": "Koulpelogo",
+          "capital": "Ouargaye",
+          "departments": [
+            "Comin-Yanga",
+            "Dourtenga",
+            "Lalgaye",
+            "Ouargaye",
+            "Sangha",
+            "Soudougui",
+            "Yargatenga",
+            "Yondé"
+          ]
+        },
+        {
+          "name": "Kourittenga",
+          "capital": "Koupèla",
+          "departments": [
+            "Andemtenga",
+            "Baskouré",
+            "Dialgaye",
+            "Gounghin",
+            "Kando",
+            "Koupèla",
+            "Pouytenga",
+            "Tansobentenga",
+            "Yargo"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nando",
+      "capital": "Koudougou",
+      "provinces": [
+        {
+          "name": "Boulkiemdé",
+          "capital": "Koudougou",
+          "departments": [
+            "Bingo",
+            "Imasgo",
+            "Kindi",
+            "Kokologo",
+            "Koudougou",
+            "Nanoro",
+            "Nandiala",
+            "Pella",
+            "Poa",
+            "Ramongo",
+            "Sabou",
+            "Siglé",
+            "Soaw",
+            "Sourgou",
+            "Thiou"
+          ]
+        },
+        {
+          "name": "Sanguié",
+          "capital": "Réo",
+          "departments": [
+            "Dassa",
+            "Didyr",
+            "Godyr",
+            "Kordié",
+            "Kyon",
+            "Pouni",
+            "Réo",
+            "Ténado",
+            "Zamo",
+            "Zawara"
+          ]
+        },
+        {
+          "name": "Sissili",
+          "capital": "Léo",
+          "departments": [
+            "Biéha",
+            "Boura",
+            "Léo",
+            "Nébiélianayou",
+            "Niambouri",
+            "Silly",
+            "Tô"
+          ]
+        },
+        {
+          "name": "Ziro",
+          "capital": "Sapouy",
+          "departments": [
+            "Bakata",
+            "Bougnounou",
+            "Dalô",
+            "Gaô",
+            "Kassou",
+            "Sapouy"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nazinon",
+      "capital": "Manga",
+      "provinces": [
+        {
+          "name": "Bazèga",
+          "capital": "Kombissiri",
+          "departments": [
+            "Doulougou",
+            "Gaongo",
+            "Ipelcé",
+            "Kayao",
+            "Kombissiri",
+            "Saponé",
+            "Toécé"
+          ]
+        },
+        {
+          "name": "Nahouri",
+          "capital": "Pô",
+          "departments": [
+            "Guiaro",
+            "Pô",
+            "Tiébélé",
+            "Zecco",
+            "Ziou"
+          ]
+        },
+        {
+          "name": "Zoundwéogo",
+          "capital": "Manga",
+          "departments": [
+            "Béré",
+            "Bindé",
+            "Gogo",
+            "Gomboussougou",
+            "Guiba",
+            "Manga",
+            "Nobéré"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Oubri",
+      "capital": "Ziniaré",
+      "provinces": [
+        {
+          "name": "Bassitenga",
+          "capital": "Ziniaré",
+          "departments": [
+            "Absouya",
+            "Dapélogo",
+            "Loumbila",
+            "Nagréongo",
+            "Ourgou-Manega",
+            "Ziniaré",
+            "Zitenga"
+          ]
+        },
+        {
+          "name": "Ganzourgou",
+          "capital": "Zorgho",
+          "departments": [
+            "Boudry",
+            "Kogho",
+            "Méguet",
+            "Mogtédo",
+            "Salogo",
+            "Zam",
+            "Zorgho",
+            "Zoungou"
+          ]
+        },
+        {
+          "name": "Kourwéogo",
+          "capital": "Boussé",
+          "departments": [
+            "Boussé",
+            "Laye",
+            "Niou",
+            "Sourgoubila",
+            "Toéghin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sirba",
+      "capital": "Bogandé",
+      "provinces": [
+        {
+          "name": "Gnagna",
+          "capital": "Bogandé",
+          "departments": [
+            "Bilanga",
+            "Bogandé",
+            "Coalla",
+            "Liptougou",
+            "Mani",
+            "Pièla",
+            "Thion"
+          ]
+        },
+        {
+          "name": "Komondjari",
+          "capital": "Gayéri",
+          "departments": [
+            "Bartiébougou",
+            "Gayéri",
+            "Foutouri"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Soum",
+      "capital": "Djibo",
+      "provinces": [
+        {
+          "name": "Djelgodji",
+          "capital": "Djibo",
+          "departments": [
+            "Baraboulé",
+            "Diguel",
+            "Djibo",
+            "Kelbo",
+            "Nassoumbou",
+            "Pobé-Mengao",
+            "Tongomayel"
+          ]
+        },
+        {
+          "name": "Karo-Peli",
+          "capital": "Arbinda",
+          "departments": [
+            "Arbinda",
+            "Koutougou"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sourou",
+      "capital": "Tougan",
+      "provinces": [
+        {
+          "name": "Koosin",
+          "capital": "Nouna",
+          "departments": [
+            "Barani",
+            "Bomborokuy",
+            "Bourasso",
+            "Djibasso",
+            "Dokuy",
+            "Doumbala",
+            "Kombori",
+            "Madouba",
+            "Nouna",
+            "Sono"
+          ]
+        },
+        {
+          "name": "Nayala",
+          "capital": "Toma",
+          "departments": [
+            "Gassan",
+            "Gossina",
+            "Kougny",
+            "Toma",
+            "Yaba",
+            "Yé"
+          ]
+        },
+        {
+          "name": "Sourou",
+          "capital": "Tougan",
+          "departments": [
+            "Di",
+            "Gomboro",
+            "Kassoum",
+            "Kiembara",
+            "Lanfièra",
+            "Lankoué",
+            "Toéni",
+            "Tougan"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tannounyan",
+      "capital": "Banfora",
+      "provinces": [
+        {
+          "name": "Comoé",
+          "capital": "Banfora",
+          "departments": [
+            "Banfora",
+            "Bérégadougou",
+            "Mangodara",
+            "Moussodougou",
+            "Niangoloko",
+            "Ouô",
+            "Sidéradougou",
+            "Soubakaniédougou",
+            "Tiéfora"
+          ]
+        },
+        {
+          "name": "Léraba",
+          "capital": "Sindou",
+          "departments": [
+            "Dakôrô",
+            "Douna",
+            "Kankalaba",
+            "Loumana",
+            "Niankôrôdougou",
+            "Ouéléni",
+            "Sindou",
+            "Wolonkoto"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tapoa",
+      "capital": "Diapaga",
+      "provinces": [
+        {
+          "name": "Dyamongou",
+          "capital": "Kantchari",
+          "departments": [
+            "Botou",
+            "Kantchari"
+          ]
+        },
+        {
+          "name": "Gobnangou",
+          "capital": "Diapaga",
+          "departments": [
+            "Diapaga",
+            "Logobou",
+            "Namounou",
+            "Partiaga",
+            "Tambaga",
+            "Tansarga"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yaadga",
+      "capital": "Ouahigouya",
+      "provinces": [
+        {
+          "name": "Lorum",
+          "capital": "Titao",
+          "departments": [
+            "Banh",
+            "Ouindigui",
+            "Titao",
+            "Sollé"
+          ]
+        },
+        {
+          "name": "Passoré",
+          "capital": "Yako",
+          "departments": [
+            "Arbollé",
+            "Bagaré",
+            "Bokin",
+            "Gomponsom",
+            "Kirsi",
+            "La-Toden",
+            "Pilimpikou",
+            "Samba",
+            "Yako"
+          ]
+        },
+        {
+          "name": "Yatenga",
+          "capital": "Ouahigouya",
+          "departments": [
+            "Barga",
+            "Kalsaka",
+            "Kaïn",
+            "Kossouka",
+            "Koumbri",
+            "Namissiguima",
+            "Ouahigouya",
+            "Oula",
+            "Rambo",
+            "Séguénéga",
+            "Tangaye",
+            "Thiou",
+            "Zogoré"
+          ]
+        },
+        {
+          "name": "Zondoma",
+          "capital": "Gourci",
+          "departments": [
+            "Bassi",
+            "Boussou",
+            "Gourci",
+            "Léba",
+            "Tougo"
+          ]
+        }
+      ]
+    }
   ],
   "map_data_policy": {
     "administrative_names": "Use this 2025 official gazetteer for labels and hierarchy.",
     "geometry": "Use OCHA/Institut Géographique du Burkina administrative boundary GeoJSON; verify alignment with the 2025 reform before treating polygons as current.",
     "settlements_and_roads": "Use OpenStreetMap data for named settlements, villages, roads, tracks, and points of interest; retain attribution and ODbL notices.",
     "game_world": "Real geographic layout and names; terrain, buildings, mission locations, and combat scenarios are adapted fictional gameplay representations, not exact depictions of real incidents."
-  }
+  },
+  "data_quality_note": "The annex transcription contains 351 department-name entries when counted, while Article 1 states 350 departments. Keep this discrepancy explicit until the official register is reconciled; do not silently delete a locality."
 }
