@@ -3,10 +3,15 @@ extends CanvasLayer
 @export var player_path: NodePath = NodePath("../Player")
 var player: CharacterBody3D
 var aiming := false
+var hits := 0
+var shots := 0
+var status_label: Label
 
 func _ready() -> void:
 	player = get_node_or_null(player_path)
 	_build_controls()
+	if player != null and player.has_signal("shot_feedback"):
+		player.shot_feedback.connect(_on_shot_feedback)
 
 func _button(label: String, pos: Vector2, size: Vector2) -> Button:
 	var b := Button.new()
@@ -55,6 +60,14 @@ func _build_controls() -> void:
 	sprint.button_up.connect(_set_action.bind("sprint", false))
 	fire.button_down.connect(_fire)
 	aim.button_down.connect(_toggle_aim)
+	status_label = Label.new()
+	status_label.text = "TIRS 0  |  TOUCHES 0"
+	status_label.position = Vector2(18, 18)
+	status_label.add_theme_font_size_override("font_size", 17)
+	status_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55))
+	status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(status_label)
+
 	var reticle := Label.new()
 	reticle.text = "+"
 	reticle.add_theme_font_size_override("font_size", 28)
@@ -84,3 +97,9 @@ func _toggle_aim() -> void:
 		return
 	aiming = not aiming
 	player.set_aiming(aiming)
+
+func _on_shot_feedback(hit: bool, target_name: String) -> void:
+	shots += 1
+	if hit:
+		hits += 1
+	status_label.text = "TIRS %d  |  TOUCHES %d" % [shots, hits]
