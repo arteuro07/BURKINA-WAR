@@ -17,6 +17,8 @@ var camera: Camera3D
 var mobile_input := Vector2.ZERO
 var mobile_sprinting := false
 var aiming := false
+var body_mesh: MeshInstance3D
+var walk_phase := 0.0
 
 func _ready() -> void:
 	_build_character()
@@ -29,7 +31,7 @@ func _build_character() -> void:
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.42
 	capsule.height = 1.8
-	var body_mesh := MeshInstance3D.new()
+	body_mesh = MeshInstance3D.new()
 	body_mesh.mesh = capsule
 	var body_mat := StandardMaterial3D.new()
 	body_mat.albedo_color = Color(0.20, 0.29, 0.22)
@@ -137,6 +139,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * 7.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * 7.0 * delta)
 	move_and_slide()
+	_update_procedural_motion(delta, direction)
 
 func _fire_test_ray() -> void:
 	var from := camera.global_position
@@ -156,3 +159,17 @@ func _fire_test_ray() -> void:
 	else:
 		shot_feedback.emit(false, "")
 		print("BURKINA WAR | tir manqué")
+
+func _update_procedural_motion(delta: float, direction: Vector3) -> void:
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var moving := horizontal_speed > 0.15 and is_on_floor()
+	if moving:
+		var pace := 13.0 if horizontal_speed > move_speed * 1.15 else 9.0
+		walk_phase += delta * pace
+		body_mesh.position.y = 0.9 + absf(sin(walk_phase)) * 0.07
+		body_mesh.rotation.z = sin(walk_phase * 0.5) * 0.035
+		body_mesh.rotation.y = atan2(direction.x, direction.z)
+	else:
+		walk_phase = move_toward(walk_phase, 0.0, delta * 5.0)
+		body_mesh.position.y = move_toward(body_mesh.position.y, 0.9, delta * 0.5)
+		body_mesh.rotation.z = lerp_angle(body_mesh.rotation.z, 0.0, delta * 5.0)
