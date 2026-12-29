@@ -1,0 +1,32 @@
+const svg=(body,size=24)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
+export const ICONS={
+ left:svg('<path d="M15 4 7 12l8 8"/><path d="M8 12h12"/>'),
+ right:svg('<path d="m9 4 8 8-8 8"/><path d="M16 12H4"/>'),
+ gas:svg('<path d="M6 21V4h12v17"/><path d="M9 8h6M9 12h6M9 16h6"/><path d="m12 2 3 3h-6z"/>'),
+ brake:svg('<path d="M5 21V4h14v17"/><path d="M8 8h8M8 12h8M8 16h8"/><path d="M3 7 1 12l2 5M21 7l2 5-2 5"/>'),
+ nitro:svg('<path d="M13 2 5 13h6l-1 9 9-12h-6z"/>'),
+ camera:svg('<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'),
+ pause:svg('<path d="M8 5v14M16 5v14"/>'),
+ play:svg('<path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/>'),
+ garage:svg('<path d="m3 11 9-7 9 7v9H3z"/><path d="M7 20v-6h10v6M8 10h8"/>'),
+ paint:svg('<path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4h-1a1.5 1.5 0 0 1 0-3h2a5 5 0 0 0 5-5c0-3.3-3.6-6-8-6z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="9" r="1"/>'),
+ engine:svg('<path d="M3 9h3l2-3h7l2 3h3v9H5l-2-3z"/><path d="M8 9v6h7V9M19 11h2v4h-2"/>'),
+ turbo:svg('<circle cx="12" cy="12" r="8"/><path d="M12 4v5l4 3-4 3v5M4 12h5l3-4 3 4"/>'),
+ tires:svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m6 5 2 3m8 8 2 3M18 5l-2 3m-8 8-2 3"/>'),
+ gearbox:svg('<path d="M6 4v6h12V4M6 10v4h12v-4M6 14v6M18 14v6M12 4v16"/>'),
+ street:svg('<path d="M5 3v18M5 4h13l-3 4 3 4H5"/><path d="M8 6h3v3H8zM14 9h3v3h-3z"/>'),
+ drift:svg('<path d="M4 18c3-8 7-11 16-12M5 21c4-6 8-8 15-9"/><path d="m16 3 4 3-4 3"/>'),
+ drag:svg('<path d="M5 3v18M19 3v18M5 7h14M5 12h14M5 17h14"/><path d="m9 5 3 2 3-2"/>'),
+ lock:svg('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'),
+ cash:svg('<circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.8-1.7-1.2-3-1.2-1.7 0-2.8.8-2.8 2s1.1 1.8 2.8 2.2 2.8 1 2.8 2.2-1.1 2-2.8 2c-1.3 0-2.4-.5-3.1-1.3M12 5v14"/>'),
+ settings:svg('<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.9h-3l-.3-1.9a8 8 0 0 1-1.8-1l-1.7.7-1.5-2.6 1.5-1.1a8 8 0 0 1 0-2l-1.5-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.8-1L12.6 7h3l.3 1.9a8 8 0 0 1 1.8 1l1.7-.7 1.5 2.6-1.5 1.1a8 8 0 0 1 0 2z"/>'),
+ soundOn:svg('<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"/>'),
+ soundOff:svg('<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="m17 9 5 6m0-6-5 6"/>'),
+ prev:svg('<path d="m15 5-7 7 7 7"/>'),
+ next:svg('<path d="m9 5 7 7-7 7"/>'),
+ trophy:svg('<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4"/>'),
+ close:svg('<path d="m6 6 12 12M18 6 6 18"/>'),
+ check:svg('<path d="m5 12 4 4L19 6"/>'),
+ record:svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>')
+};
+export function icon(name,size=24){return ICONS[name]||svg('<circle cx="12" cy="12" r="9"/>',size).replace('width="24" height="24"','width="'+size+'" height="'+size+'"');}
