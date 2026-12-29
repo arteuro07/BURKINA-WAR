@@ -1,4 +1,4 @@
-import { CAR_SPECS, UPGRADE_KEYS, UPGRADE_COSTS, GARAGE_KEY } from "./carSpecs.js";
+import { CAR_SPECS, UPGRADE_KEYS, UPGRADE_COSTS, loadGarage, saveGarage } from "./carSpecs.js";
 
 export { CAR_SPECS, UPGRADE_KEYS, UPGRADE_COSTS };
 const DEFAULT_STATE = { cash:5000, owned:["skyline","mustang"], selected:"skyline", selectedMode:"street", selectedTrack:"sahel", levels:{}, colors:{}, finishes:{}, rimColors:{}, tints:{}, accessories:{} };
@@ -26,14 +26,14 @@ function normalize(raw) {
 }
 export function loadGarageData() {
   if (state) return state;
-  try { state = normalize(JSON.parse(localStorage.getItem(GARAGE_KEY) || "null")); }
+  try { state = normalize(loadGarage()); }
   catch { state = normalize(null); }
   persistGarageData();
   return state;
 }
 export function persistGarageData(next = loadGarageData()) {
   state = normalize(next);
-  try { localStorage.setItem(GARAGE_KEY, JSON.stringify(state)); return true; } catch { return false; }
+  try { saveGarage(state); return true; } catch { return false; }
 }
 export function getFinalCarStats(carId, saveState = loadGarageData()) {
   const base = CAR_SPECS[carId] || CAR_SPECS.skyline;
