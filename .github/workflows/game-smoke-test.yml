@@ -362,8 +362,9 @@ jobs:
               assert asset['version'] and asset['sizeBytes']>0
               assert Path(asset['url'].lstrip('/')).is_file(), 'Missing packed asset: '+asset['url']
           packer=Path('js/assetPacks.js').read_text()
-          for token in ['indexedDB.open','caches.open','__asset_version','meta?.version===asset.version','X-Asset-Version','response.status!==200','total<=0','content-type','QuotaExceededError','removePack','localStorage']:
+          for token in ['indexedDB.open','caches.open','__asset_version','meta?.version===asset.version','X-Asset-Version','response.status!==200','total<=0','content-type','QuotaExceededError','removePack']:
               assert token in packer, 'Missing asset cache safeguard: '+token
+          assert 'localStorage' not in packer, 'Asset pack removal must stay isolated from player saves'
           loader=Path('js/loaderScreen.js').read_text()
           for token in ['loadedBytes','totalBytes','HORS LIGNE','RÉESSAYER','GESTION DES RESSOURCES','asset-packs:open']:
               assert token in loader, 'Missing loader UI feature: '+token
