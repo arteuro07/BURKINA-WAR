@@ -229,6 +229,20 @@ jobs:
           saved=(1-optimized_total/original_total)*100
           print(f'Validated {len(optimized)} Meshopt vehicles; source {original_total:,} bytes, optimized {optimized_total:,} bytes, saved {saved:.1f}%')
           PY
+      - name: Validate startup watchdog and readiness gate
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          assert "if(!window.__gameBooted){" in html, 'Watchdog must diagnose boot failure even after splash creation'
+          assert "if(!window.__gameBooted && !document.getElementById('ui-boot'))" not in html, 'Watchdog must not be suppressed by the splash element'
+          early="document.body.appendChild(renderer.domElement);window.__gameBooted=true;"
+          assert early not in html, 'Boot flag is set too early, before the application is initialized'
+          ready="animate();window.__gameBooted=true;requestAnimationFrame(()=>{UI.updateBootProgress(100,"
+          assert ready in html, 'Boot flag must be set only after the game loop starts'
+          assert html.count('window.__gameBooted=true')==1, 'Expected exactly one successful boot flag assignment'
+          print('Startup watchdog and readiness gate checks passed')
+          PY
       - name: Validate streaming startup readiness
         run: |
           python3 - <<'PY'
