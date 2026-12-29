@@ -74,7 +74,7 @@ jobs:
           out = os.path.abspath("assets/cars/mustang-fastback-1968.glb")
           os.makedirs(os.path.dirname(out), exist_ok=True)
           bpy.ops.wm.read_factory_settings(use_empty=True)
-          bpy.ops.import_scene.fbx(filepath=fbx, use_image_search=True)
+          bpy.ops.import_scene.fbx(filepath=fbx)
           # Pack source textures into the GLB so the model is self-contained.
           for image in bpy.data.images:
               try:
