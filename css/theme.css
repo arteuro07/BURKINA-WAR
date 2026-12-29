@@ -42,3 +42,7 @@ html,body{background:var(--bg-void);color:var(--text-main)}
 body:not([data-ui-state=boot]) #asset-status{display:none!important}
 .hero,.ui-modal-card h2,.ui-boot-card h1{font-weight:1000;letter-spacing:-.035em}
 button#start,.g-play{transform:skewX(-5deg)}
+
+.g-top b svg,.g-tabs svg,.g-upgrades svg,.g-mode svg{vertical-align:middle;display:inline-block}
+.g-top b svg{color:var(--accent-cash);margin-right:4px}
+.g-tabs svg,.g-upgrades svg,.g-mode svg{width:15px;height:15px}
