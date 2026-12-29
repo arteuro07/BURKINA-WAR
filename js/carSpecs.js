@@ -12,11 +12,11 @@ export const GARAGE_KEY="euroRallyGarage_v1";
 let cachedGarage=null;
 export function loadGarage(){
   if(cachedGarage)return cachedGarage;
-  const base={cash:1800,owned:["skyline","mustang"],selected:"skyline",levels:{},colors:{},finishes:{}};
+  const base={cash:1800,owned:["skyline","mustang"],selected:"skyline",levels:{},colors:{},finishes:{},accessories:{}};
   try{
     const saved=JSON.parse(localStorage.getItem(GARAGE_KEY)||"null");
     if(!saved||typeof saved!=="object"){cachedGarage=base;return cachedGarage}
-    cachedGarage={...base,...saved,owned:Array.isArray(saved.owned)?saved.owned:base.owned,levels:saved.levels&&typeof saved.levels==="object"?saved.levels:{},colors:saved.colors&&typeof saved.colors==="object"?saved.colors:{},finishes:saved.finishes&&typeof saved.finishes==="object"?saved.finishes:{}};return cachedGarage;
+    cachedGarage={...base,...saved,owned:Array.isArray(saved.owned)?saved.owned:base.owned,levels:saved.levels&&typeof saved.levels==="object"?saved.levels:{},colors:saved.colors&&typeof saved.colors==="object"?saved.colors:{},finishes:saved.finishes&&typeof saved.finishes==="object"?saved.finishes:{},accessories:saved.accessories&&typeof saved.accessories==="object"?saved.accessories:{}};return cachedGarage;
   }catch{cachedGarage=base;return cachedGarage}
 }
 export function saveGarage(data){cachedGarage=data;try{localStorage.setItem(GARAGE_KEY,JSON.stringify(data));return true}catch{return false}}
