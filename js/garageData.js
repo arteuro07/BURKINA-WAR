@@ -32,7 +32,9 @@ export function loadGarageData() {
   return state;
 }
 export function persistGarageData(next = loadGarageData()) {
-  state = normalize(next);
+  state = next;
+  state.ownedCars = state.owned;
+  state.selectedCarId = state.selected;
   try { saveGarage(state); return true; } catch { return false; }
 }
 export function getFinalCarStats(carId, saveState = loadGarageData()) {
