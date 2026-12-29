@@ -229,6 +229,19 @@ jobs:
           saved=(1-optimized_total/original_total)*100
           print(f'Validated {len(optimized)} Meshopt vehicles; source {original_total:,} bytes, optimized {optimized_total:,} bytes, saved {saved:.1f}%')
           PY
+      - name: Validate HUD initialization order
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('index.html').read_text()
+          declaration=s.index('let hud=null;')
+          router=s.index('const uiRouter=createUIRouter')
+          assignment=s.index('hud=createRaceHUD(')
+          assert declaration < router < assignment, 'HUD binding must exist before router callbacks are created'
+          assert 'hud?.show(active' in s, 'Early router callback must tolerate HUD not yet constructed'
+          assert 'const hud=createRaceHUD(' not in s, 'Duplicate block-scoped HUD declaration remains'
+          print('HUD initialization order checks passed')
+          PY
       - name: Validate startup watchdog and readiness gate
         run: |
           python3 - <<'PY'
