@@ -3,6 +3,7 @@ import { stepDriftNitro, createDriftNitroState } from "./driftNitro.js";
 import { resolveObstacleCollision, resolveVehicleCollision, createCollisionState, updateUnstuck } from "./collisions.js";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const FIXED_DT=1/60;
+export function collisionImpulse(playerMass,otherMass,relativeSpeed){const total=Math.max(1,(Number(playerMass)||1400)+(Number(otherMass)||1400));return Math.min(28,Math.max(0,Number(relativeSpeed)||0)*(Number(otherMass)||1400)/total*.72)}
 export function dragShiftEvaluation(rpm,gear,pressed,state={}){const target=6100,window=280;const just=!!pressed&&!state.shiftHeld;state.shiftHeld=!!pressed;if(!just)return "";if(gear===1&&rpm<3000)return "LAUNCH";const delta=Math.abs(rpm-target);if(delta<=window)return "PERFECT SHIFT";if(delta<=900)return "GOOD";return "MISSED"}
 export function createVehiclePhysics(carId,saveState=loadGarageData()){
  const spec=getFinalCarStats(carId,saveState),drift=createDriftNitroState(spec),collision=createCollisionState();
