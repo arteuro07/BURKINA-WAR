@@ -70,8 +70,8 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
  function setModels(next){models=next||{};view.setModels(models);renderStats()}
  function render(dt){view.render(dt)}
  function resize(){view.resize()}
- function enterGarage(){view.enter();renderAll()}
- function exitGarage(){view.exit();return {carId:selected,stats:getFinalCarStats(selected,data),paint:paint(),mode}}
+ function enterGarage(){root.style.display="";view.enter();renderAll()}
+ function exitGarage(){view.exit();root.style.display="none";return {carId:selected,stats:getFinalCarStats(selected,data),paint:paint(),mode}}
  function setCar(id,notify=true){if(!CAR_SPECS[id]||!data.owned.includes(id))return;selected=id;setGarageSelection(id);renderAll();if(notify)onSelect(id,getFinalCarStats(id,data))}
  return {setModels,setCar,render,resize,enterGarage,exitGarage,getData:()=>data,getSelected:()=>selected,addCash(n){data.cash+=Math.max(0,Math.floor(n));persistGarageData(data);renderAll()},addRaceReward(position,modeName,score=0){const reward=modeName==="drift"?Math.min(1800,Math.max(100,Math.floor(score/80))):modeName==="drag"?Math.max(250,Math.round(500+score*100)):Math.max(250,1050-(position-1)*210);data.cash+=reward;persistGarageData(data);renderAll();return reward},dispose(){view.dispose();root.remove();css.remove()}};
 }
