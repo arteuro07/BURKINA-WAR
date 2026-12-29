@@ -1,9 +1,9 @@
 import {icon} from "./icons.js";
-export function createModals({UI,tracks={},getTrackSelection=()=>({track:"sahel",mode:"rally"}),getCash=()=>0,onQuality=()=>{},onSound=()=>{},onControlMode=()=>{},onTrack=()=>{},onReset=()=>{},onResume=()=>{},onRestart=()=>{},onGarage=()=>{},onNext=()=>{},onReplay=()=>{}}){
+export function createModals({UI,tracks={},getTrackSelection=()=>({track:"sahel",mode:"rally"}),getCash=()=>0,onQuality=()=>{},onSound=()=>{},onControlMode=()=>{},onTrack=()=>{},onReset=()=>{},onResume=()=>{},onRestart=()=>{},onGarage=()=>{},onNext=()=>{},onReplay=()=>{},onCareer=()=>{}}){
  const nav=document.createElement("nav");nav.id="ui-global-actions";nav.innerHTML='<button data-global="settings">'+icon("settings",18)+'<span>PARAMÈTRES</span></button><button data-global="tracks">'+icon("street",18)+'<span>CIRCUITS</span></button><button data-global="cash">'+icon("cash",18)+'<span>CASH · <b id="ui-cash-balance">0</b></span></button>';document.body.appendChild(nav);
  nav.querySelector('[data-global="settings"]').onclick=()=>open("SETTINGS",{});
  nav.querySelector('[data-global="tracks"]').onclick=()=>open("TRACK_SELECT",getTrackSelection());
- nav.querySelector('[data-global="cash"]').onclick=()=>open("SHOP_CASH",{});
+ nav.querySelector('[data-global="cash"]').onclick=()=>open("SHOP_CASH",{});\n nav.querySelector('[data-global="career"]').onclick=onCareer;
  const toast=document.createElement("div");toast.id="ui-toast";toast.setAttribute("aria-live","polite");document.body.appendChild(toast);
  const overlay=document.createElement("div");overlay.id="ui-modal-layer";overlay.className="ui-modal-layer";overlay.hidden=true;document.body.appendChild(overlay);
  const settings=()=>{const saved=JSON.parse(localStorage.getItem("euro-ui-settings")||"{}");return {engine:saved.engine??70,effects:saved.effects??70,music:saved.music??45,quality:saved.quality||"high",controls:saved.controls||"buttons",sensitivity:saved.sensitivity??1,sound:saved.sound!==false}};
