@@ -31,3 +31,6 @@
 .virtual-stick{position:absolute;left:20px;bottom:10px;width:138px;height:138px;border-radius:50%;border:2px solid #ffffff66;background:#0b1520b8;touch-action:none;display:grid;place-items:center;pointer-events:auto}
 .stick-knob{width:54px;height:54px;border-radius:50%;background:#00e5ff88;border:2px solid #b5f7ff;box-shadow:0 0 20px #00e5ff55;transition:transform 40ms linear}
 @media(max-width:480px){.virtual-stick{left:8px;width:116px;height:116px}.stick-knob{width:48px;height:48px}}
+
+.hud-leader{position:absolute;left:50%;top:calc(10px + var(--safe-top));transform:translateX(-50%);padding:8px 12px;border-radius:9px;background:var(--bg-panel);border:1px solid var(--border-subtle);font-size:9px;font-weight:900;letter-spacing:.1em;color:var(--accent-cash);white-space:nowrap;backdrop-filter:blur(8px)}
+@media(max-width:480px){.hud-leader{top:calc(57px + var(--safe-top));font-size:8px;padding:5px 8px}}
