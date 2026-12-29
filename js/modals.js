@@ -1,5 +1,10 @@
 import {icon} from "./icons.js";
 export function createModals({UI,tracks={},onQuality=()=>{},onSound=()=>{},onControlMode=()=>{},onTrack=()=>{},onReset=()=>{},onResume=()=>{},onRestart=()=>{},onGarage=()=>{},onNext=()=>{},onReplay=()=>{}}){
+ const nav=document.createElement("nav");nav.id="ui-global-actions";nav.innerHTML='<button data-global="settings">'+icon("settings",18)+'<span>PARAMÈTRES</span></button><button data-global="tracks">'+icon("street",18)+'<span>CIRCUITS</span></button><button data-global="cash">'+icon("cash",18)+'<span>CASH</span></button>';document.body.appendChild(nav);
+ nav.querySelector('[data-global="settings"]').onclick=()=>open("SETTINGS",{});
+ nav.querySelector('[data-global="tracks"]').onclick=()=>open("TRACK_SELECT",{track:"sahel",mode:"rally"});
+ nav.querySelector('[data-global="cash"]').onclick=()=>open("SHOP_CASH",{});
+ const toast=document.createElement("div");toast.id="ui-toast";toast.setAttribute("aria-live","polite");document.body.appendChild(toast);
  const overlay=document.createElement("div");overlay.id="ui-modal-layer";overlay.className="ui-modal-layer";overlay.hidden=true;document.body.appendChild(overlay);
  const settings=()=>{const saved=JSON.parse(localStorage.getItem("euro-ui-settings")||"{}");return {engine:saved.engine??70,effects:saved.effects??70,music:saved.music??45,quality:saved.quality||"high",controls:saved.controls||"buttons",sensitivity:saved.sensitivity??1,sound:saved.sound!==false}};
  let prefs=settings(),current=null;
@@ -20,7 +25,7 @@ export function createModals({UI,tracks={},onQuality=()=>{},onSound=()=>{},onCon
   else if(name==="FINISH"){title="RÉSULTATS DE COURSE";const rows=payload.rows||[{rank:payload.position||1,name:"EURO RALLY",time:payload.time||"—"}];body='<div class="ui-result-hero">'+(payload.record?'<span class="ui-record">'+icon("record",18)+' RECORD</span>':"")+'<strong>+'+Math.max(0,payload.reward||0).toLocaleString("fr-FR")+' CR</strong><small>RÉCOMPENSE</small></div><table class="ui-results"><tbody>'+rows.map(r=>'<tr><td>'+r.rank+'</td><td>'+r.name+'</td><td>'+r.time+'</td></tr>').join("")+'</tbody></table><div class="ui-modal-actions">'+button("COURSE SUIVANTE","next","ui-primary")+button("REJOUER","replay")+button("GARAGE","garage")+'</div>'}
   overlay.innerHTML='<div class="ui-modal-backdrop" data-backdrop><section class="ui-modal-card" role="dialog" aria-modal="true" aria-label="'+title+'"><header><div><small>EURO RALLY BURKINA</small><h2>'+title+'</h2></div><button class="ui-close" data-action="close" aria-label="Fermer">'+icon("close",20)+'</button></header><div class="ui-modal-body">'+body+'</div></section></div>';
   overlay.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>action(b.dataset.action)));
-  overlay.querySelector("[data-backdrop]")?.addEventListener("click",e=>{if(e.target===e.currentTarget&&current.name!=="FINISH")action("close")});
+  overlay.querySelector("[data-backdrop]")?.addEventListener("click",e=>{if(e.target===e.currentTarget&&current.name!=="FINISH")action(current.name==="PAUSE"?"resume":"close")});
   overlay.querySelectorAll("[data-volume]").forEach(input=>input.addEventListener("input",()=>{prefs[input.dataset.volume]=Number(input.value);overlay.querySelector("#val-"+input.dataset.volume).textContent=input.value+"%";persist();onSound(prefs)}));
   overlay.querySelectorAll("[data-quality]").forEach(b=>b.onclick=()=>{prefs.quality=b.dataset.quality;persist();onQuality(prefs.quality);render()});
   overlay.querySelectorAll("[data-controls]").forEach(b=>b.onclick=()=>{prefs.controls=b.dataset.controls;persist();onControlMode(prefs.controls,prefs.sensitivity);render()});
@@ -44,5 +49,5 @@ export function createModals({UI,tracks={},onQuality=()=>{},onSound=()=>{},onCon
   if(name==="confirm"){current=null;UI.closeAllModals();render()}
  }
  UI.setModalRenderer(entry=>{if(!entry){current=null;render()}else{current=entry;render()}});
- return {open,close,showFinish(results){open("FINISH",results||{})},showPause(){open("PAUSE",{})},showSettings(){open("SETTINGS",{})},showTrackSelect(payload){open("TRACK_SELECT",payload||{})},toast(message,type="info"){const el=document.getElementById("ui-toast");if(!el)return;el.textContent=message;el.dataset.type=type;el.classList.add("visible");clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove("visible"),2100)},getSettings:()=>({...prefs}),destroy(){overlay.remove()}};
+ return {open,close,showFinish(results){open("FINISH",results||{})},showPause(){open("PAUSE",{})},showSettings(){open("SETTINGS",{})},showTrackSelect(payload){open("TRACK_SELECT",payload||{})},toast(message,type="info"){const el=document.getElementById("ui-toast");if(!el)return;el.textContent=message;el.dataset.type=type;el.classList.add("visible");clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove("visible"),2100)},getSettings:()=>({...prefs}),destroy(){overlay.remove();nav.remove();toast.remove()}};
 }
