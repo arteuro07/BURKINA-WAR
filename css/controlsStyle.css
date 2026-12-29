@@ -1,0 +1,27 @@
+#touch{user-select:none;-webkit-user-select:none;touch-action:none;z-index:32;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));bottom:max(12px,var(--safe-bottom));align-items:flex-end}
+#touch button{width:76px;height:76px;min-width:68px;min-height:68px;border-radius:18px;background:rgba(15,23,42,.58);border:1px solid rgba(255,255,255,.34);color:var(--text-main);display:grid;place-items:center;padding:8px;box-shadow:0 5px 18px #0007;transition:transform 60ms ease,border-color 60ms ease,box-shadow 60ms ease;touch-action:none}
+#touch button svg{width:38px;height:38px;display:block}#touch button.is-pressed,#touch button.pressed{transform:scale(.94);border-color:currentColor;box-shadow:0 0 18px currentColor}
+#touch [data-control=left].pressed,#touch [data-control=right].pressed{color:var(--accent-nitro)}
+#touch [data-control=gas].pressed{color:var(--accent-success);background:#173d2b}
+#touch [data-control=brake].pressed,#touch [data-control=hand].pressed{color:var(--accent-danger);background:#481b22}
+#touch [data-control=nitro]{color:var(--accent-nitro);border-color:#00e5ff80}
+#touch [data-control=nitro].pressed{box-shadow:0 0 24px #00e5ff99;background:#06485a}
+#touch [data-control=shift]{color:var(--accent-cash);font-size:10px}
+#touch .pedals{gap:10px;align-items:flex-end}#touch .gas{width:86px;height:86px;border-radius:22px;background:#244632;color:#b7f7ca}
+#touch .brake{background:#48232a;color:#ffc1c1}#touch .hand{width:68px;height:68px;background:#332b24}
+#touch .nitro{width:76px;height:76px;border-radius:50%;background:#073b4c}
+#touch .pressed{opacity:1!important}
+.ui-disabled{opacity:.4!important;filter:grayscale(1);pointer-events:none}
+#hud-race{position:fixed;inset:0;z-index:30;pointer-events:none;color:var(--text-main);user-select:none}
+#hud-race button{pointer-events:auto;min-width:48px;min-height:48px}
+.hud-top{position:absolute;top:max(8px,var(--safe-top));left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.hud-box{padding:7px 10px;background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:10px;backdrop-filter:blur(8px);min-width:64px}
+.hud-label{display:block;font-size:8px;letter-spacing:.14em;color:var(--text-muted);font-weight:800}.hud-value{font-size:clamp(17px,4vw,25px);font-weight:950;line-height:1.1;font-variant-numeric:tabular-nums}
+.hud-actions{display:flex;gap:6px}.hud-icon-btn{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--bg-panel);color:white;border:1px solid var(--border-subtle);border-radius:10px;padding:4px 8px}
+.hud-icon-btn svg{width:20px;height:20px}.hud-speed{position:absolute;right:14px;bottom:calc(108px + var(--safe-bottom));width:104px;height:104px;border:2px solid #ffd16688;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg-panel);box-shadow:0 5px 24px #0008}
+.hud-speed strong{font-size:35px;line-height:1;font-weight:1000}.hud-speed small{font-size:9px;color:var(--accent-cash);letter-spacing:.15em}.hud-gear{font-size:10px;color:var(--accent-nitro);margin-top:3px}
+.hud-nitro{position:absolute;right:14px;bottom:calc(218px + var(--safe-bottom));width:108px;height:14px;border:1px solid #00e5ff88;border-radius:12px;overflow:hidden;background:#001a22}.hud-nitro i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#007b9a,var(--accent-nitro));transition:width 100ms linear}
+.hud-mode{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:11px;font-weight:900;color:var(--accent-cash);text-shadow:0 2px 8px #000}
+.hud-combo{position:absolute;left:50%;top:105px;transform:translateX(-50%);font-size:19px;font-weight:1000;color:var(--accent-cash);text-shadow:0 2px 12px #000}
+.hud-drag{position:absolute;left:50%;top:105px;transform:translateX(-50%);font-size:12px;color:var(--accent-success);font-weight:900}
+@media(max-width:480px){.hud-box{padding:6px 7px;min-width:55px}.hud-label{font-size:7px}.hud-value{font-size:17px}.hud-speed{width:88px;height:88px;right:8px;bottom:calc(100px + var(--safe-bottom))}.hud-speed strong{font-size:30px}.hud-nitro{right:8px;bottom:calc(194px + var(--safe-bottom));width:92px}#touch{padding-left:8px;padding-right:8px}#touch button{width:68px;height:68px}#touch .gas{width:76px;height:76px}.hud-mode{top:62px}}
