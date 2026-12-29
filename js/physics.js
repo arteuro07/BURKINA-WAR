@@ -1,4 +1,4 @@
-export function stepNitro(charge,dt,{requested=false,clean=false,drifting=false,overtake=false,capacity=100}={}){
+export function stepNitro(charge,dt,{requested=false,clean=false,drifting=false,overtake=false,capacity=100,power=1.42}={}){
   const active=!!requested&&charge>0.5;
   let next=charge;
   if(active)next-=dt*25;
@@ -6,7 +6,7 @@ export function stepNitro(charge,dt,{requested=false,clean=false,drifting=false,
   if(drifting)next+=dt*9;
   if(overtake)next+=dt*7;
   next=Math.max(0,Math.min(capacity,next));
-  return {charge:next,active,power:active?1.42:1};
+  return {charge:next,active,power:active?power:1};
 }
 export function offroadMultiplier(spec,offRoad){return offRoad?Math.max(.12,1-(spec.offroadDrag??.8)*.58):1}
 export function driftIntensity({speed,hand,steer,grip=2}){
