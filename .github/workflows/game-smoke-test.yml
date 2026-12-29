@@ -397,3 +397,6 @@ jobs:
           node --check vendor/three/examples/jsm/loaders/GLTFLoader.js
           node --check vendor/three/examples/jsm/utils/BufferGeometryUtils.js
           node --check vendor/three/examples/jsm/libs/meshopt_decoder.module.js
+
+      - name: Run arcade handling and drift regression tests
+        run: node --experimental-default-type=module tests/vehicle-handling.test.mjs
