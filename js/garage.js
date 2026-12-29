@@ -1,6 +1,6 @@
-import {CAR_SPECS,UPGRADE_KEYS,UPGRADE_LABELS,loadGarage,saveGarage,buyUpgrade,getCarSpec} from "./carSpecs.js";
+import {CAR_SPECS,UPGRADE_KEYS,UPGRADE_LABELS,CAR_UNLOCK_COSTS,loadGarage,saveGarage,buyUpgrade,getCarSpec} from "./carSpecs.js";
 export function createGarage({THREE,renderer,models={},onSelect=()=>{},onColor=()=>{}}){
-  const data=loadGarage();let selected=data.selected||"skyline",finish="metal",color=data.colors[selected]||"#d9a83f",previewModel=null;
+  const data=loadGarage();let selected=data.owned.includes(data.selected)?data.selected:"skyline",finish="metal",color=data.colors[selected]||"#d9a83f",previewModel=null;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x111511);
   scene.fog=new THREE.Fog(0x111511,18,45);
   const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(5,3.2,8);camera.lookAt(0,1,0);
@@ -21,7 +21,7 @@ export function createGarage({THREE,renderer,models={},onSelect=()=>{},onColor=(
     return g;
   }
   function setCar(key,notify=true){
-    selected=CAR_SPECS[key]?key:"skyline";data.selected=selected;color=data.colors[selected]||color;saveGarage(data);
+    selected=CAR_SPECS[key]?key:"skyline";if(!data.owned.includes(selected)){const cost=CAR_UNLOCK_COSTS[selected]||0;if(data.cash<cost){notify("Il faut "+cost+" CR pour débloquer cette voiture");return}data.cash-=cost;data.owned.push(selected);notify("VOITURE DÉBLOQUÉE")}data.selected=selected;color=data.colors[selected]||color;saveGarage(data);
     carRoot.clear();const src=models[selected];
     if(src){previewModel=src.clone(true);previewModel.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();if(o.material?.color)o.material.color.set(color)}});const box=new THREE.Box3().setFromObject(previewModel);const size=box.getSize(new THREE.Vector3());const len=Math.max(size.x,size.z)||1;previewModel.scale.setScalar(4.2/len);const b=new THREE.Box3().setFromObject(previewModel);const c=b.getCenter(new THREE.Vector3());previewModel.position.set(-c.x,-b.min.y,-c.z);carRoot.add(previewModel)}
     else carRoot.add(fallbackCar());
@@ -29,7 +29,7 @@ export function createGarage({THREE,renderer,models={},onSelect=()=>{},onColor=(
     renderStats();renderUpgrades();renderSelection();
   }
   function el(id){return document.getElementById(id)}
-  function renderSelection(){document.querySelectorAll("[data-garage-car]").forEach(b=>b.classList.toggle("selected",b.dataset.garageCar===selected))}
+  function renderSelection(){document.querySelectorAll("[data-garage-car]").forEach(b=>{const key=b.dataset.garageCar,owned=data.owned.includes(key);b.classList.toggle("selected",key===selected);b.textContent=CAR_SPECS[key].name+(owned?"":" · "+(CAR_UNLOCK_COSTS[key]||0)+" CR")})}
   function renderStats(){
     const spec=getCarSpec(selected,data),stats=[["Vitesse max",spec.maxSpeed],["Accélération",spec.acceleration],["Adhérence",spec.grip],["Hors-piste",1/spec.offroadDrag],["Nitro",spec.nitroPower]];
     const host=el("garage-stats");if(!host)return;
