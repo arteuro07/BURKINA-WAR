@@ -295,6 +295,7 @@ jobs:
               assert token in collisions, 'Missing collision recovery: '+token
           assert 'orientationReset' in controls and 'removeEventListener("orientationchange",orientationReset)' in controls
           assert 'rivalProgress[i]=THREE.MathUtils.clamp(rivalProgress[i],progress-.12,progress+.12)' in html, 'AI race gap is not bounded'
+          assert 'Math.min(30,Math.max(0,(leaderProgress-progress)*curve.getLength()/Math.max(12,speed)))' in html, 'Displayed AI gap must remain stable near a standing start'
           assert 'installProceduralFallback(player,key)' in html, 'GLB failure must install procedural fallback'
           for token in ['min-width:0','text-overflow:ellipsis','overflow:hidden','gap:6px']:
               assert token in garage, 'Garage top bar overflow guard missing: '+token
