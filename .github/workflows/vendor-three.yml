@@ -45,4 +45,5 @@ jobs:
             exit 0
           fi
           git commit -m "Vendor Three.js runtime for offline PWA"
+          git pull --rebase origin main
           git push
