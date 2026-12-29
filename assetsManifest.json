@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-29",
+  "packs": {
+    "core": {
+      "version": "1",
+      "optional": false,
+      "label": "Essentiel",
+      "description": "Skyline de départ et moteur minimal généré par Web Audio."
+    },
+    "cars_extra": {
+      "version": "1",
+      "optional": true,
+      "label": "Voitures supplémentaires",
+      "description": "13 modèles 3D supplémentaires."
+    },
+    "tracks": {
+      "version": "1",
+      "optional": true,
+      "label": "Circuits",
+      "description": "Les 5 circuits actuels sont générés procéduralement; aucun fichier à télécharger."
+    },
+    "audio_hq": {
+      "version": "1",
+      "optional": true,
+      "label": "Audio haute qualité",
+      "description": "Le moteur audio actuel est généré par Web Audio; aucun fichier audio externe."
+    }
+  },
+  "assets": [
+    {
+      "id": "2020_bugatti_bolide_concept",
+      "url": "/assets/cars/2020_bugatti_bolide_concept.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "6c4299920c2e0464cef0980e7aba5ab40a8a97ec",
+      "sizeBytes": 3402236,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "2026_bugatti_tourbillon",
+      "url": "/assets/cars/2026_bugatti_tourbillon.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "e31a3d4b6c7c52d4eb5c1fe091824a72e02ad049",
+      "sizeBytes": 5583488,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "audi_r8",
+      "url": "/assets/cars/audi_r8.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "d3072bb49f9c618eb9529ee62ee9dca3d44ab860",
+      "sizeBytes": 11613200,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "bmw_e34_stance_style",
+      "url": "/assets/cars/bmw_e34_stance_style.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "d00e6b83fc316befa4cd7b54a6596f1c55051ed4",
+      "sizeBytes": 2562412,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "bmw_f22_eurofighter_free",
+      "url": "/assets/cars/bmw_f22_eurofighter_free.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "8535707d544e5f46f02347292658a4813d0361c2",
+      "sizeBytes": 8541904,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "bmw_m4_widebody__www.vecarz.com",
+      "url": "/assets/cars/bmw_m4_widebody__www.vecarz.com.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "de3d9b7b04960e16141cbd3c0c115d84f86a4d77",
+      "sizeBytes": 4914664,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "bmw_m8",
+      "url": "/assets/cars/bmw_m8.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "46fef22c19742cb0ab416e619197ac6558c617e7",
+      "sizeBytes": 3694636,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "free_1975_porsche_911_930_turbo",
+      "url": "/assets/cars/free_1975_porsche_911_930_turbo.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "d0541128be57de9c72fa24fb632bdf1324c0145c",
+      "sizeBytes": 14801400,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "free__dodge_challenger_srt",
+      "url": "/assets/cars/free__dodge_challenger_srt.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "229daf64a5ca565429e1a63bb66efce9bd460ced",
+      "sizeBytes": 4075760,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "free_lamborghini_revuelto",
+      "url": "/assets/cars/free_lamborghini_revuelto.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "a43d675e6b8a7bd28adb5dc4b4b7ec90efc3de75",
+      "sizeBytes": 3193756,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "lamborghini_aventador_roadster",
+      "url": "/assets/cars/lamborghini_aventador_roadster.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "6cc6231d4859b9de3801e992cb1e6ae813a17034",
+      "sizeBytes": 2894816,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "lamborghini_venevo",
+      "url": "/assets/cars/lamborghini_venevo.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "74cfa8bb45bc529391b7649ea7ab1b815dbb6cb7",
+      "sizeBytes": 3366072,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "mustang-fastback-1968",
+      "url": "/assets/cars/mustang-fastback-1968.meshopt.glb",
+      "pack": "cars_extra",
+      "version": "2a91d8e731481bd0cae752438ad8c7c24ea8a528",
+      "sizeBytes": 3098148,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "nissan-skyline-v38",
+      "url": "/assets/cars/nissan-skyline-v38.meshopt.glb",
+      "pack": "core",
+      "version": "49dd0ec20b50b26556e1ed2ad72549bf614c91c5",
+      "sizeBytes": 2362712,
+      "mime": "model/gltf-binary"
+    }
+  ]
+}
