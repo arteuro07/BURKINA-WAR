@@ -302,7 +302,7 @@ jobs:
           for token in ['orientationchange','screen.orientation.lock(\'landscape\')','handleGameResize','removeEventListener(\'orientationchange\'']:
               assert token in html, 'Missing orientation lifecycle: '+token
           assert 'pointer-events:none!important' in theme and '#touch{z-index:40' in theme, 'Portrait hint must not block touch controls'
-          assert 'const steeringGain=' in physics and '(hand?1.28:1)' in physics, 'Steering/handbrake response regression'
+          assert 'const steeringGain=' in physics and '(hand?1.08:1)' in physics, 'Steering/handbrake response regression'
           assert 'state.position.y=0' in physics, 'Vehicle chassis must remain grounded'
           for token in ['minimumSlide','VEHICLE_COLLISION_RADIUS','cache.stuckTime>1.8','Math.max(4.5']:
               assert token in collisions, 'Missing collision recovery: '+token
