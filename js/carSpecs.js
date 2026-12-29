@@ -41,6 +41,6 @@ export function buyUpgrade(data,key,upgrade){
   return {ok:true,cost,level:level+1};
 }
 export function raceReward(position,mode,score=0){
-  const base=mode==="drift"?Math.min(1800,Math.floor(score/80)):mode==="drag"?Math.max(150,Math.round(900-position*140)):Math.max(250,1050-(position-1)*210);
+  const base=mode==="drift"?Math.min(1800,Math.floor(score/80)):mode==="drag"?Math.max(250,Math.round(500+score*100)):Math.max(250,1050-(position-1)*210);
   return Math.max(100,base);
 }
