@@ -203,6 +203,32 @@ jobs:
               print(f'OK {p}: {len(data)} bytes')
           PY
 
+      - name: Validate Meshopt vehicle derivatives
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, struct
+          originals=sorted(p for p in pathlib.Path('assets/cars').glob('*.glb') if not p.name.endswith('.meshopt.glb'))
+          optimized=sorted(pathlib.Path('assets/cars').glob('*.meshopt.glb'))
+          assert len(originals)==14, f'Expected 14 original vehicles, found {len(originals)}'
+          assert len(optimized)==len(originals), f'Expected 14 optimized vehicles, found {len(optimized)}'
+          original_total=optimized_total=0
+          for src in originals:
+              out=src.with_name(src.stem+'.meshopt.glb')
+              assert out.is_file(), f'Missing optimized derivative: {out}'
+              data=out.read_bytes()
+              assert len(data)>=20 and data[:4]==b'glTF', f'Invalid GLB: {out}'
+              version,declared=struct.unpack_from('<II',data,4)
+              assert version==2 and declared==len(data), f'Invalid GLB length/version: {out}'
+              chunk_len,chunk_type=struct.unpack_from('<II',data,12)
+              assert chunk_type==0x4E4F534A, f'Missing JSON chunk: {out}'
+              doc=json.loads(data[20:20+chunk_len].decode('utf-8').rstrip(' \\t\\r\\n\\0'))
+              used=doc.get('extensionsUsed',[])
+              assert 'EXT_meshopt_compression' in used, f'Meshopt extension missing: {out}'
+              assert out.stat().st_size<src.stat().st_size, f'No size reduction: {src.name}'
+              original_total+=src.stat().st_size; optimized_total+=out.stat().st_size
+          saved=(1-optimized_total/original_total)*100
+          print(f'Validated {len(optimized)} Meshopt vehicles; source {original_total:,} bytes, optimized {optimized_total:,} bytes, saved {saved:.1f}%')
+          PY
       - name: Validate streaming startup readiness
         run: |
           python3 - <<'PY'
