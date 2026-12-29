@@ -216,7 +216,7 @@ jobs:
               if obj.type=='MESH' and len(obj.data.polygons)>3000:
                   bpy.context.view_layer.objects.active=obj
                   obj.select_set(True)
-                  mod=obj.modifiers.new(name='MobileDecimate','type' if False else 'DECIMATE')
+                  mod=obj.modifiers.new(name='MobileDecimate', type='DECIMATE')
                   mod.ratio=0.42
                   bpy.ops.object.modifier_apply(modifier=mod.name)
                   obj.select_set(False)
