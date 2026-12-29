@@ -25,3 +25,14 @@ body.quality-low .ui-glass,body.quality-low .ui-modal-card{background:var(--bg-p
 .ui-results{width:100%;border-collapse:collapse;margin-top:14px;color:var(--text-main);font-variant-numeric:tabular-nums}.ui-results td{padding:10px 8px;border-bottom:1px solid var(--border-subtle);font-size:11px}.ui-results td:first-child{color:var(--accent-cash);font-weight:900}.ui-results td:last-child{text-align:right}
 @keyframes cash-pop{from{transform:translateY(8px) scale(.75);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
 @media(max-width:520px){#ui-global-actions{top:auto;bottom:calc(10px + var(--safe-bottom));right:8px}#ui-global-actions button{min-width:44px;padding:6px 8px}#ui-global-actions button span{display:none}.ui-modal-card{max-height:88dvh}.ui-track-grid{grid-template-columns:1fr 1fr}}
+
+#ui-boot{position:fixed;z-index:90;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 40%,#18283a,#070a10 72%);color:var(--text-main)}
+.ui-boot-card{width:min(430px,92vw);padding:28px;border:1px solid var(--border-subtle);border-radius:18px;background:var(--bg-panel);text-align:center;box-shadow:0 20px 70px #0009}
+.ui-boot-card>small{font-size:9px;letter-spacing:.22em;color:var(--accent-cash);font-weight:900}.ui-boot-card h1{font-size:clamp(28px,8vw,44px);font-weight:1000;letter-spacing:-.04em}.ui-boot-card h1 em{font-style:normal;color:var(--accent-primary)}.ui-boot-card p{font-size:10px;letter-spacing:.14em;color:var(--text-muted)}
+.ui-boot-track{height:8px;background:#ffffff18;border-radius:20px;overflow:hidden;margin:18px 0 8px}.ui-boot-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--accent-primary),var(--accent-nitro));transition:width 180ms}
+.ui-boot-card>b{font-size:11px;color:var(--accent-nitro)}.ui-boot-card button{display:block;width:100%;margin-top:20px;min-height:54px;border-radius:10px;background:var(--accent-primary);color:white;font-weight:1000}.ui-boot-card button:disabled{opacity:.5}
+#speed,#race,#pauseBtn,#cameraBtn,#pause,#finish{display:none!important}
+.brand,.hero,.result,#countdown,.finish-callout{font-family:system-ui,-apple-system,"Arial Narrow",sans-serif!important;font-variant-numeric:tabular-nums}
+body[data-ui-state=garage] #ui-global-actions{top:auto;bottom:calc(12px + var(--safe-bottom))}
+body[data-ui-state=finish] #ui-global-actions{display:none!important}
+@media(max-width:650px){#ui-global-actions{top:calc(8px + var(--safe-top));bottom:auto;right:8px}body[data-ui-state=garage] #ui-global-actions{top:auto;bottom:calc(12px + var(--safe-bottom))}}
