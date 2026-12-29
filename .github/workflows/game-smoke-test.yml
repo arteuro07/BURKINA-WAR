@@ -5,6 +5,7 @@ on:
     paths:
       - 'index.html'
       - 'assets/cars/**'
+      - 'assets/showroom/**'
       - 'js/**'
       - 'css/**'
       - 'manifest.webmanifest'
@@ -17,6 +18,7 @@ on:
     paths:
       - 'index.html'
       - 'assets/cars/**'
+      - 'assets/showroom/**'
       - 'js/**'
       - 'css/**'
       - 'manifest.webmanifest'
@@ -204,6 +206,7 @@ jobs:
           import pathlib, struct
           files = [pathlib.Path('assets/cars/nissan-skyline-v38.glb'),
                    pathlib.Path('assets/cars/mustang-fastback-1968.glb')] + list(pathlib.Path('assets/cars').glob('*.glb'))
+          files += [pathlib.Path('assets/showroom/warehouse_lowpoly_garage_carport.glb')]
           for p in sorted(set(files)):
               if not p.is_file():
                   raise SystemExit(f'Missing vehicle: {p}')
@@ -369,8 +372,9 @@ jobs:
           from pathlib import Path
           manifest=json.loads(Path('assetsManifest.json').read_text())
           assert set(manifest['packs'])=={'core','cars_extra','tracks','audio_hq'}
-          assert len(manifest['assets'])==14
-          assert sum(a['pack']=='core' for a in manifest['assets'])==1
+          assert manifest['packs']['core']['version']=='2'
+          assert len(manifest['assets'])==15
+          assert sum(a['pack']=='core' for a in manifest['assets'])==2
           assert sum(a['pack']=='cars_extra' for a in manifest['assets'])==13
           for asset in manifest['assets']:
               assert all(k in asset for k in ['id','url','pack','version','sizeBytes'])
