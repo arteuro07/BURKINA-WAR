@@ -1,1 +1,1 @@
-Import nested BMW model — retry 06 — 256px textures and decimation
+Import nested BMW model — retry 07 — corrected Blender script
