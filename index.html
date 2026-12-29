@@ -80,29 +80,30 @@ button{font:800 12px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;bor
 <div id="orientation-warning">↻<br>TOURNE TON TÉLÉPHONE<br><small>MODE PAYSAGE RECOMMANDÉ</small></div>
 <script>
 (()=> {
+  const root=document.documentElement,warning=document.getElementById('orientation-warning');
+  let lastRequest=0;
+  const syncOrientation=()=>{
+    const portrait=matchMedia('(orientation: portrait)').matches;
+    root.classList.toggle('device-portrait',portrait);
+    root.classList.toggle('device-landscape',!portrait);
+    if(warning)warning.setAttribute('aria-hidden',portrait?'false':'true');
+  };
   async function requestLandscape(){
-    if(!matchMedia('(orientation: portrait)').matches) return;
-    try {
-      if(!document.fullscreenElement && document.documentElement.requestFullscreen) {
-        await document.documentElement.requestFullscreen({navigationUI:'hide'});
-      }
-    } catch (_) {}
-    try {
-      if(screen.orientation && typeof screen.orientation.lock==='function') {
-        await screen.orientation.lock('landscape');
-      }
-    } catch (_) {}
+    if(!matchMedia('(orientation: portrait)').matches||Date.now()-lastRequest<900)return;
+    lastRequest=Date.now();
+    try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});}catch(_){}
+    try{if(screen.orientation&&typeof screen.orientation.lock==='function')await screen.orientation.lock('landscape');}catch(_){}
+    syncOrientation();
   }
-  const warning=document.getElementById('orientation-warning');
+  const onViewport=()=>syncOrientation();
   warning?.addEventListener('click',requestLandscape);
-  document.addEventListener('click',event=>{
-    if(event.target instanceof Element && event.target.closest('button')) requestLandscape();
-  },{capture:true});
-  document.addEventListener('fullscreenchange',()=>{
-    if(document.fullscreenElement && screen.orientation?.lock) {
-      screen.orientation.lock('landscape').catch(()=>{});
-    }
-  });
+  document.addEventListener('click',event=>{if(event.target instanceof Element&&event.target.closest('#start,#g-play,#boot-enter'))requestLandscape();},{capture:true});
+  document.addEventListener('fullscreenchange',()=>{syncOrientation();if(document.fullscreenElement&&screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});});
+  window.addEventListener('resize',onViewport,{passive:true});
+  window.addEventListener('orientationchange',onViewport,{passive:true});
+  screen.orientation?.addEventListener?.('change',onViewport);
+  window.addEventListener('pagehide',()=>{window.removeEventListener('resize',onViewport);window.removeEventListener('orientationchange',onViewport);screen.orientation?.removeEventListener?.('change',onViewport);},{once:true});
+  syncOrientation();
 })();
 </script>
 <section id="startup-splash" aria-label="Chargement de Euro Rally Burkina"><div class="ui-boot-card"><div class="ui-boot-brand"><span class="ui-boot-mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 35 13 18h22l5 17M13 25h22M17 18l3-7h8l3 7M12 35h24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="35" r="3" fill="#e8b94e"/><circle cx="32" cy="35" r="3" fill="#e8b94e"/></svg></span><span>EURO <em>RALLY</em></span></div><small class="ui-boot-kicker">BURKINA FASO · MOTORSPORT</small><div class="ui-boot-scene"><div class="ui-boot-orbit"></div><svg class="ui-boot-car" viewBox="0 0 300 100" fill="none" aria-hidden="true"><path d="M35 66 49 44q5-8 17-10l38-5 26-19q7-5 17-5h43q11 0 18 8l23 22 27 8q10 3 14 14l5 17H27z" fill="#172534" stroke="#e8b94e" stroke-width="3"/><path d="m111 30 24-17q5-3 12-3h42q7 0 12 6l19 19H98z" fill="#263e51" stroke="#8ca2b5" stroke-width="2"/><path d="M142 12v24m49-24 12 24M42 55h215M35 68h230" stroke="#e8b94e" stroke-width="2"/><path d="M49 44h24l-8 11H42zm180 0h18l20 11h-27z" fill="#e8b94e"/><path d="M92 72h34m48 0h34" stroke="#e8b94e" stroke-width="3" stroke-linecap="round"/><circle cx="82" cy="72" r="15" fill="#080d14" stroke="#91a3b5" stroke-width="4"/><circle cx="82" cy="72" r="5" fill="#e8b94e"/><circle cx="220" cy="72" r="15" fill="#080d14" stroke="#91a3b5" stroke-width="4"/><circle cx="220" cy="72" r="5" fill="#e8b94e"/><path d="M20 82h260" stroke="#e8b94e" stroke-opacity=".35" stroke-width="2" stroke-dasharray="8 8"/></svg><div class="ui-boot-lights"></div></div><h1>PRÉPARE-TOI<br><em>À ROULER.</em></h1><p>INITIALISATION DU MOTEUR 3D</p><div class="ui-boot-track"><i style="width:12%"></i></div><div class="ui-boot-meta"><span>SAHEL · BURKINA FASO</span><b>LOADING</b></div></div></section><div id="vignette"></div>
@@ -354,7 +355,7 @@ window.addEventListener("garage:quality",e=>{
 });
 document.getElementById("menu").style.pointerEvents="none";document.getElementById("menu").style.display="none";
 
-function impact(amount,side=0){if(impactCooldown>0)return;impactCooldown=.55;damage=Math.min(100,damage+amount);speed*=Math.max(.28,1-amount*.012);lateralVelocity+=side*2.8;if(vehiclePhysics){vehiclePhysics.state.forwardSpeed=speed;vehiclePhysics.state.lateralSpeed=lateralVelocity;}if(side)playerOffset=THREE.MathUtils.clamp(playerOffset+side*.9,-6.25,6.25);spawnDust(player.position.clone(),0xffa33a);for(let i=0;i<3;i++)spawnDust(player.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.2,.25,Math.random()*.8)),0xffd166);$('damage').textContent=Math.max(0,100-Math.round(damage))+'%';toast(damage>55?'VÉHICULE ENDOMMAGÉ':'CHOC !');beep(115,.12);engineAudio.impact(amount);}
+function impact(amount,side=0){if(impactCooldown>0)return;impactCooldown=.42;damage=Math.min(100,damage+amount);speed*=Math.max(.86,1-amount*.0045);lateralVelocity+=side*2.2;if(vehiclePhysics){vehiclePhysics.state.forwardSpeed=speed;vehiclePhysics.state.lateralSpeed=lateralVelocity;}if(side)playerOffset=THREE.MathUtils.clamp(playerOffset+side*.9,-6.25,6.25);spawnDust(player.position.clone(),0xffa33a);for(let i=0;i<3;i++)spawnDust(player.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.2,.25,Math.random()*.8)),0xffd166);$('damage').textContent=Math.max(0,100-Math.round(damage))+'%';toast(damage>55?'VÉHICULE ENDOMMAGÉ':'CHOC !');beep(115,.12);engineAudio.impact(amount);}
 hud=createRaceHUD({onPause:()=>{if(running)uiRouter.emit("pause")},onCamera:index=>{cameraMode=index}});hud.setControlMode(initialPrefs.controls,initialPrefs.sensitivity);hud.setMode(selectedMode);
 const input=createControls({onPause:()=>{if(running)setPaused(!paused)}});hud.setInput(input);const keys=input.keys,touch=input.touch;function clearControls(){input.clear()}
 function beep(f=440,d=.08){if(muted||soundSettings.effects<=0)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.045*soundSettings.effects/100,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
@@ -401,7 +402,7 @@ const trackCenter=sample(nearestT);playerOffset=(player.position.x-trackCenter.x
 offRoad=Math.sqrt(nearestD)>7.0;const speedtrapTriggered=selectedMode==="speedtrap"&&radarPreviousT<.5&&nearestT>=.5;radarPreviousT=nearestT;
 if(offRoad){suspensionVelocity+=Math.min(2,Math.abs(lateralVelocity)*.025);if(Math.random()<.4)spawnDust(player.position)}
 if(selectedMode==='drift'){modeState.driftScore=physicsSnapshot.driftScore;modeState.driftCombo=physicsSnapshot.driftCombo;$('position').textContent=String(modeState.driftScore)}if(nitro.active&&Math.random()<.65)spawnDust(player.position.clone().add(new THREE.Vector3(0,.25,1.8)),0x49cfff);if(speed>5&&Math.random()<.18)spawnDust(player.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.7,.2,1.4)));
-rivals.forEach((c,i)=>{const rs=c.userData.spec||getSpec(c.userData.modelKey);const target=rs.maxSpeed*(.62+i*.045)*(activeCareerEvent?careerAiDifficulty:difficultySpeed[selectedDifficulty]);rivalSpeeds[i]=THREE.MathUtils.damp(rivalSpeeds[i],target,rs.acceleration*.045,dt);rivalProgress[i]+=rivalSpeeds[i]/Math.max(1,curve.getLength())*dt;let v=rivalProgress[i]%1,p=sample(v),d=tangent(v);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(-d.x,-d.z);c.userData.wheels.forEach(w=>w.w.rotation.x-=rivalSpeeds[i]*dt*1.8)});
+rivals.forEach((c,i)=>{const rs=c.userData.spec||getSpec(c.userData.modelKey),difficulty= difficultySpeed[selectedDifficulty]*(activeCareerEvent?careerAiDifficulty:1),base=rs.maxSpeed*(.56+i*.035)*difficulty,pace=THREE.MathUtils.clamp(speed*(.9+i*.035)+rs.maxSpeed*.035,base*.72,rs.maxSpeed*difficulty),target=pace;rivalSpeeds[i]=THREE.MathUtils.damp(rivalSpeeds[i],target,rs.acceleration*.035,dt);rivalProgress[i]+=rivalSpeeds[i]/Math.max(1,curve.getLength())*dt;rivalProgress[i]=THREE.MathUtils.clamp(rivalProgress[i],progress-.12,progress+.12);let v=((rivalProgress[i]%1)+1)%1,p=sample(v),d=tangent(v);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(-d.x,-d.z);c.userData.wheels.forEach(w=>w.w.rotation.x-=rivalSpeeds[i]*dt*1.8)});
 // Collisions entre voitures : transfert d'impulsion et perte de vitesse.
 impactCooldown=Math.max(0,impactCooldown-dt);
 for(let i=0;i<rivals.length;i++){const rival=rivals[i],proxy=rivalCollisionStates[i],rivalSpec=rival.userData.spec||getSpec(rival.userData.modelKey);proxy.position.x=rival.position.x;proxy.position.z=rival.position.z;proxy.yaw=rival.rotation.y;proxy.forwardSpeed=rivalSpeeds[i];proxy.lateralSpeed=0;proxy.mass=rivalSpec.mass;const force=resolveVehicleCollision(vehiclePhysics.state,proxy,dt);if(force>0){physicsSnapshot.impactForce=Math.max(physicsSnapshot.impactForce,force);rival.position.x=proxy.position.x;rival.position.z=proxy.position.z;rivalSpeeds[i]=Math.max(0,proxy.forwardSpeed);player.position.set(vehiclePhysics.state.position.x,0,vehiclePhysics.state.position.z);speed=vehiclePhysics.state.forwardSpeed;lateralVelocity=vehiclePhysics.state.lateralSpeed;if(force>12&&impactCooldown<=0)impact(force*.42,Math.sign(turn)||1);}}
@@ -418,7 +419,7 @@ function cameraFollow(dt){const yaw=player.rotation.y;let target,look;if(cameraM
 camera.position.set(0,6,14);camera.lookAt(0,0,0);
 let toastTimer=0;function toast(s){if(UI){UI.toast(s);return}$('toast').textContent=s;$('toast').style.opacity=1;toastTimer=1.6}
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);qualitySampleTime+=dt;qualitySampleFrames++;if(qualitySampleTime>=2.5){const averageFrame=qualitySampleTime/Math.max(1,qualitySampleFrames);if(averageFrame>.029&&renderQualityScale>.85){renderQualityScale=Math.max(.85,renderQualityScale-.1);applyRenderQuality();qualityStableTime=0}else if(averageFrame<.021&&renderQualityScale<1){qualityStableTime+=qualitySampleTime;if(qualityStableTime>=7){renderQualityScale=Math.min(1,renderQualityScale+.05);applyRenderQuality();qualityStableTime=0}}else if(averageFrame>=.021)qualityStableTime=0;qualitySampleTime=0;qualitySampleFrames=0;}update(dt);const uiState=UI?.getState?.();if(uiState==='GARAGE'||uiState==='BOOT'){garage.render(dt)}else if(uiState==='PAUSE'){}else{if(finishSequence<=0)cameraFollow(dt);for(let i=dusts.length-1;i>=0;i--){let d=dusts[i];d.life-=dt;d.m.scale.multiplyScalar(1+dt*.8);d.m.material.opacity=Math.max(0,d.life*.35);if(d.life<=0){scene.remove(d.m);d.m.material.opacity=0;dusts.splice(i,1);if(dustPool.length<54)dustPool.push(d)}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}renderer.render(scene,camera)} }
-animate();window.__gameBooted=true;requestAnimationFrame(()=>{UI.updateBootProgress(100,"GARAGE PRÊT · VÉHICULE 3D EN CHARGEMENT EN ARRIÈRE-PLAN");});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);applyRenderQuality();garage.resize()});
+animate();window.__gameBooted=true;requestAnimationFrame(()=>{UI.updateBootProgress(100,"GARAGE PRÊT · VÉHICULE 3D EN CHARGEMENT EN ARRIÈRE-PLAN");});const handleGameResize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);applyRenderQuality();garage.resize();};addEventListener('resize',handleGameResize,{passive:true});addEventListener('orientationchange',handleGameResize,{passive:true});addEventListener('pagehide',()=>{removeEventListener('resize',handleGameResize);removeEventListener('orientationchange',handleGameResize);},{once:true});
 function toGarage(){activeCareerEvent=null;activeCareerTarget={};careerAiDifficulty=1;running=false;paused=false;countdown=0;clearControls();$('countdown').style.display='none';$('finish').style.display='none';$('pause').style.display='none';$('pauseBtn').style.display='none';$('cameraBtn').style.display='none';$('race').style.display='none';$('speed').style.display='none';$('touch').style.display='none';UI.setState('GARAGE');UI.toast('RETOUR AU GARAGE','success')}
 
 </script>
