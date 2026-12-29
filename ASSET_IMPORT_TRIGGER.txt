@@ -1,1 +1,1 @@
-Import nested BMW model — retry 07 — corrected Blender script
+Import Euro-space vehicle collection — retry 08 — stronger M8 optimization
