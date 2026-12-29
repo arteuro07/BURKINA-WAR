@@ -209,7 +209,7 @@ modals.refreshCash();
 const initialPrefs=modals.getSettings();hud.setControlMode(initialPrefs.controls,initialPrefs.sensitivity);soundSettings={engine:initialPrefs.engine,effects:initialPrefs.effects,music:initialPrefs.music};muted=!initialPrefs.sound;applyQuality(initialPrefs.quality);
 const boot=document.createElement("section");boot.id="ui-boot";boot.innerHTML='<div class="ui-boot-card"><small>EURO RALLY BURKINA · MOTORSPORT</small><h1>INITIALISATION <em>3D</em></h1><p id="boot-progress-label">CHARGEMENT DES MODÈLES</p><div class="ui-boot-track"><i id="boot-progress-fill"></i></div><b id="boot-progress-value">0%</b><button id="boot-enter" disabled>PRÉPARATION…</button></div>';document.body.appendChild(boot);
 UI.setState("BOOT");garage.exitGarage();
-document.getElementById("boot-enter").onclick=()=>{if(document.getElementById("boot-enter").disabled)return;try{audio??=new AudioContext();if(audio.state==="suspended")audio.resume();startMusic()}catch{}boot.remove();garage.enterGarage();UI.setState("GARAGE");UI.toast("GARAGE PRÊT","success");};
+document.getElementById("boot-enter").onclick=()=>{if(document.getElementById("boot-enter").disabled)return;try{audio??=new AudioContext();if(audio.state==="suspended")audio.resume();startMusic()}catch{}boot.remove();UI.setState("GARAGE");UI.toast("GARAGE PRÊT","success");};
 showAssetState();
 
 const savedGarage=loadGarageData();
@@ -321,7 +321,7 @@ camera.position.set(0,6,14);camera.lookAt(0,0,0);
 let toastTimer=0;function toast(s){if(UI){UI.toast(s);return}$('toast').textContent=s;$('toast').style.opacity=1;toastTimer=1.6}
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);update(dt);if(UI?.getState?.()==='GARAGE'||UI?.getState?.()==='BOOT'){garage.render(dt)}else{cameraFollow(dt);for(let i=dusts.length-1;i>=0;i--){let d=dusts[i];d.life-=dt;d.m.scale.multiplyScalar(1+dt*.8);d.m.material.opacity=Math.max(0,d.life*.35);if(d.life<=0){scene.remove(d.m);d.m.material.opacity=0;dusts.splice(i,1);if(dustPool.length<54)dustPool.push(d)}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}renderer.render(scene,camera)} }
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));garage.resize()});
-function toGarage(){running=false;paused=false;countdown=0;clearControls();$('countdown').style.display='none';$('finish').style.display='none';$('pause').style.display='none';$('pauseBtn').style.display='none';$('cameraBtn').style.display='none';$('race').style.display='none';$('speed').style.display='none';$('touch').style.display='none';garage.enterGarage();UI.setState('GARAGE');UI.toast('RETOUR AU GARAGE','success')}
+function toGarage(){running=false;paused=false;countdown=0;clearControls();$('countdown').style.display='none';$('finish').style.display='none';$('pause').style.display='none';$('pauseBtn').style.display='none';$('cameraBtn').style.display='none';$('race').style.display='none';$('speed').style.display='none';$('touch').style.display='none';UI.setState('GARAGE');UI.toast('RETOUR AU GARAGE','success')}
 
 </script>
 </body></html>
