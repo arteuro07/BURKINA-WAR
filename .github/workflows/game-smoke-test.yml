@@ -375,12 +375,20 @@ jobs:
           specs=Path('js/carSpecs.js').read_text()
           assert 'asset:"nissan-skyline-v38.glb"' in specs and 'asset:"mustang-fastback-1968.glb"' in specs
           sw=Path('sw.js').read_text()
-          assert 'euro-rally-code-v3' in sw and 'euro-rally-assets-' not in sw.split('const APP_SHELL')[0]
+          assert 'euro-rally-code-v4' in sw and 'euro-rally-assets-' not in sw.split('const APP_SHELL')[0]
           assert 'webmanifest|json' in sw
           assert 'url.searchParams.has("__asset_version")' in sw and 'key.startsWith("euro-rally-assets-")' in sw, 'Versioned assets must use a separate cache-first namespace'
           html=Path('index.html').read_text()
           assert 'createLoaderScreen' in html and 'ASSET_PACKS.installPack("core"' in html
           assert 'ASSET_PACKS.getAssetObjectURL' in html
+          assert 'three":"/vendor/three/build/three.module.js' in html
+          assert "'/vendor/three/build/three.module.js'" in html
+          assert "'/vendor/three/examples/jsm/loaders/GLTFLoader.js'" in html
+          assert "'/vendor/three/examples/jsm/libs/meshopt_decoder.module.js'" in html
+          for path in ['vendor/three/build/three.module.js','vendor/three/examples/jsm/loaders/GLTFLoader.js','vendor/three/examples/jsm/utils/BufferGeometryUtils.js','vendor/three/examples/jsm/libs/meshopt_decoder.module.js','vendor/three/LICENSE']:
+              assert Path(path).is_file() and Path(path).stat().st_size>0, 'Missing offline Three.js dependency: '+path
+          for path in ['/vendor/three/build/three.module.js','/vendor/three/examples/jsm/loaders/GLTFLoader.js','/vendor/three/examples/jsm/utils/BufferGeometryUtils.js','/vendor/three/examples/jsm/libs/meshopt_decoder.module.js']:
+              assert path in sw, 'Missing vendored runtime from PWA app shell: '+path
           print('Asset manifest, persistent cache, loader and PWA cache isolation checks passed')
           PY
           node --check js/assetPacks.js
