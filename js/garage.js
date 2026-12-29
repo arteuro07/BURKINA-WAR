@@ -15,7 +15,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
  #garage-ui{position:fixed;z-index:12;inset:0;width:100%;height:100dvh;overflow:hidden;color:#fff;font-family:Arial,sans-serif;pointer-events:none;box-sizing:border-box}
  #garage-ui *{box-sizing:border-box}
  #garage-ui button,#ui-global-actions button{touch-action:manipulation}
- #garage-ui button{pointer-events:auto}
+ #garage-ui button{min-height:48px;pointer-events:auto}
  .g-top{position:absolute;z-index:2;top:calc(7px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:auto;padding:0;display:flex;align-items:center;gap:8px;background:none;pointer-events:none}
  .g-top b{font-size:17px;letter-spacing:1.3px;text-shadow:0 2px 8px #000}.g-top i{color:#e8b94e;font-style:normal}.g-top small{display:block;font-size:7px;letter-spacing:1.7px;color:#d0d9e0;margin-top:2px}
  .g-cash,.g-small{display:none!important}
