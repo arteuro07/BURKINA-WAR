@@ -1,7 +1,7 @@
 export function createControls({onPause=()=>{}}={}){
   const keys=Object.create(null),touch={left:false,right:false,gas:false,brake:false,hand:false,nitro:false,shift:false};
   const pointers=new Map();
-  const clear=()=>{for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(touch))touch[k]=false;pointers.clear();document.querySelectorAll("[data-control].pressed").forEach(b=>b.classList.remove("pressed"))};
+  const clear=()=>{for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(touch))touch[k]=false;pointers.clear();document.querySelectorAll("[data-control]").forEach(b=>b.classList.remove("pressed","is-pressed"))};
   const keydown=e=>{const k=e.key.toLowerCase();if(k==="p"&&!e.repeat){e.preventDefault();onPause();return}keys[k]=true;if([" ","arrowup","arrowdown","arrowleft","arrowright","shift"].includes(k))e.preventDefault()};
   const keyup=e=>{keys[e.key.toLowerCase()]=false};
   window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);
