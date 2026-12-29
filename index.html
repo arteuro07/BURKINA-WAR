@@ -221,6 +221,60 @@ function buildTrack(key){
     const shade=.78+rand()*.35;stones.setColorAt(i,new THREE.Color(.48*shade,.39*shade,.29*shade));
   }
   stones.instanceMatrix.needsUpdate=true;if(stones.instanceColor)stones.instanceColor.needsUpdate=true;trackGroup.add(stones);
+  // Architecture et paysages du Burkina : quartiers contemporains, concessions sahéliennes, baobabs et reliefs.
+  // Les éléments répétitifs sont instanciés pour conserver un nombre limité de draw calls sur mobile.
+  const addBatch=(geometry,material,items)=>{
+    if(!items.length)return;
+    const mesh=new THREE.InstancedMesh(geometry,material,items.length);
+    for(let i=0;i<items.length;i++){
+      const item=items[i];dummy.position.copy(item.p);dummy.rotation.set(0,item.yaw||0,0);dummy.scale.copy(item.s);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+      if(item.color)mesh.setColorAt(i,item.color);
+    }
+    mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;trackGroup.add(mesh);return mesh;
+  };
+  const cityCount=cfg.surface==="GOUDRON"?7:5,buildings=[];
+  const bodyItems=[],roofItems=[],frameItems=[],glassItems=[],balconyItems=[];
+  const boxGeo=new THREE.BoxGeometry(1,1,1);
+  for(let i=0;i<cityCount;i++){
+    const t=(.075+i/cityCount*.83+rand()*.025)%1,side=i%2?1:-1,p=sideAt(t,side,36+rand()*20),d=tangent(t);
+    const inward=new THREE.Vector3(-d.z*side,0,d.x*side),yaw=Math.atan2(inward.x,inward.z);
+    const urban=cfg.surface==="GOUDRON",w=urban?8+rand()*5:7+rand()*4,dep=urban?7+rand()*3:6+rand()*3,h=urban?7+rand()*5:4.2+rand()*2.2;
+    const color=urban?[0xc5b9a1,0xb7aa91,0xd2c7b2,0x9f9b91][i%4]:[0xb98251,0xc99865,0xa97046,0xd0a477][i%4];
+    buildings.push({p,yaw,w,dep,h});
+    bodyItems.push({p:new THREE.Vector3(p.x,h/2,p.z),yaw,s:new THREE.Vector3(w,h,dep),color:new THREE.Color(color)});
+    roofItems.push({p:new THREE.Vector3(p.x,h+.12,p.z),yaw,s:new THREE.Vector3(w+.35,.24,dep+.35),color:new THREE.Color(urban?0x777b7b:0x8e7358)});
+    const cols=urban?3:2,rows=Math.max(1,Math.floor((h-1.5)/2.1)),ww=Math.min(1.25,w/(cols+1)*.48),wh=1.12;
+    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+      const lx=-w/2+(col+1)*w/(cols+1),ly=1.35+row*2.05,lz=dep/2+.09;
+      const offset=new THREE.Vector3(lx,ly,lz).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+      const wp=new THREE.Vector3(p.x+offset.x,offset.y,p.z+offset.z);
+      frameItems.push({p:wp,yaw,s:new THREE.Vector3(ww,wh,.13),color:new THREE.Color(urban?0xe0d4bd:0xe8c99e)});
+      const paneOffset=new THREE.Vector3(lx,ly,lz+.075).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+      glassItems.push({p:new THREE.Vector3(p.x+paneOffset.x,paneOffset.y,p.z+paneOffset.z),yaw,s:new THREE.Vector3(ww*.72,wh*.72,.08),color:new THREE.Color([0x456477,0x526c78,0x344d5b][(i+col+row)%3])});
+    }
+    if(urban&&h>8){
+      const offset=new THREE.Vector3(0,2.9,dep/2+.34).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+      balconyItems.push({p:new THREE.Vector3(p.x+offset.x,offset.y,p.z+offset.z),yaw,s:new THREE.Vector3(w*.82,.18,.72),color:new THREE.Color(0xd8c9ae)});
+    }
+  }
+  const facadeMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.96}),roofMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),frameMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88}),glassMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3,metalness:.12}),balconyMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85});
+  addBatch(boxGeo,facadeMat,bodyItems);addBatch(boxGeo,roofMat,roofItems);addBatch(boxGeo,frameMat,frameItems);addBatch(boxGeo,glassMat,glassItems);addBatch(boxGeo,balconyMat,balconyItems);
+  // Baobabs stylisés : silhouettes épaisses et couronnes larges, typiques des paysages sahéliens.
+  const treeTrunks=[],treeCrowns=[],trunkGeo=new THREE.CylinderGeometry(.72,1.05,4.6,7),crownGeo=new THREE.SphereGeometry(1,8,6);
+  for(let i=0;i<14;i++){
+    const t=(i/14+rand()*.035)%1,side=i%2?1:-1,p=sideAt(t,side,23+rand()*18),s=.82+rand()*.48;
+    treeTrunks.push({p:new THREE.Vector3(p.x,2.3*s,p.z),yaw:rand()*Math.PI*2,s:new THREE.Vector3(s,s,s),color:new THREE.Color([0x725039,0x80583b,0x62452f][i%3])});
+    treeCrowns.push({p:new THREE.Vector3(p.x,5.0*s,p.z),yaw:rand()*Math.PI*2,s:new THREE.Vector3(2.65*s,1.45*s,2.45*s),color:new THREE.Color([0x657744,0x78864b,0x8b8a4b][i%3])});
+  }
+  addBatch(trunkGeo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),treeTrunks);
+  addBatch(crownGeo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),treeCrowns);
+  // Buttes rocheuses lointaines pour donner de la profondeur aux horizons.
+  const ridgeItems=[],ridgeGeo=new THREE.DodecahedronGeometry(1,0);
+  for(let i=0;i<22;i++){
+    const t=(i/22+rand()*.02)%1,side=i%2?1:-1,p=sideAt(t,side,67+rand()*24),sx=7+rand()*10,sy=3+rand()*8,sz=7+rand()*11;
+    ridgeItems.push({p:new THREE.Vector3(p.x,sy*.42,p.z),yaw:rand()*Math.PI*2,s:new THREE.Vector3(sx,sy,sz),color:new THREE.Color([0x916b4a,0xa47b55,0x806447,0xb18a60][i%4])});
+  }
+  addBatch(ridgeGeo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),ridgeItems);
   const makeBoard=(title,sub,color)=>{const c=document.createElement("canvas");c.width=512;c.height=160;const x=c.getContext("2d");x.fillStyle="#101820";x.fillRect(0,0,512,160);x.fillStyle=color;x.fillRect(0,0,15,160);x.fillStyle="#ffffff";x.font="900 52px Arial";x.fillText(title,38,72);x.fillStyle="#e8bd59";x.font="bold 22px Arial";x.fillText(sub,40,119);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})};
   const sponsors=[["EURO RALLY","BURKINA MOTORSPORT","#d9a93e"],["SAHEL ENERGY","POWER YOUR RACE","#df6b35"],["OUAGA RACING","SPEED & PASSION","#3188bd"],["EURO GARAGE","BUILD YOUR LEGEND","#39a66d"],["BURKINA GP","RACE WEEKEND","#b54b45"]];
   for(let i=0;i<14;i++){
