@@ -202,6 +202,25 @@ function buildTrack(key){
   for(let i=0;i<60;i+=2){const t=i/60,p=sample(t),d=tangent(t),dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,2.1),dashMat);dash.position.set(p.x,.055,p.z);dash.rotation.y=Math.atan2(-d.x,-d.z);trackGroup.add(dash);}
   // Décor de circuit : panneaux sponsorisés, drapeaux, tribunes et arrivée.
   const sideAt=(t,side,offset)=>{const p=sample(t),d=tangent(t),v=new THREE.Vector3(d.z,0,-d.x).normalize();return p.addScaledVector(v,side*offset)};
+  // Végétation basse et pierres sahéliennes : deux lots instanciés pour limiter les draw calls.
+  let scatterSeed=key.split("").reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,0x53414845);
+  const rand=()=>{scatterSeed=(scatterSeed*1664525+1013904223)>>>0;return scatterSeed/4294967296};
+  const scrubGeo=new THREE.IcosahedronGeometry(1,0),scrubMat=new THREE.MeshStandardMaterial({color:0x718044,roughness:1});
+  const scrub=new THREE.InstancedMesh(scrubGeo,scrubMat,112),dummy=new THREE.Object3D();
+  for(let i=0;i<112;i++){
+    const t=rand(),side=rand()<.5?-1:1,p=sideAt(t,side,13+rand()*15),s=.45+rand()*.8;
+    dummy.position.set(p.x,.12+s*.35,p.z);dummy.rotation.set(rand()*.16,rand()*Math.PI*2,rand()*.16);dummy.scale.set(s*1.25,s*.55,s);dummy.updateMatrix();scrub.setMatrixAt(i,dummy.matrix);
+    const shade=.72+rand()*.5;scrub.setColorAt(i,new THREE.Color(.34*shade,.39*shade,.19*shade));
+  }
+  scrub.instanceMatrix.needsUpdate=true;if(scrub.instanceColor)scrub.instanceColor.needsUpdate=true;trackGroup.add(scrub);
+  const stoneGeo=new THREE.DodecahedronGeometry(1,0),stoneMat=new THREE.MeshStandardMaterial({color:0x9a7957,roughness:1});
+  const stones=new THREE.InstancedMesh(stoneGeo,stoneMat,76);
+  for(let i=0;i<76;i++){
+    const t=rand(),side=rand()<.5?-1:1,p=sideAt(t,side,15+rand()*19),s=.25+rand()*.65;
+    dummy.position.set(p.x,.18*s,p.z);dummy.rotation.set(rand(),rand()*Math.PI*2,rand());dummy.scale.set(s*1.25,s*.55,s);dummy.updateMatrix();stones.setMatrixAt(i,dummy.matrix);
+    const shade=.78+rand()*.35;stones.setColorAt(i,new THREE.Color(.48*shade,.39*shade,.29*shade));
+  }
+  stones.instanceMatrix.needsUpdate=true;if(stones.instanceColor)stones.instanceColor.needsUpdate=true;trackGroup.add(stones);
   const makeBoard=(title,sub,color)=>{const c=document.createElement("canvas");c.width=512;c.height=160;const x=c.getContext("2d");x.fillStyle="#101820";x.fillRect(0,0,512,160);x.fillStyle=color;x.fillRect(0,0,15,160);x.fillStyle="#ffffff";x.font="900 52px Arial";x.fillText(title,38,72);x.fillStyle="#e8bd59";x.font="bold 22px Arial";x.fillText(sub,40,119);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})};
   const sponsors=[["EURO RALLY","BURKINA MOTORSPORT","#d9a93e"],["SAHEL ENERGY","POWER YOUR RACE","#df6b35"],["OUAGA RACING","SPEED & PASSION","#3188bd"],["EURO GARAGE","BUILD YOUR LEGEND","#39a66d"],["BURKINA GP","RACE WEEKEND","#b54b45"]];
   for(let i=0;i<14;i++){
