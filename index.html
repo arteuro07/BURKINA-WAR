@@ -78,7 +78,7 @@ const player=makeCar(0xd9a83f);scene.add(player);
 const rivals=[makeCar(0xe6e0d3),makeCar(0x277c56),makeCar(0xb33d30)];rivals.forEach((c,i)=>scene.add(c));
 
 // Real vehicle models load progressively; procedural cars remain as a safe fallback.
-const modelYaw={skyline:Math.PI/2,mustang:0};
+const modelYaw={skyline:0,mustang:Math.PI};
 function installVehicleModel(target, source, yaw=0){
   const model=source.clone(true);
   const initialBox=new THREE.Box3().setFromObject(model);
