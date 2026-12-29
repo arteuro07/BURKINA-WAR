@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'assets/cars/**'
       - 'js/**'
+      - 'css/**'
       - '.github/workflows/game-smoke-test.yml'
   workflow_dispatch:
 
@@ -41,6 +42,33 @@ jobs:
           PY
           node --check /tmp/game.mjs
           for module in js/*.js; do node --check "$module"; done
+      - name: Validate UI router, HUD, modals and visual system
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          router=Path('js/uiRouter.js').read_text()
+          hud=Path('js/hudRace.js').read_text()
+          modals=Path('js/modals.js').read_text()
+          icons=Path('js/icons.js').read_text()
+          theme=Path('css/theme.css').read_text()
+          controls=Path('css/controlsStyle.css').read_text()
+          for token in ['createUIRouter','BOOT','GARAGE','COUNTDOWN','RACE','PAUSE','FINISH','openModal','closeModal','onAction']:
+              assert token in router, 'Missing router feature: '+token
+          for token in ['updateRaceHUD','data-control="left"','data-control="right"','data-control="gas"','data-control="brake"','data-control="hand"','data-control="nitro"','nitro-ring','hud-camera','hud-pause']:
+              assert token in hud, 'Missing HUD feature: '+token
+          for token in ['SETTINGS','TRACK_SELECT','SHOP_CASH','CONFIRM_DIALOG','FINISH','RÉINITIALISER LA SAUVEGARDE','PERFECT']:
+              assert token in modals, 'Missing modal feature: '+token
+          for token in ['left:','right:','gas:','brake:','nitro:','camera:','pause:','garage:','paint:','engine:','turbo:','tires:','gearbox:','street:','drift:','drag:','lock:','cash:','settings:','trophy:']:
+              assert token in icons, 'Missing SVG icon: '+token
+          for token in ['--bg-void:#0B0E14','--bg-panel-solid:#121826','--accent-primary:#FF4D00','--accent-nitro:#00E5FF','--accent-cash:#FFD166','--accent-success:#22C55E','--accent-danger:#EF4444','--safe-top','--safe-bottom','#ui-boot']:
+              assert token in theme, 'Missing theme token: '+token
+          for token in ['touch-action:none','min-width:68px','min-height:68px','.is-pressed','.virtual-stick']:
+              assert token in controls, 'Missing touch style: '+token
+          for token in ['createUIRouter','createRaceHUD','createModals','UI={','updateRaceHUD:data','showFinish:results','onAction:']:
+              assert token in html, 'Missing UI bridge: '+token
+          assert 'fonts.googleapis.com' not in html, 'External font dependency must be removed'
+          PY
       - name: Validate modular garage and race handoff
         run: |
           python3 - <<'PY'
