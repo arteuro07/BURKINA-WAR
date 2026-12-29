@@ -1,0 +1,71 @@
+name: Optimize vehicle GLB assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/optimize-vehicles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  meshopt-vehicles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compress geometry with high-precision Meshopt
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(assets/cars/*.glb)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No source GLB vehicles found"
+            exit 1
+          fi
+          for source in "${files[@]}"; do
+            case "$source" in *.meshopt.glb) continue ;; esac
+            output="${source%.glb}.meshopt.glb"
+            echo "Optimizing $source"
+            npx --yes @gltf-transform/cli@4.2.1 meshopt "$source" "$output" \
+              --level high \
+              --quantize-position 16 \
+              --quantize-normal 16 \
+              --quantize-texcoord 16 \
+              --quantize-color 16 \
+              --quantize-weight 16 \
+              --quantize-generic 16
+            python3 - "$source" "$output" <<'PY'
+          import pathlib, struct, sys
+          src, out = map(pathlib.Path, sys.argv[1:])
+          data = out.read_bytes()
+          if len(data) < 20 or data[:4] != b'glTF':
+              raise SystemExit(f'Invalid optimized GLB: {out}')
+          version, declared = struct.unpack_from('<II', data, 4)
+          if version != 2 or declared != len(data):
+              raise SystemExit(f'Invalid GLB length/version: {out}')
+          ratio = (1 - out.stat().st_size / src.stat().st_size) * 100
+          print(f'{src.name}: {src.stat().st_size:,} -> {out.stat().st_size:,} bytes ({ratio:.1f}% size change)')
+          PY
+          done
+      - name: Commit optimized derivatives
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/cars/*.meshopt.glb
+          if git diff --cached --quiet; then
+            echo "No optimized assets changed"
+            exit 0
+          fi
+          git commit -m "Add high-precision Meshopt vehicle assets [skip ci]"
+          git push
