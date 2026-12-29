@@ -83,7 +83,7 @@ jobs:
               if token == 'devicePixelRatio':
                   continue
               assert token in scene, 'Missing showroom scene feature: '+token
-          for token in ['PEINTURE & STYLE','UPGRADES','MODES','JOUER / COURIR','ACHETER','NIV ','enterGarage','exitGarage','min-height:44px']:
+          for token in ['PEINTURE & STYLE','UPGRADES','MODES','JOUER / COURIR','ACHETER','NIV ','enterGarage','exitGarage','min-height:48px']:
               assert token in garage, 'Missing garage interface feature: '+token
           assert 'garage:launch' in html and 'garage:mode' in html
           assert 'Math.min(devicePixelRatio,1.5)' in html
