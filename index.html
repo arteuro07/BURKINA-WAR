@@ -90,6 +90,42 @@ function buildTrack(key){
   ribbon(16,.005,shoulder);ribbon(12,.025,center);
   const dashMat=mat(cfg.surface==="GOUDRON"?0xe7e5d8:0xd8b17a);
   for(let i=0;i<60;i+=2){const t=i/60,p=sample(t),d=tangent(t),dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,2.1),dashMat);dash.position.set(p.x,.055,p.z);dash.rotation.y=Math.atan2(-d.x,-d.z);trackGroup.add(dash);}
+  // Décor de circuit : panneaux sponsorisés, drapeaux, tribunes et arrivée.
+  const sideAt=(t,side,offset)=>{const p=sample(t),d=tangent(t),v=new THREE.Vector3(d.z,0,-d.x).normalize();return p.addScaledVector(v,side*offset)};
+  const makeBoard=(title,sub,color)=>{const c=document.createElement("canvas");c.width=512;c.height=160;const x=c.getContext("2d");x.fillStyle="#101820";x.fillRect(0,0,512,160);x.fillStyle=color;x.fillRect(0,0,15,160);x.fillStyle="#ffffff";x.font="900 52px Arial";x.fillText(title,38,72);x.fillStyle="#e8bd59";x.font="bold 22px Arial";x.fillText(sub,40,119);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})};
+  const sponsors=[["EURO RALLY","BURKINA MOTORSPORT","#d9a93e"],["SAHEL ENERGY","POWER YOUR RACE","#df6b35"],["OUAGA RACING","SPEED & PASSION","#3188bd"],["EURO GARAGE","BUILD YOUR LEGEND","#39a66d"],["BURKINA GP","RACE WEEKEND","#b54b45"]];
+  for(let i=0;i<14;i++){
+    const t=(.035+i*.067)%1,side=i%2?1:-1,p=sideAt(t,side,11.5),d=tangent(t);
+    const board=new THREE.Group();board.position.set(p.x,3.1,p.z);board.rotation.y=Math.atan2(-d.x,-d.z)+(side>0?Math.PI/2:-Math.PI/2);
+    const matSign=makeBoard(...sponsors[i%sponsors.length]),panel=new THREE.Mesh(new THREE.PlaneGeometry(7.2,2.25),matSign);board.add(panel);
+    const postMat=mat(0x303238);for(const x of [-3.15,3.15]){const post=new THREE.Mesh(new THREE.BoxGeometry(.22,3.1,.22),postMat);post.position.set(x,-1.55,0);board.add(post)}
+    trackGroup.add(board);
+  }
+  for(let i=0;i<12;i++){
+    const t=(.02+i*.081)%1,p=sideAt(t,i%2?1:-1,9.2),pole=new THREE.Group();pole.position.set(p.x,0,p.z);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,5.2,6),black);stem.position.y=2.6;pole.add(stem);
+    const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.85),mat(i%2?0xd9a93e:0x2878a8));flag.position.set(.82,4.45,0);pole.add(flag);trackGroup.add(pole);
+  }
+  // Portique d'arrivée avec damier, visible dans les deux sens de course.
+  const finishPos=sample(.005),finishDir=tangent(.005),finishYaw=Math.atan2(-finishDir.x,-finishDir.z),arch=new THREE.Group();
+  arch.position.copy(finishPos);arch.position.y=0;arch.rotation.y=finishYaw;
+  const archMat=mat(0x252a30),goldMat=mat(0xe3b343);
+  for(const x of [-7.1,7.1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.48,6.1,.55),archMat);leg.position.set(x,3.05,0);arch.add(leg);const foot=new THREE.Mesh(new THREE.BoxGeometry(1.3,.35,1.25),goldMat);foot.position.set(x,.18,0);arch.add(foot)}
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(14.5,.85,.7),archMat);beam.position.set(0,6.15,0);arch.add(beam);
+  const finishMat=makeBoard("FINISH","EURO RALLY BURKINA","#d9a93e"),finishPanel=new THREE.Mesh(new THREE.PlaneGeometry(9.8,1.8),finishMat);finishPanel.position.set(0,6.15,.38);arch.add(finishPanel);
+  const checkerMatA=mat(0xf2f2ed),checkerMatB=mat(0x17191b);
+  for(let row=0;row<2;row++)for(let col=0;col<14;col++){const tile=new THREE.Mesh(new THREE.BoxGeometry(1,.42,.035),(row+col)%2?checkerMatA:checkerMatB);tile.position.set(-6.5+col,5.35+row*.43,.39);arch.add(tile)}
+  trackGroup.add(arch);
+  // Podium 1-2-3 placé sur l'accotement, hors de la trajectoire.
+  const podium=new THREE.Group(),podPos=sideAt(.018,1,20);podium.position.set(podPos.x,0,podPos.z);podium.rotation.y=finishYaw;
+  const podiumColors=[goldMat,white,mat(0xb77a42)],heights=[2.05,1.35,1.05],xs=[0,-2.3,2.3],labels=["1","2","3"];
+  for(let i=0;i<3;i++){const block=new THREE.Mesh(new THREE.BoxGeometry(1.9,heights[i],1.7),podiumColors[i]);block.position.set(xs[i],heights[i]/2,0);podium.add(block);const number=new THREE.Mesh(new THREE.BoxGeometry(.75,.55,.08),mat(0x202326));number.position.set(xs[i],heights[i]+.32,.88);podium.add(number)}
+  const podiumSign=new THREE.Mesh(new THREE.BoxGeometry(7,.45,.35),goldMat);podiumSign.position.set(0,2.8,-.5);podium.add(podiumSign);trackGroup.add(podium);
+  // Petite tribune stylisée près de l'arrivée.
+  const stand=new THREE.Group(),standPos=sideAt(.035,-1,19);stand.position.set(standPos.x,0,standPos.z);stand.rotation.y=finishYaw;
+  for(let r=0;r<4;r++){const seat=new THREE.Mesh(new THREE.BoxGeometry(12,.42,.95),mat(r%2?0x315b83:0x9b3e36));seat.position.set(0,.7+r*.62,-r*1.05);stand.add(seat)}
+  for(let x=-5.5;x<=5.5;x+=1.1){const spectator=new THREE.Mesh(new THREE.SphereGeometry(.22,6,5),mat(0xd6a47a));spectator.position.set(x,3.2,-3.1);stand.add(spectator)}
+  trackGroup.add(stand);
   return cfg;
 }
 buildTrack(selectedTrack);
