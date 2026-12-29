@@ -10,6 +10,8 @@ on:
       - 'css/**'
       - 'manifest.webmanifest'
       - 'sw.js'
+      - 'assetsManifest.json'
+      - 'vendor/three/**'
       - '.github/workflows/game-smoke-test.yml'
   workflow_dispatch:
 
