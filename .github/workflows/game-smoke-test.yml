@@ -237,7 +237,11 @@ jobs:
           declaration=s.index('let hud=null;')
           router=s.index('const uiRouter=createUIRouter')
           assignment=s.index('hud=createRaceHUD(')
-          assert declaration < router < assignment, 'HUD binding must exist before router callbacks are created'
+          control_setup=s.index('hud.setControlMode(initialPrefs.controls,initialPrefs.sensitivity)')
+          prefs=s.index('const initialPrefs=modals.getSettings()')
+          assert declaration < router < assignment < control_setup, 'HUD control setup must occur after HUD construction'
+          assert prefs < assignment < control_setup, 'Initial preferences must be loaded before applying them to the HUD'
+          assert 'const initialPrefs=modals.getSettings();hud.setControlMode' not in s, 'HUD is accessed before construction'
           assert 'hud?.show(active' in s, 'Early router callback must tolerate HUD not yet constructed'
           assert 'const hud=createRaceHUD(' not in s, 'Duplicate block-scoped HUD declaration remains'
           print('HUD initialization order checks passed')
