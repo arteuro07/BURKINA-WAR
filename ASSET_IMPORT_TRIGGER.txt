@@ -1,1 +1,1 @@
-Retry 3D vehicle asset import with Blender NumPy dependency resolved.
+Retry with NumPy compiled for Blender's embedded Python 3.14.
