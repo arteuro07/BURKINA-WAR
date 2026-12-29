@@ -1,6 +1,6 @@
 import {icon} from "./icons.js";
-export function createModals({UI,tracks={},getTrackSelection=()=>({track:"sahel",mode:"rally"}),onQuality=()=>{},onSound=()=>{},onControlMode=()=>{},onTrack=()=>{},onReset=()=>{},onResume=()=>{},onRestart=()=>{},onGarage=()=>{},onNext=()=>{},onReplay=()=>{}}){
- const nav=document.createElement("nav");nav.id="ui-global-actions";nav.innerHTML='<button data-global="settings">'+icon("settings",18)+'<span>PARAMÈTRES</span></button><button data-global="tracks">'+icon("street",18)+'<span>CIRCUITS</span></button><button data-global="cash">'+icon("cash",18)+'<span>CASH</span></button>';document.body.appendChild(nav);
+export function createModals({UI,tracks={},getTrackSelection=()=>({track:"sahel",mode:"rally"}),getCash=()=>0,onQuality=()=>{},onSound=()=>{},onControlMode=()=>{},onTrack=()=>{},onReset=()=>{},onResume=()=>{},onRestart=()=>{},onGarage=()=>{},onNext=()=>{},onReplay=()=>{}}){
+ const nav=document.createElement("nav");nav.id="ui-global-actions";nav.innerHTML='<button data-global="settings">'+icon("settings",18)+'<span>PARAMÈTRES</span></button><button data-global="tracks">'+icon("street",18)+'<span>CIRCUITS</span></button><button data-global="cash">'+icon("cash",18)+'<span>CASH · <b id="ui-cash-balance">0</b></span></button>';document.body.appendChild(nav);
  nav.querySelector('[data-global="settings"]').onclick=()=>open("SETTINGS",{});
  nav.querySelector('[data-global="tracks"]').onclick=()=>open("TRACK_SELECT",getTrackSelection());
  nav.querySelector('[data-global="cash"]').onclick=()=>open("SHOP_CASH",{});
@@ -9,12 +9,15 @@ export function createModals({UI,tracks={},getTrackSelection=()=>({track:"sahel"
  const settings=()=>{const saved=JSON.parse(localStorage.getItem("euro-ui-settings")||"{}");return {engine:saved.engine??70,effects:saved.effects??70,music:saved.music??45,quality:saved.quality||"high",controls:saved.controls||"buttons",sensitivity:saved.sensitivity??1,sound:saved.sound!==false}};
  let prefs=settings(),current=null;
  const persist=()=>localStorage.setItem("euro-ui-settings",JSON.stringify(prefs));
+ const refreshCash=()=>{const el=document.getElementById("ui-cash-balance");if(el)el.textContent=Math.max(0,Number(getCash())||0).toLocaleString("fr-FR")};
+ window.addEventListener("garage:cash",refreshCash);
  const close=()=>{UI.closeModal();};
  function button(label,action,cls=""){return '<button class="ui-btn '+cls+'" data-action="'+action+'">'+label+'</button>'}
  function open(name,payload={}){
   current={name,payload};UI.openModal(name,payload);render();
  }
  function render(){
+  refreshCash();
   if(!current){overlay.hidden=true;overlay.innerHTML="";return}
   overlay.hidden=false;const {name,payload}=current;let body="",title="";
   if(name==="PAUSE"){title="COURSE EN PAUSE";body='<p>La simulation est suspendue.</p><div class="ui-modal-actions">'+button("REPRENDRE","resume","ui-primary")+button("RECOMMENCER","restart")+button("PARAMÈTRES","settings")+button("RETOUR AU GARAGE","confirm-garage","ui-danger")+'</div>'}
@@ -50,5 +53,5 @@ export function createModals({UI,tracks={},getTrackSelection=()=>({track:"sahel"
   if(name==="confirm"){current=null;UI.closeAllModals();render()}
  }
  UI.setModalRenderer(entry=>{if(!entry){current=null;render()}else{current=entry;render()}});
- return {open,close,showFinish(results){open("FINISH",results||{})},showPause(){open("PAUSE",{})},showSettings(){open("SETTINGS",{})},showTrackSelect(payload){open("TRACK_SELECT",payload||{})},toast(message,type="info"){const el=document.getElementById("ui-toast");if(!el)return;el.textContent=message;el.dataset.type=type;el.classList.add("visible");clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove("visible"),2100)},getSettings:()=>({...prefs}),destroy(){overlay.remove();nav.remove();toast.remove()}};
+ return {open,close,showFinish(results){open("FINISH",results||{})},showPause(){open("PAUSE",{})},showSettings(){open("SETTINGS",{})},showTrackSelect(payload){open("TRACK_SELECT",payload||{})},toast(message,type="info"){const el=document.getElementById("ui-toast");if(!el)return;el.textContent=message;el.dataset.type=type;el.classList.add("visible");clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove("visible"),2100)},getSettings:()=>({...prefs}),refreshCash,destroy(){overlay.remove();nav.remove();toast.remove();window.removeEventListener("garage:cash",refreshCash)}};
 }
