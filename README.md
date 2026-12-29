@@ -1,23 +1,27 @@
-# BURKINA WAR – OPEN WORLD
+# EURO RALLY BURKINA
 
-Prototype 0.1 — jeu 3D d'action fictif en monde ouvert, inspiré des paysages du Burkina Faso.
+Jeu de course 3D arcade en navigateur, inspiré des paysages et de l'identité du Burkina Faso.
 
-## Technologie
-- Godot 4, rendu **Compatibility** pour viser les appareils Android modestes.
-- Projet 3D avec caméra à la troisième personne.
-- Streaming de zones, LOD et optimisation mémoire prévus dans les étapes suivantes.
-- GitHub Actions sera utilisé pour automatiser les vérifications et les exports Android.
+## Lancer
+Ouvrir `index.html` dans un navigateur moderne avec une connexion Internet (Three.js est chargé depuis jsDelivr).
 
-## Lancer le prototype
-Ouvrir le dossier du dépôt dans Godot 4.3 ou une version 4.x compatible, puis lancer la scène principale : `res://scenes/main.tscn`.
+## Commandes
+- PC : ZQSD / WASD ou flèches pour conduire, espace pour frein à main.
+- Mobile : boutons tactiles à l'écran (paysage recommandé).
 
-## Commandes provisoires
-- ZQSD / WASD ou flèches : déplacement.
-- Espace : saut.
-- Souris : rotation de la caméra.
-- Clic gauche : tir fictif de test (retour visuel dans la console).
+## Prototype actuel
+- Scène 3D Three.js, circuit fermé procédural en latérite.
+- Voiture 3D construite par géométrie, direction et roues animées.
+- Trois voitures adverses sur la piste.
+- Décor sahélien procédural : acacias stylisés, rochers, reliefs et hameau.
+- HUD, tours, chronomètre, compteur de vitesse et commandes tactiles.
 
-Les commandes tactiles Android et les contrôles de tir complets seront ajoutés dans une prochaine étape.
+## Roadmap
+1. Modèles GLB de véhicules avec licences vérifiées.
+2. Physique véhicule plus réaliste : suspension, adhérence, transfert de masse et dégâts.
+3. Circuits inspirés de lieux burkinabè, météo, audio et collisions.
+4. Garage, progression, championnat, sauvegarde et optimisation mobile.
+5. Export Android APK lorsque la version Web sera finalisée.
 
-## Cible de performance
-La cible initiale est un appareil Android avec 4 Go de RAM. Les budgets mémoire et FPS seront mesurés sur appareil réel avant d'être considérés comme validés.
+## Déploiement
+Le projet est un site statique. Aucun serveur ni abonnement payant n'est requis pour lancer le prototype.
