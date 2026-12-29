@@ -68,7 +68,7 @@ jobs:
         run: |
           python3 -m pip install --upgrade pip
           mkdir -p /tmp/blender-site /tmp/numpy-wheel
-          python3 -m pip download --only-binary=:all: --no-deps --python-version 3.13 numpy -d /tmp/numpy-wheel
+          python3 -m pip download --only-binary=:all: --no-deps --python-version 3.14 numpy -d /tmp/numpy-wheel
           python3 - <<'PY'
           import zipfile, pathlib
           wheel = next(pathlib.Path('/tmp/numpy-wheel').glob('numpy-*.whl'))
