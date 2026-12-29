@@ -59,31 +59,18 @@ jobs:
           print("FBX:", fbx[0])
           PY
 
-      - name: Install Blender
+      - name: Install Blender 4.5 LTS
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
-
-      - name: Install NumPy for Blender Python
-        run: |
-          python3 -m pip install --upgrade pip
-          mkdir -p /tmp/blender-site /tmp/numpy-wheel
-          python3 -m pip download --only-binary=:all: --no-deps --python-version 3.14 numpy -d /tmp/numpy-wheel
-          python3 - <<'PY'
-          import zipfile, pathlib
-          wheel = next(pathlib.Path('/tmp/numpy-wheel').glob('numpy-*.whl'))
-          with zipfile.ZipFile(wheel) as z:
-              z.extractall('/tmp/blender-site')
-          print('Prepared', wheel.name)
-          PY
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          sudo tar -xJf /tmp/blender.tar.xz -C /opt
+          sudo ln -sf /opt/blender-4.5.3-linux-x64/blender /usr/local/bin/blender
+          blender --version
 
       - name: Convert Mustang FBX to textured GLB
         run: |
           FBX_PATH="$(find /tmp/car-import/mustang -iname '*.fbx' -print -quit)"
           test -n "$FBX_PATH"
           cat > /tmp/convert_mustang.py <<'PY'
-          import sys
-          sys.path.insert(0, '/tmp/blender-site')
           import bpy, os
           fbx = os.environ["FBX_PATH"]
           out = os.path.abspath("assets/cars/mustang-fastback-1968.glb")
