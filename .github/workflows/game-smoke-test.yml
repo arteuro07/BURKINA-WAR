@@ -97,7 +97,7 @@ jobs:
           from pathlib import Path
           html=Path('index.html').read_text()
           start=html.index('const sharedVehicleGeometries=new WeakSet();')
-          end=html.index('const carLoader=new GLTFLoader()', start)
+          end=html.index('let carLoader=null,carLoaderPromise=null,meshoptDecoderPromise=null;', start)
           lifecycle=html[start:end]
           assert 'sharedVehicleGeometries.add(o.geometry)' in lifecycle
           assert 'o.geometry&&!sharedVehicleGeometries.has(o.geometry)' in lifecycle
