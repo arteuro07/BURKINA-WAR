@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0B0E14"><meta name="description" content="EURO RALLY BURKINA — jeu de course 3D inspiré du Burkina Faso.">
+<meta name="theme-color" content="#0b0e14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="/manifest.webmanifest"><meta name="description" content="EURO RALLY BURKINA — jeu de course 3D inspiré du Burkina Faso.">
 <title>EURO RALLY BURKINA</title>
 <style>
 
@@ -369,5 +369,39 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));garage.resize()});
 function toGarage(){activeCareerEvent=null;activeCareerTarget={};careerAiDifficulty=1;running=false;paused=false;countdown=0;clearControls();$('countdown').style.display='none';$('finish').style.display='none';$('pause').style.display='none';$('pauseBtn').style.display='none';$('cameraBtn').style.display='none';$('race').style.display='none';$('speed').style.display='none';$('touch').style.display='none';UI.setState('GARAGE');UI.toast('RETOUR AU GARAGE','success')}
 
+</script>
+<button id="pwa-update" type="button" hidden>Mise à jour disponible · INSTALLER</button>
+<script>
+(()=> {
+  if (!("serviceWorker" in navigator)) return;
+  if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+  let refreshing = false;
+  let registration = null;
+  const button = document.getElementById("pwa-update");
+  const showUpdate = () => { if (button && registration?.waiting) button.hidden = false; };
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+  button?.addEventListener("click", () => {
+    if (registration?.waiting) registration.waiting.postMessage({type:"SKIP_WAITING"});
+  });
+  window.addEventListener("load", async () => {
+    try {
+      registration = await navigator.serviceWorker.register("/sw.js", {scope:"/"});
+      if (registration.waiting) showUpdate();
+      registration.addEventListener("updatefound", () => {
+        const worker = registration.installing;
+        worker?.addEventListener("statechange", () => {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdate();
+        });
+      });
+      registration.update().catch(() => {});
+    } catch (error) {
+      console.warn("PWA service worker indisponible:", error);
+    }
+  }, {once:true});
+})();
 </script>
 </body></html>
