@@ -104,6 +104,53 @@ jobs:
           test -s assets/cars/mustang-fastback-1968.glb
           file assets/cars/*.glb
 
+      - name: Import new Euro-space GLB vehicles
+        run: |
+          set -euo pipefail
+          mkdir -p assets/cars
+          files=(
+            2020_bugatti_bolide_concept.glb
+            2026_bugatti_tourbillon.glb
+            audi_r8.glb
+            bmw_e34_stance_style.glb
+            bmw_f22_eurofighter_free.glb
+            bmw_m4_widebody__www.vecarz.com.glb
+            free_1975_porsche_911_930_turbo.glb
+            free__dodge_challenger_srt.glb
+            free_lamborghini_revuelto.glb
+            lamborghini_venevo.glb
+          )
+          for file in "${files[@]}"; do
+            curl -fL --retry 3 "https://raw.githubusercontent.com/arteuro07/Euro-space/main/${file}" -o "assets/cars/${file}"
+            test -s "assets/cars/${file}"
+          done
+          python3 - <<'PY'
+          import pathlib,struct
+          for p in pathlib.Path('assets/cars').glob('*.glb'):
+              d=p.read_bytes()
+              if len(d)<20 or d[:4]!=b'glTF' or struct.unpack_from('<I',d,4)[0]!=2 or struct.unpack_from('<I',d,8)[0]!=len(d):
+                  raise SystemExit('Invalid GLB: '+str(p))
+              print('GLB OK',p.name,len(d))
+          PY
+
+      - name: Extract GLB models from additional ZIP archives when present
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import urllib.request,zipfile,io,pathlib
+          sources={'bmw-m4csl.zip':'bmw_m4_csl.glb','lamborghini-aventador-roadster-wwwvecarzcom.zip':'lamborghini_aventador_roadster.glb'}
+          for archive,target in sources.items():
+              try:
+                  with urllib.request.urlopen('https://raw.githubusercontent.com/arteuro07/Euro-space/main/'+archive,timeout=120) as r: data=r.read()
+                  with zipfile.ZipFile(io.BytesIO(data)) as z:
+                      candidates=[n for n in z.namelist() if n.lower().endswith('.glb')]
+                      if candidates:
+                          chosen=max(candidates,key=lambda n:z.getinfo(n).file_size)
+                          pathlib.Path('assets/cars',target).write_bytes(z.read(chosen));print('Extracted',chosen)
+                      else: print('No GLB in',archive,'(not added to catalogue)')
+              except Exception as e: print('Archive unavailable:',archive,e)
+          PY
+
       - name: Commit imported models
         run: |
           git config user.name "github-actions[bot]"
