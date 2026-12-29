@@ -63,11 +63,11 @@ const plate=new THREE.Mesh(new THREE.BoxGeometry(.6,.22,.03),white);plate.positi
 root.userData.wheels=wheels;return root}
 const player=makeCar(0xd9a83f);scene.add(player);
 const rivals=[makeCar(0xe6e0d3),makeCar(0x277c56),makeCar(0xb33d30)];rivals.forEach((c,i)=>scene.add(c));
-let running=false,elapsed=0,speed=0,steer=0,progress=0,lap=1,lastGate=0,finished=false,muted=false,audio=null;
+let running=false,elapsed=0,speed=0,steer=0,progress=0,playerOffset=0,lap=1,finished=false,muted=false,audio=null;const rivalProgress=[.025,.05,.075];
 const keys={};const touch={left:false,right:false,gas:false,brake:false};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('[data-control]').forEach(b=>{let k=b.dataset.control;const on=e=>{e.preventDefault();touch[k]=true},off=e=>{e.preventDefault();touch[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
 function beep(f=440,d=.08){if(muted)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
-function reset(){running=true;elapsed=0;speed=0;progress=0;lap=1;lastGate=0;finished=false;player.position.copy(sample(0));player.position.y=0;player.rotation.y=0;rivals.forEach((c,i)=>{let t=(1-(i+1)*.018+1)%1,p=sample(t);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(tangent(t).x,tangent(t).z)});$('menu').style.display='none';$('finish').style.display='none';$('race').style.display='flex';$('speed').style.display='flex';$('start').blur();beep(660,.15)}
+function reset(){running=true;elapsed=0;speed=0;progress=0;playerOffset=0;lap=1;finished=false;player.position.copy(sample(0));player.position.y=0;player.rotation.y=0;rivalProgress.splice(0,3,.025,.05,.075);rivals.forEach((c,i)=>{let t=rivalProgress[i]%1,p=sample(t),d=tangent(t);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(d.x,d.z)});$('menu').style.display='none';$('finish').style.display='none';$('race').style.display='flex';$('speed').style.display='flex';$('start').blur();beep(660,.15)}
 $('start').onclick=reset;$('again').onclick=reset;$('sound').onclick=()=>{muted=!muted;$('sound').textContent='SON : '+(muted?'OFF':'ON')};
 function fmt(t){let m=Math.floor(t/60),s=Math.floor(t%60),cs=Math.floor((t%1)*100);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(cs).padStart(2,'0')}
 function finish(){running=false;$('finish').style.display='flex';$('result').textContent='ARRIVÉE !';$('finaltime').textContent='Ton chrono : '+fmt(elapsed);beep(880,.35)}
@@ -76,17 +76,22 @@ function update(dt){if(!running)return;elapsed+=dt;
 const up=keys.w||keys.z||keys.arrowup||touch.gas,down=keys.s||keys.arrowdown||touch.brake,left=keys.a||keys.q||keys.arrowleft||touch.left,right=keys.d||keys.arrowright||touch.right,hand=keys[' '];
 const accel=up?27:0,brake=down?38:0;speed+=accel*dt;speed-=brake*dt;speed-=speed*(hand?1.65:.32)*dt;speed=Math.max(0,Math.min(speed,47));
 const turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.damp(steer,turn,7,dt);
-let current=tangent(progress),side=new THREE.Vector3(current.z,0,-current.x),lateral=player.position.clone().sub(sample(progress)).dot(side);
-let drift=hand?1.4:1;progress+=speed/Math.max(1,curve.getLength())*dt*(1+Math.abs(steer)*.16);
-let center=sample(progress),tan=tangent(progress);let desired=center.clone().addScaledVector(new THREE.Vector3(tan.z,0,-tan.x),lateral+steer*speed*.022*drift);
-player.position.lerp(new THREE.Vector3(desired.x,0,desired.z),Math.min(1,dt*5));player.rotation.y=Math.atan2(tan.x,tan.z)-steer*.12;
+progress+=speed/Math.max(1,curve.getLength())*dt;
+playerOffset+=steer*(speed/47)*10*dt;
+if(!turn)playerOffset=THREE.MathUtils.damp(playerOffset,0,1.25,dt);
+playerOffset=THREE.MathUtils.clamp(playerOffset,-6.1,6.1);
+const center=sample(progress),tan=tangent(progress),side=new THREE.Vector3(tan.z,0,-tan.x);
+const desired=center.clone().addScaledVector(side,playerOffset);
+player.position.lerp(new THREE.Vector3(desired.x,0,desired.z),Math.min(1,dt*7));
+player.rotation.y=Math.atan2(tan.x,tan.z)-steer*.12;
 for(let i=0;i<4;i++){let w=player.userData.wheels[i];w.pivot.rotation.y=(i<2?steer*.35:0);w.w.rotation.x-=speed*dt*1.8}
-let off=Math.abs(lateral);if(off>7){speed*=Math.max(.2,1-dt*1.3);if(Math.random()<.18)spawnDust(player.position)}
+if(Math.abs(playerOffset)>5.4){speed*=Math.max(.2,1-dt*1.3);if(Math.random()<.18)spawnDust(player.position)}
 if(speed>5&&Math.random()<.18)spawnDust(player.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.7,.2,1.4)));
-rivals.forEach((c,i)=>{let v=(progress+1-(i+1)*.018+1)%1;let p=sample(v),d=tangent(v);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(d.x,d.z);c.userData.wheels.forEach(w=>w.w.rotation.x-=dt*14)});
-let gap=Math.abs(progress-Math.round(progress));if(progress-lastGate>.96){lap++;lastGate=progress;if(lap>3){finish();return}toast('TOUR '+lap+' / 3');beep(550,.12)}
+rivals.forEach((c,i)=>{rivalProgress[i]+=(24+i*1.6)/Math.max(1,curve.getLength())*dt;let v=rivalProgress[i]%1,p=sample(v),d=tangent(v);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(d.x,d.z);c.userData.wheels.forEach(w=>w.w.rotation.x-=dt*14)});
+lap=Math.floor(progress)+1;
+if(progress>=3){finish();return}
 $('lap').textContent=String(Math.min(lap,3)).padStart(2,'0')+'/03';$('timer').textContent=fmt(elapsed).slice(0,5);$('speednum').textContent=Math.round(speed*3.6);
-let pos=1+rivals.filter((c,i)=>((progress%1) < ((progress-(i+1)*.018+1)%1))).length;$('position').textContent=Math.min(4,pos)+'/4';
+const position=1+rivalProgress.filter(v=>v>progress).length;$('position').textContent=Math.min(4,position)+'/4';
 }
 const dusts=[];function spawnDust(p){let m=new THREE.Mesh(new THREE.SphereGeometry(.22+Math.random()*.25,5,4),new THREE.MeshBasicMaterial({color:0xc28b58,transparent:true,opacity:.4}));m.position.copy(p);m.position.y=.3;scene.add(m);dusts.push({m,life:1})}
 function cameraFollow(dt){let behind=new THREE.Vector3(0,4.5,10).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);let target=player.position.clone().add(behind);camera.position.lerp(target,1-Math.exp(-4*dt));let look=player.position.clone().add(new THREE.Vector3(0,1,0)).add(new THREE.Vector3(0,0,-7).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y));camera.lookAt(look)}
