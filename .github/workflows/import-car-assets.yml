@@ -1,0 +1,111 @@
+name: Import 3D car assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-car-assets
+  cancel-in-progress: false
+
+jobs:
+  import-and-convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download source archives
+        run: |
+          mkdir -p /tmp/car-import /tmp/car-import/nissan /tmp/car-import/mustang
+          curl -fL --retry 3 "https://raw.githubusercontent.com/arteuro07/Euro-space/main/2027-nissan-skyline-v38.zip" -o /tmp/car-import/nissan.zip
+          curl -fL --retry 3 "https://raw.githubusercontent.com/arteuro07/Euro-space/main/2022-shotgun-67-mustang-fastback-weaver-customs.zip" -o /tmp/car-import/mustang.zip
+
+      - name: Extract Nissan GLB and Mustang source
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib
+          root = pathlib.Path("/tmp/car-import")
+          with zipfile.ZipFile(root / "nissan.zip") as z:
+              candidates = [n for n in z.namelist() if n.lower().endswith(".glb")]
+              if not candidates:
+                  raise SystemExit("Nissan archive contains no GLB")
+              chosen = next((n for n in candidates if n.lower().endswith("2027 nissan skyline (v38).glb")), candidates[0])
+              (root / "nissan" / "skyline.glb").write_bytes(z.read(chosen))
+          with zipfile.ZipFile(root / "mustang.zip") as z:
+              inner = next((n for n in z.namelist() if n.lower().endswith("final_model_sh.zip")), None)
+              if not inner:
+                  raise SystemExit("Mustang inner archive FINAL_MODEL_SH.zip not found")
+              (root / "mustang-inner.zip").write_bytes(z.read(inner))
+              for n in z.namelist():
+                  if n.lower().endswith((".png", ".jpg", ".jpeg", ".tga", ".bmp")):
+                      target = root / "mustang" / pathlib.PurePosixPath(n).name
+                      target.write_bytes(z.read(n))
+          with zipfile.ZipFile(root / "mustang-inner.zip") as z:
+              z.extractall(root / "mustang")
+          fbx = list((root / "mustang").rglob("*.fbx"))
+          if not fbx:
+              raise SystemExit("Mustang FBX not found in nested archive")
+          print("FBX:", fbx[0])
+          PY
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Convert Mustang FBX to textured GLB
+        run: |
+          FBX_PATH="$(find /tmp/car-import/mustang -iname '*.fbx' -print -quit)"
+          test -n "$FBX_PATH"
+          cat > /tmp/convert_mustang.py <<'PY'
+          import bpy, os, sys
+          fbx = os.environ["FBX_PATH"]
+          out = os.path.abspath("assets/cars/mustang-fastback-1968.glb")
+          os.makedirs(os.path.dirname(out), exist_ok=True)
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          bpy.ops.import_scene.fbx(filepath=fbx, use_image_search=True)
+          # Pack source textures into the GLB so the model is self-contained.
+          for image in bpy.data.images:
+              try:
+                  if image.source == 'FILE':
+                      image.pack()
+              except Exception as exc:
+                  print("Texture pack warning:", image.name, exc)
+          bpy.ops.export_scene.gltf(
+              filepath=out,
+              export_format='GLB',
+              export_image_format='AUTO',
+              export_apply=True,
+              export_yup=True
+          )
+          print("Exported:", out, os.path.getsize(out))
+          PY
+          mkdir -p assets/cars
+          FBX_PATH="$FBX_PATH" blender -b -t 2 --python /tmp/convert_mustang.py
+
+      - name: Install Nissan GLB
+        run: |
+          mkdir -p assets/cars
+          cp /tmp/car-import/nissan/skyline.glb assets/cars/nissan-skyline-v38.glb
+          test -s assets/cars/nissan-skyline-v38.glb
+          test -s assets/cars/mustang-fastback-1968.glb
+          file assets/cars/*.glb
+
+      - name: Commit imported models
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/cars/*.glb
+          if git diff --cached --quiet; then
+            echo "No asset changes to commit."
+          else
+            git commit -m "Add Nissan Skyline and Mustang 3D car assets"
+            git push origin HEAD:main
+          fi
