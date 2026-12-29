@@ -14,10 +14,11 @@ export function stepDrift(state,intensity,speed,dt){
 export function dragShift(state,rpm,pressed,dt){
   state.shiftWindow=Math.max(0,state.shiftWindow-dt);
   if(rpm>5200&&rpm<6500)state.shiftWindow=.22;
-  if(pressed&&state.shiftWindow>0){state.perfectShifts++;state.shiftWindow=0;return "PERFECT SHIFT"}
-  if(pressed&&rpm>6800)return "MISSED";
-  if(pressed)return "GOOD";
-  return "";
+  const justPressed=pressed&&!state.shiftHeld;state.shiftHeld=pressed;
+  if(!justPressed)return "";
+  if(state.shiftWindow>0){state.perfectShifts++;state.shiftWindow=0;return "PERFECT SHIFT"}
+  if(rpm>6800)return "MISSED";
+  return "GOOD";
 }
 export function modeFinished(mode,state,progress,elapsed){
   if(mode==="drift")return elapsed>=120;
