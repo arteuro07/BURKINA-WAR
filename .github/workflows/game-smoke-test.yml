@@ -4,7 +4,8 @@ on:
   pull_request:
     paths:
       - 'index.html'
-      - 'assets/cars/**'\n      - 'assets/showroom/**'
+      - 'assets/cars/**'
+      - 'assets/showroom/**'
       - 'js/**'
       - 'css/**'
       - 'manifest.webmanifest'
