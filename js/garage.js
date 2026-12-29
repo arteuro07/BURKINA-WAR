@@ -75,5 +75,6 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
  function enterGarage(){root.style.display="";view.enter();renderAll()}
  function exitGarage(){view.exit();root.style.display="none";return {carId:selected,stats:getFinalCarStats(selected,data),paint:paint(),mode}}
  function setCar(id,notify=true){if(!CAR_SPECS[id]||!data.owned.includes(id))return;selected=id;setGarageSelection(id);renderAll();if(notify)onSelect(id,getFinalCarStats(id,data))}
- return {setModels,setCar,render,resize,enterGarage,exitGarage,getData:()=>data,getSelected:()=>selected,addCash(n){data.cash+=Math.max(0,Math.floor(n));persistGarageData(data);renderAll()},addRaceReward(position,modeName,score=0){const reward=addGarageRaceReward(position,modeName,score);renderAll();return reward},dispose(){view.dispose();root.remove();css.remove()}};
+ function setMode(next,track){mode=next==="rally"?"street":next;setGarageMode(mode,track);renderContent()}
+ return {setModels,setCar,setMode,render,resize,enterGarage,exitGarage,getData:()=>data,getSelected:()=>selected,addCash(n){data.cash+=Math.max(0,Math.floor(n));persistGarageData(data);renderAll()},addRaceReward(position,modeName,score=0){const reward=addGarageRaceReward(position,modeName,score);renderAll();return reward},dispose(){view.dispose();root.remove();css.remove()}};
 }
