@@ -15,7 +15,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
     const body=new THREE.Mesh(new THREE.BoxGeometry(rally?2.38:gt?2.08:2.15,rally?.72:.62,gt?4.55:rally?4.45:4.2),paint);body.position.y=.8;g.add(body);
     const cabin=new THREE.Mesh(new THREE.BoxGeometry(gt?1.5:rally?1.72:1.55,rally?.78:.7,gt?1.55:1.8),paint);cabin.position.set(0,rally?1.48:1.4,.1);g.add(cabin);
     if(rally){const rack=new THREE.Mesh(new THREE.BoxGeometry(1.5,.1,.5),new THREE.MeshStandardMaterial({color:0x17191a}));rack.position.set(0,2,.1);g.add(rack);for(const x of [-.48,0,.48]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:0xf4d36c}));lamp.position.set(x,2.08,-.1);g.add(lamp)}}
-    if(gt){const wing=new THREE.Mesh(new THREE.BoxGeometry(1.7,.13,.4),new THREE.MeshStandardMaterial({color:0x17191a}));wing.position.set(0,1.5,2);wing.name="spoiler";g.add(wing)}
+    if(gt||rally){const wing=new THREE.Mesh(new THREE.BoxGeometry(rally?2.05:1.7,.13,.4),new THREE.MeshStandardMaterial({color:0x17191a}));wing.position.set(0,rally?1.82:1.5,2);wing.name="spoiler";g.add(wing)}
     const glass=new THREE.Mesh(new THREE.BoxGeometry(1.42,.48,.06),new THREE.MeshStandardMaterial({color:0x91aab2,metalness:.4,roughness:.2}));glass.position.set(0,1.46,-.83);g.add(glass);
     for(const x of [-1.12,1.12])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.26,14),new THREE.MeshStandardMaterial({color:0x101010,roughness:1}));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);g.add(w)}
     return g;
