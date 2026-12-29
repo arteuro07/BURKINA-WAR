@@ -133,36 +133,42 @@ jobs:
               print('GLB OK',p.name,len(d))
           PY
 
-      - name: Extract or convert models from additional ZIP archives
+      - name: Extract nested ZIP models from additional vehicle archives
         run: |
           python3 - <<'PY'
           import urllib.request,zipfile,io,pathlib
           sources={'bmw-m4csl.zip':'bmw_m4_csl','lamborghini-aventador-roadster-wwwvecarzcom.zip':'lamborghini_aventador_roadster'}
           root=pathlib.Path('/tmp/car-archives')
-          for archive,stem in sources.items():
+          def scan(blob,stem,level=0):
+              if level>3:return
               folder=root/stem;folder.mkdir(parents=True,exist_ok=True)
+              with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                  names=z.namelist()
+                  print('Archive layer',stem,level,'entries:',names[:100])
+                  glbs=[n for n in names if n.lower().endswith('.glb')]
+                  if glbs:
+                      chosen=max(glbs,key=lambda n:z.getinfo(n).file_size)
+                      pathlib.Path('assets/cars',stem+'.glb').write_bytes(z.read(chosen))
+                      print('Extracted GLB',chosen)
+                      return
+                  models=[n for n in names if n.lower().endswith(('.fbx','.obj'))]
+                  for n in names:
+                      if n.endswith('/') or not n.lower().endswith(('.fbx','.obj','.mtl','.png','.jpg','.jpeg','.tga','.bmp','.webp')):
+                          continue
+                      target=folder/pathlib.PurePosixPath(n)
+                      target.parent.mkdir(parents=True,exist_ok=True)
+                      target.write_bytes(z.read(n))
+                  if models:
+                      print('Extracted source model',models[0],'to',folder)
+                      return
+                  nested=[n for n in names if n.lower().endswith('.zip')]
+                  for n in nested:
+                      try: scan(z.read(n),stem,level+1)
+                      except Exception as e: print('Nested archive skipped',n,e)
+          for archive,stem in sources.items():
               try:
                   with urllib.request.urlopen('https://raw.githubusercontent.com/arteuro07/Euro-space/main/'+archive,timeout=180) as r:data=r.read()
-                  with zipfile.ZipFile(io.BytesIO(data)) as z:
-                      names=z.namelist()
-                      print('Archive',archive,'entries:',names[:80])
-                      glbs=[n for n in names if n.lower().endswith('.glb')]
-                      if glbs:
-                          chosen=max(glbs,key=lambda n:z.getinfo(n).file_size)
-                          pathlib.Path('assets/cars',stem+'.glb').write_bytes(z.read(chosen))
-                          print('Extracted GLB',chosen)
-                      else:
-                          models=[n for n in names if n.lower().endswith(('.fbx','.obj'))]
-                          if models:
-                              chosen=max(models,key=lambda n:z.getinfo(n).file_size)
-                              for n in names:
-                                  if n.endswith('/') or not n.lower().endswith(('.fbx','.obj','.mtl','.png','.jpg','.jpeg','.tga','.bmp','.webp')):
-                                      continue
-                                  target=folder/pathlib.PurePosixPath(n)
-                                  target.parent.mkdir(parents=True,exist_ok=True)
-                                  target.write_bytes(z.read(n))
-                              print('Extracted source model',chosen,'to',folder)
-                          else: print('No GLB/FBX/OBJ found in',archive)
+                  scan(data,stem)
               except Exception as e: print('Archive unavailable:',archive,e)
           PY
           for source in /tmp/car-archives/*; do
@@ -209,7 +215,7 @@ jobs:
           bpy.ops.export_scene.gltf(filepath=dst,export_format='GLB',export_image_format='AUTO',export_apply=True,export_yup=True)
           print('Optimized size',os.path.getsize(dst))
           PY
-          for model in assets/cars/lamborghini_aventador_roadster.glb; do
+          for model in assets/cars/lamborghini_aventador_roadster.glb assets/cars/bmw_m4_csl.glb; do
             [ -s "$model" ] || continue
             size=$(stat -c%s "$model")
             if [ "$size" -gt 24000000 ]; then
