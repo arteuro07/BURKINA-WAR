@@ -39,7 +39,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
   const pr=Math.round(vals.reduce((n,x)=>n+Math.min(100,x[1]/x[2]*100),0)/5*10);
   el("g-name").textContent=CAR_SPECS[selected].name;el("g-category").textContent=CAR_SPECS[selected].kind+" · "+s.drive;el("g-pr").innerHTML="PR "+pr+" <small>/ 1000</small>";
   el("g-stats").innerHTML=vals.map(([n,v,max])=>'<div class="g-stat"><span>'+n+'</span><i><b style="width:'+Math.min(100,v/max*100)+'%"></b></i><strong>'+v.toFixed(1)+'</strong></div>').join("");
-  el("g-cash").textContent=data.cash.toLocaleString("fr-FR");el("g-locked").hidden=owned();el("g-buy").hidden=owned();el("g-buy").textContent="ACHETER · "+(CAR_SPECS[selected].price||0).toLocaleString("fr-FR")+" CR";
+  el("g-cash").textContent=data.cash.toLocaleString("fr-FR");window.dispatchEvent(new CustomEvent("garage:cash",{detail:{cash:data.cash}}));el("g-locked").hidden=owned();el("g-buy").hidden=owned();el("g-buy").textContent="ACHETER · "+(CAR_SPECS[selected].price||0).toLocaleString("fr-FR")+" CR";
   el("g-play").disabled=!owned();el("g-play").textContent=owned()?"JOUER / COURIR":"ACHETER · "+(CAR_SPECS[selected].price||0).toLocaleString("fr-FR")+" CR";view.showCar(selected,paint());
  }
  function renderContent(){
