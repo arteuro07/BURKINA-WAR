@@ -1,1 +1,1 @@
-Trigger automated 3D vehicle asset import after Blender 5 compatibility fix.
+Retry 3D vehicle asset import with Blender NumPy dependency resolved.
