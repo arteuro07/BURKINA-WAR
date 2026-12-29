@@ -137,7 +137,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import urllib.request,zipfile,io,pathlib
-          sources={'bmw-m4csl.zip':'bmw_m4_csl','lamborghini-aventador-roadster-wwwvecarzcom.zip':'lamborghini_aventador_roadster'}
+          sources={'bmw-m4csl.zip':'bmw_m8','lamborghini-aventador-roadster-wwwvecarzcom.zip':'lamborghini_aventador_roadster'}
           root=pathlib.Path('/tmp/car-archives')
           def scan(blob,stem,level=0):
               if level>3:return
@@ -223,7 +223,7 @@ jobs:
           bpy.ops.export_scene.gltf(filepath=dst,export_format='GLB',export_image_format='AUTO',export_image_quality=55,export_apply=True,export_yup=True)
           print('Optimized size',os.path.getsize(dst))
           PY
-          for model in assets/cars/lamborghini_aventador_roadster.glb assets/cars/bmw_m4_csl.glb; do
+          for model in assets/cars/lamborghini_aventador_roadster.glb assets/cars/bmw_m8.glb; do
             [ -s "$model" ] || continue
             size=$(stat -c%s "$model")
             if [ "$size" -gt 24000000 ]; then
