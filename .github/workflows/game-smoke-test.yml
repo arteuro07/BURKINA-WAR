@@ -346,3 +346,36 @@ jobs:
           print('PWA manifest, icons and service worker checks passed')
           PY
           node --check sw.js
+
+      - name: Validate versioned asset packs and cache isolation
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest=json.loads(Path('assetsManifest.json').read_text())
+          assert set(manifest['packs'])=={'core','cars_extra','tracks','audio_hq'}
+          assert len(manifest['assets'])==14
+          assert sum(a['pack']=='core' for a in manifest['assets'])==1
+          assert sum(a['pack']=='cars_extra' for a in manifest['assets'])==13
+          for asset in manifest['assets']:
+              assert all(k in asset for k in ['id','url','pack','version','sizeBytes'])
+              assert asset['version'] and asset['sizeBytes']>0
+              assert Path(asset['url'].lstrip('/')).is_file(), 'Missing packed asset: '+asset['url']
+          packer=Path('js/assetPacks.js').read_text()
+          for token in ['indexedDB.open','caches.open','__asset_version','meta?.version===asset.version','response.status!==200','total<=0','content-type','QuotaExceededError','removePack','localStorage']:
+              assert token in packer, 'Missing asset cache safeguard: '+token
+          loader=Path('js/loaderScreen.js').read_text()
+          for token in ['loadedBytes','totalBytes','HORS LIGNE','RÉESSAYER','GESTION DES RESSOURCES','asset-packs:open']:
+              assert token in loader, 'Missing loader UI feature: '+token
+          specs=Path('js/carSpecs.js').read_text()
+          assert 'asset:"nissan-skyline-v38.glb"' in specs and 'asset:"mustang-fastback-1968.glb"' in specs
+          sw=Path('sw.js').read_text()
+          assert 'euro-rally-code-v3' in sw and 'euro-rally-assets-' not in sw.split('const APP_SHELL')[0]
+          assert 'webmanifest|json' in sw
+          html=Path('index.html').read_text()
+          assert 'createLoaderScreen' in html and 'ASSET_PACKS.installPack("core"' in html
+          assert 'ASSET_PACKS.getAssetObjectURL' in html
+          print('Asset manifest, persistent cache, loader and PWA cache isolation checks passed')
+          PY
+          node --check js/assetPacks.js
+          node --check js/loaderScreen.js
