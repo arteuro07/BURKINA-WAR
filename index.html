@@ -34,6 +34,36 @@ button{font:800 12px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;bor
 </head>
 <body>
 <div id="orientation-warning">↻<br>TOURNE TON TÉLÉPHONE<br><small>MODE PAYSAGE RECOMMANDÉ</small></div>
+<script>
+(()=> {
+  let orientationRequested=false;
+  async function requestLandscape(){
+    if(orientationRequested || !matchMedia('(orientation: portrait)').matches) return;
+    orientationRequested=true;
+    try {
+      if(!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen({navigationUI:'hide'});
+      }
+    } catch (_) {}
+    try {
+      if(screen.orientation && typeof screen.orientation.lock==='function') {
+        await screen.orientation.lock('landscape');
+      }
+    } catch (_) {}
+  }
+  document.addEventListener('click', event=>{
+    if(event.target.closest('button') && document.body.dataset.uiState!=='race') requestLandscape();
+  },{capture:true});
+  document.addEventListener('fullscreenchange',()=>{
+    if(document.fullscreenElement && screen.orientation?.lock) {
+      screen.orientation.lock('landscape').catch(()=>{});
+    }
+  });
+  window.addEventListener('orientationchange',()=>{
+    document.documentElement.classList.toggle('portrait-mobile',matchMedia('(orientation: portrait)').matches);
+  });
+})();
+</script>
 <div id="vignette"></div>
 <header id="top"><div><div class="brand">EURO <span>RALLY</span></div><div class="sub">BURKINA FASO · MOTORSPORT</div></div><div id="race"><div class="metric"><small>TOUR</small><strong id="lap">01/03</strong></div><div class="metric"><small>TEMPS</small><strong id="timer">00:00</strong></div><div class="metric"><small>POSITION</small><strong id="position">1/4</strong></div><div class="metric"><small>ÉTAT</small><strong id="damage">100%</strong></div></div></header>
 <div id="speed"><b id="speednum">0</b><small>KM/H</small><div id="drivetrain">N · 900 RPM</div><div id="rpmbar"><div id="rpmfill"></div></div><div id="nitro-hud"><span>NITRO</span><i><b id="nitro-fill"></b></i></div></div><div id="asset-status" aria-live="polite">VOITURES 3D · CHARGEMENT</div>
