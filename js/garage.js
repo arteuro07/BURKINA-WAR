@@ -1,6 +1,7 @@
 import {CAR_SPECS,UPGRADE_KEYS,UPGRADE_COSTS,loadGarageData,persistGarageData,getFinalCarStats,purchaseCar,purchaseUpgrade,setGarageSelection,setGarageMode,addRaceReward as addGarageRaceReward} from "./garageData.js";
 import {createGarageScene} from "./garageScene.js";
 const names={engine:"MOTEUR",turbo:"TURBO",tires:"PNEUS",gearbox:"BOÎTE",nitro:"NITRO"};
+const gains={engine:"+3,5% VITESSE",turbo:"+5,5% ACCÉL.",tires:"+6,5% ADHÉRENCE",gearbox:"+1,2% VITESSE · +1,8% ACCÉL.",nitro:"+12% CAPACITÉ · +4,5% PUISSANCE"};
 const palette=["#d9a83f","#e33d32","#168c76","#2874c7","#eeeeee","#20242a","#8b4ab4","#ff7b26"];
 export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>{},onColor=()=>{},onAccessory=()=>{},onPreview=()=>{}}){
  const data=loadGarageData(),view=createGarageScene({THREE,renderer,models,modelYaw});
@@ -48,7 +49,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
    host.querySelectorAll("[data-finish]").forEach(b=>b.onclick=()=>{data.finishes[selected]=b.dataset.finish;persistGarageData(data);applyPaint()});
    el("g-rim").oninput=e=>{data.rimColors[selected]=e.target.value;persistGarageData(data);applyPaint()};el("g-tint").oninput=e=>{data.tints[selected]=e.target.value;persistGarageData(data);applyPaint()};
   }else if(tab==="upgrades"){
-   host.innerHTML='<div class="g-upgrades">'+UPGRADE_KEYS.map(k=>{const lv=data.levels[selected]?.[k]||0,c=UPGRADE_COSTS[lv]||0;return '<button data-upgrade="'+k+'" '+(!owned()||lv>=5?'disabled':'')+'>'+names[k]+'<small>NIV '+lv+'/5</small><small>'+(lv>=5?'MAX':c+' CR')+'</small></button>'}).join("")+'</div>';
+   host.innerHTML='<div class="g-upgrades">'+UPGRADE_KEYS.map(k=>{const lv=data.levels[selected]?.[k]||0,c=UPGRADE_COSTS[lv]||0;return '<button data-upgrade="'+k+'" '+(!owned()||lv>=5?'disabled':'')+'>'+names[k]+'<small>NIV '+lv+'/5</small><small>'+(lv>=5?'MAX':c+' CR')+'</small><small>'+gains[k]+'</small></button>'}).join("")+'</div>';
    host.querySelectorAll("[data-upgrade]").forEach(b=>b.onclick=()=>{const r=purchaseUpgrade(selected,b.dataset.upgrade);if(!r.ok){say(r.reason==="cash"?"CRÉDITS INSUFFISANTS":"UPGRADE INDISPONIBLE");return}renderAll();onSelect(selected,getFinalCarStats(selected,data));say("AMÉLIORATION INSTALLÉE")});
   }else{
    host.innerHTML='<div class="g-modes">'+["street","drift","drag"].map(m=>'<button class="g-mode '+(mode===m?'active':'')+'" data-mode-pick="'+m+'">'+(m==="street"?"STREET · 3 TOURS":m.toUpperCase())+'</button>').join("")+'</div><div style="font-size:9px;color:#c2ccd4;margin-top:6px">CIRCUIT ASSOCIÉ : '+({street:"SAHEL RALLY",drift:"DRIFT DOCK",drag:"BURKINA GP"}[mode])+'</div>';
