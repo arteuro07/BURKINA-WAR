@@ -145,10 +145,6 @@ import {createGarage} from './js/garage.js';
 import {createUIRouter} from './js/uiRouter.js';
 import {createRaceHUD} from './js/hudRace.js';
 import {createModals} from './js/modals.js';
-const {GLTFLoader}=await importWithFallback([
-    'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
-    'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
-  ],'CHARGEUR GLTF');
 const $=id=>document.getElementById(id);
 const engineAudio=createEngineAudio();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc68a50);scene.fog=new THREE.FogExp2(0xc68a50,.008);
@@ -273,20 +269,26 @@ function installVehicleModel(target, source, yaw=0, disposeOld=true){
   target.userData.wheels=[];
   target.add(model);addNitroFlames(target);
 }
-const carLoader=new GLTFLoader();let meshoptDecoderPromise=null;
-function prepareMeshoptDecoder(){if(!meshoptDecoderPromise)meshoptDecoderPromise=importWithFallback([
+let carLoader=null,carLoaderPromise=null,meshoptDecoderPromise=null;
+function prepareCarLoader(){if(!carLoaderPromise)carLoaderPromise=(async()=>{for(const url of [
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
+  'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
+]){try{const m=await import(url);carLoader=new m.GLTFLoader();return carLoader}catch(error){console.warn('Chargeur GLTF différé indisponible:',url,error)}}return null})();return carLoaderPromise}
+function prepareMeshoptDecoder(){if(!meshoptDecoderPromise)meshoptDecoderPromise=(async()=>{const loader=await prepareCarLoader();if(!loader)return false;for(const url of [
   'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js',
   'https://unpkg.com/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js'
-],'DÉCODEUR MESHOPT').then(m=>{carLoader.setMeshoptDecoder(m.MeshoptDecoder);return true}).catch(()=>false);return meshoptDecoderPromise}
+]){try{const m=await import(url);loader.setMeshoptDecoder(m.MeshoptDecoder);return true}catch(error){console.warn('Décodeur Meshopt facultatif indisponible:',url,error)}}return false})();return meshoptDecoderPromise}
 const assetState={},modelPromises={},assetProgress={};const vehicleModels={};let UI=null;
 function showAssetState(){const keys=Object.keys(assetState),ok=Object.values(assetState).filter(v=>v==='ok').length,fail=Object.values(assetState).filter(v=>v==='secours').length,pending=keys.some(k=>assetState[k]==='chargement');$('asset-status').textContent='VOITURES 3D · '+ok+'/'+keys.length+' OK · '+fail+' SECOURS'+(pending?' · CHARGEMENT EN ARRIÈRE-PLAN':'');}
 function applyRandomRivalModels(){const keys=Object.keys(vehicleModels).filter(k=>vehicleModels[k]&&assetState[k]==='ok');if(!keys.length)return;rivals.forEach(c=>{const k=keys[Math.floor(Math.random()*keys.length)];try{installVehicleModel(c,vehicleModels[k],modelYaw[k]||0,false);c.userData.modelKey=k;c.userData.spec=getSpec(k)}catch(e){console.warn(e)}})}
 function loadCarModel(path,key,label){if(vehicleModels[key])return Promise.resolve(vehicleModels[key]);if(modelPromises[key])return modelPromises[key];assetState[key]='chargement';showAssetState();modelPromises[key]=new Promise(resolve=>{
   const finish=g=>{try{vehicleModels[key]=g.scene.clone(true);assetState[key]='ok';assetProgress[key]=1;if(selectedCar===key)installVehicleModel(player,vehicleModels[key],modelYaw[key]||0)}catch(e){assetState[key]='secours';console.error(label,e)}if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();if(garage)garage.setModels(vehicleModels);showAssetState();resolve(vehicleModels[key]||null)};
   const fail=e=>{assetState[key]='secours';assetProgress[key]=1;console.error(label,e);if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();if(garage)garage.setModels(vehicleModels);showAssetState();resolve(null)};
-  const loadOriginal=()=>carLoader.load(path,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},fail);
-  const optimizedPath=path.replace(/\\.glb$/i,'.meshopt.glb');
-  prepareMeshoptDecoder().then(ready=>{if(!ready){loadOriginal();return}carLoader.load(optimizedPath,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},e=>{console.warn('Modèle Meshopt indisponible, version originale utilisée:',label,e);loadOriginal()})});
+  prepareCarLoader().then(loader=>{if(!loader){fail(new Error('Chargeur GLTF indisponible; véhicule procédural conservé'));return}
+    const loadOriginal=()=>loader.load(path,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},fail);
+    const optimizedPath=path.replace(/\\.glb$/i,'.meshopt.glb');
+    prepareMeshoptDecoder().then(ready=>{if(!ready){loadOriginal();return}loader.load(optimizedPath,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},e=>{console.warn('Modèle Meshopt indisponible, version originale utilisée:',label,e);loadOriginal()})});
+  }).catch(fail);
 });return modelPromises[key]}
 function ensureCarModel(k){const s=CAR_SPECS[k];return s?.model==='glb'?loadCarModel('/assets/cars/'+s.asset,k,s.name):Promise.resolve(null)}
 // Les modèles non sélectionnés restent en chargement différé pour accélérer l'ouverture du garage.
