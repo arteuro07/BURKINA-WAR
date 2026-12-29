@@ -202,17 +202,25 @@ jobs:
           bpy.ops.wm.read_factory_settings(use_empty=True)
           bpy.ops.import_scene.gltf(filepath=src)
           for image in bpy.data.images:
-              if image.source!='FILE' and image.source!='GENERATED': continue
+              if image.source not in ('FILE','GENERATED'): continue
               w,h=image.size[:]
               if not w or not h: continue
               longest=max(w,h)
-              if longest>512:
-                  ratio=512/longest
+              if longest>256:
+                  ratio=256/longest
                   image.scale(max(1,int(w*ratio)),max(1,int(h*ratio)))
               image.file_format='PNG' if image.channels>=4 else 'JPEG'
               try: image.pack()
               except Exception as exc: print('Pack warning',image.name,exc)
-          bpy.ops.export_scene.gltf(filepath=dst,export_format='GLB',export_image_format='AUTO',export_apply=True,export_yup=True)
+          for obj in bpy.context.scene.objects:
+              if obj.type=='MESH' and len(obj.data.polygons)>3000:
+                  bpy.context.view_layer.objects.active=obj
+                  obj.select_set(True)
+                  mod=obj.modifiers.new(name='MobileDecimate','type' if False else 'DECIMATE')
+                  mod.ratio=0.42
+                  bpy.ops.object.modifier_apply(modifier=mod.name)
+                  obj.select_set(False)
+          bpy.ops.export_scene.gltf(filepath=dst,export_format='GLB',export_image_format='AUTO',export_image_quality=55,export_apply=True,export_yup=True)
           print('Optimized size',os.path.getsize(dst))
           PY
           for model in assets/cars/lamborghini_aventador_roadster.glb assets/cars/bmw_m4_csl.glb; do
@@ -223,7 +231,7 @@ jobs:
               test -s /tmp/optimized.glb
               mv /tmp/optimized.glb "$model"
               size=$(stat -c%s "$model")
-              if [ "$size" -gt 24000000 ]; then echo "Aventador remains above Pages-safe 24 MB target: $size"; exit 1; fi
+              if [ "$size" -gt 24000000 ]; then echo "Model remains above Pages-safe 24 MB target: $model $size"; exit 1; fi
             fi
             echo "Mobile asset size: $model $size bytes"
           done
