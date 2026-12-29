@@ -197,7 +197,7 @@ jobs:
               assert icon['purpose']=='any maskable'
               assert Path(icon['src'].lstrip('/')).is_file(), 'Missing PWA icon: '+icon['src']
           sw=Path('sw.js').read_text()
-          for token in ['CACHE_NAME','network','request.mode === "navigate"','caches.delete','SKIP_WAITING']:
+          for token in ['CACHE_NAME','Network-first','request.mode === "navigate"','caches.delete','SKIP_WAITING']:
               assert token in sw, 'Missing service worker feature: '+token
           html=Path('index.html').read_text()
           for token in ['rel="manifest"','mobile-web-app-capable','apple-mobile-web-app-capable','serviceWorker.register']:
