@@ -1,6 +1,17 @@
 name: Rally game smoke checks
 
 on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'assets/cars/**'
+      - 'js/**'
+      - 'css/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'assetsManifest.json'
+      - 'vendor/three/**'
+      - '.github/workflows/game-smoke-test.yml'
   push:
     branches: [main]
     paths:
