@@ -26,6 +26,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
     if(src){previewModel=src.clone(true);previewModel.rotation.y=modelYaw[selected]||0;previewModel.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials){const name=((o.name||"")+" "+(material.name||"")).toLowerCase();if(!/glass|window|wheel|tire|tyre|rim|lamp|light|brake|rubber|trim|black/.test(name))material.color?.set(color)}}});const box=new THREE.Box3().setFromObject(previewModel);const size=box.getSize(new THREE.Vector3());const len=Math.max(size.x,size.z)||1;previewModel.scale.setScalar(4.2/len);const b=new THREE.Box3().setFromObject(previewModel);const c=b.getCenter(new THREE.Vector3());previewModel.position.set(-c.x,-b.min.y,-c.z);carRoot.add(previewModel)}
     else carRoot.add(fallbackCar());
     if(notify)onSelect(selected,getCarSpec(selected,data));
+    onColor(color,finish);
     renderStats();renderUpgrades();renderSelection();
   }
   function el(id){return document.getElementById(id)}
