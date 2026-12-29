@@ -270,6 +270,7 @@ function installVehicleModel(target, source, yaw=0, disposeOld=true){
   target.userData.wheels=[];
   target.add(model);addNitroFlames(target);
 }
+function installProceduralFallback(target,key){const color=key==="rally"?0x3c875b:key==="gt"?0x4b79a7:0xd9a83f,variant=makeCar(color,key);target.clear();while(variant.children.length)target.add(variant.children[0]);target.userData.wheels=variant.userData.wheels;addNitroFlames(target);target.userData.modelKey="fallback:"+key;}
 let carLoader=null,carLoaderPromise=null,meshoptDecoderPromise=null;
 function prepareCarLoader(){if(!carLoaderPromise)carLoaderPromise=(async()=>{for(const url of [
   'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
@@ -284,7 +285,7 @@ function showAssetState(){const keys=Object.keys(assetState),ok=Object.values(as
 function applyRandomRivalModels(){const keys=Object.keys(vehicleModels).filter(k=>vehicleModels[k]&&assetState[k]==='ok');if(!keys.length)return;rivals.forEach(c=>{const k=keys[Math.floor(Math.random()*keys.length)];try{installVehicleModel(c,vehicleModels[k],modelYaw[k]||0,false);c.userData.modelKey=k;c.userData.spec=getSpec(k)}catch(e){console.warn(e)}})}
 function loadCarModel(path,key,label){if(vehicleModels[key])return Promise.resolve(vehicleModels[key]);if(modelPromises[key])return modelPromises[key];assetState[key]='chargement';showAssetState();modelPromises[key]=new Promise(resolve=>{
   const finish=g=>{try{vehicleModels[key]=g.scene.clone(true);assetState[key]='ok';assetProgress[key]=1;if(selectedCar===key)installVehicleModel(player,vehicleModels[key],modelYaw[key]||0)}catch(e){assetState[key]='secours';console.error(label,e)}if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();if(garage)garage.setModels(vehicleModels);showAssetState();resolve(vehicleModels[key]||null)};
-  const fail=e=>{assetState[key]='secours';assetProgress[key]=1;console.error(label,e);if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();if(garage)garage.setModels(vehicleModels);showAssetState();resolve(null)};
+  const fail=e=>{assetState[key]='secours';assetProgress[key]=1;console.error(label,e);if(selectedCar===key)installProceduralFallback(player,key);if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();if(garage)garage.setModels(vehicleModels);showAssetState();resolve(null)};
   prepareCarLoader().then(loader=>{if(!loader){fail(new Error('Chargeur GLTF indisponible; véhicule procédural conservé'));return}
     const loadOriginal=()=>loader.load(path,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},fail);
     const optimizedPath=path.replace(/\.glb$/i,'.meshopt.glb');
