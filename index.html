@@ -79,7 +79,7 @@ const rivals=[makeCar(0xe6e0d3),makeCar(0x277c56),makeCar(0xb33d30)];rivals.forE
 
 // Real vehicle models load progressively; procedural cars remain as a safe fallback.
 const modelYaw={skyline:Math.PI/2,mustang:Math.PI};
-function installVehicleModel(target, source, yaw=0){
+function installVehicleModel(target, source, yaw=0, disposeOld=true){
   const model=source.clone(true);
   const initialBox=new THREE.Box3().setFromObject(model);
   const initialSize=initialBox.getSize(new THREE.Vector3());
@@ -97,16 +97,25 @@ function installVehicleModel(target, source, yaw=0){
   model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true}});
   const oldChildren=[...target.children];
   target.clear();
-  oldChildren.forEach(child=>child.traverse(o=>{if(o.geometry)o.geometry.dispose()}));
+  if(disposeOld)oldChildren.forEach(child=>child.traverse(o=>{if(o.geometry)o.geometry.dispose()}));
   target.userData.wheels=[];
   target.add(model);
 }
 const carLoader=new GLTFLoader();
 const assetState={skyline:'chargement',mustang:'chargement'};
 function showAssetState(){const ok=Object.values(assetState).filter(v=>v==='ok').length;const failed=Object.values(assetState).filter(v=>v==='secours').length;$('asset-status').textContent=failed?`VOITURES 3D · ${ok}/2 OK · ${failed} SECOURS`:`VOITURES 3D · ${ok}/2 CHARGÉES`;}
-function loadCarModel(path,target,key,label){carLoader.load(path,g=>{try{vehicleModels[key]=g.scene.clone(true);if(key==='skyline'){if(selectedCar==='skyline')installVehicleModel(player,vehicleModels.skyline,modelYaw.skyline);}else if(selectedCar==='mustang')installVehicleModel(player,vehicleModels.mustang,modelYaw.mustang);else installVehicleModel(target,g.scene,modelYaw[key]);assetState[key]='ok';console.info(label+' chargée');}catch(e){assetState[key]='secours';console.error(label+' non intégrée',e);}showAssetState();},p=>{if(p.total)$('asset-status').textContent=label.toUpperCase()+' · '+Math.round(p.loaded/p.total*100)+'%';},e=>{assetState[key]='secours';console.error(label+' GLB indisponible',e);showAssetState();});}
-loadCarModel('/assets/cars/nissan-skyline-v38.glb',player,'skyline','Nissan Skyline V38');
-loadCarModel('/assets/cars/mustang-fastback-1968.glb',rivals[0],'mustang','Mustang Fastback 1968');
+function applyRandomRivalModels(){
+  const available=Object.keys(vehicleModels).filter(key=>vehicleModels[key]&&assetState[key]==='ok');
+  if(!available.length)return;
+  rivals.forEach(rival=>{
+    const key=available[Math.floor(Math.random()*available.length)];
+    try{installVehicleModel(rival,vehicleModels[key],modelYaw[key],false);rival.userData.modelKey=key;}
+    catch(e){console.warn('Modèle rival non intégré',key,e);}
+  });
+}
+function loadCarModel(path,key,label){carLoader.load(path,g=>{try{vehicleModels[key]=g.scene.clone(true);assetState[key]='ok';if(selectedCar===key)installVehicleModel(player,vehicleModels[key],modelYaw[key]);console.info(label+' chargée');}catch(e){assetState[key]='secours';console.error(label+' non intégrée',e);}if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();showAssetState();},p=>{if(p.total)$('asset-status').textContent=label.toUpperCase()+' · '+Math.round(p.loaded/p.total*100)+'%';},e=>{assetState[key]='secours';console.error(label+' GLB indisponible',e);if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();showAssetState();});}
+loadCarModel('/assets/cars/nissan-skyline-v38.glb','skyline','Nissan Skyline V38');
+loadCarModel('/assets/cars/mustang-fastback-1968.glb','mustang','Mustang Fastback 1968');
 let running=false,elapsed=0,speed=0,steer=0,progress=0,playerOffset=0,lateralVelocity=0,lap=1,finished=false,muted=false,audio=null;const rivalProgress=[.025,.05,.075];let selectedMode='rally',selectedCar='skyline',selectedDifficulty='easy';const vehicleModels={};const difficultySpeed={easy:.78,normal:1,pro:1.22};
 const keys={};const touch={left:false,right:false,gas:false,brake:false,hand:false};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function clearControls(){for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false}
