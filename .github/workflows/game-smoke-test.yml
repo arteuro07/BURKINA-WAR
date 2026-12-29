@@ -34,21 +34,29 @@ jobs:
                       'data-control="brake"', 'data-control="hand"', 'data-control="nitro"',
                       'data-control="shift"', 'data-mode="rally"', 'data-mode="time"',
                       'data-mode="free"', 'data-mode="drift"', 'data-mode="drag"',
-                      'data-car="skyline"', 'data-car="mustang"', 'data-car="rally"',
-                      'data-car="gt"', 'data-difficulty="pro"']
+                      'data-difficulty="pro"']
           missing = [x for x in required if x not in html]
           if missing:
               raise SystemExit('Missing UI controls: ' + ', '.join(missing))
           PY
           node --check /tmp/game.mjs
           for module in js/*.js; do node --check "$module"; done
+      - name: Validate collection and lazy loading
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('js/carSpecs.js').read_text(); h=Path('index.html').read_text()
+          for k in ['bolide','tourbillon','audi_r8','bmw_e34','bmw_f22','bmw_m4_wide','porsche_911','challenger','revuelto','venevo']:
+              assert k in s, 'Missing car '+k
+          assert 'ensureCarModel' in h and "s?.model==='glb'" in h
+          PY
       - name: Validate vehicle GLB containers
         run: |
           python3 - <<'PY'
           import pathlib, struct
           files = [pathlib.Path('assets/cars/nissan-skyline-v38.glb'),
                    pathlib.Path('assets/cars/mustang-fastback-1968.glb')]
-          for p in files:
+          for p in sorted(set(files)):
               if not p.is_file():
                   raise SystemExit(f'Missing vehicle: {p}')
               data = p.read_bytes()
