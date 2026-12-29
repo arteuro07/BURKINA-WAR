@@ -59,7 +59,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
  }
  function applyPaint(){view.showCar(selected,paint());onColor(paint().color,paint().finish)}
  function renderAll(){renderStats();renderContent()}
- function move(delta){const ids=Object.keys(CAR_SPECS),i=ids.indexOf(selected);selected=ids[(i+delta+ids.length)%ids.length];if(owned())setGarageSelection(selected);renderAll();onPreview(selected,CAR_SPECS[selected])}
+ function move(delta){const ids=Object.keys(CAR_SPECS),i=ids.indexOf(selected);selected=ids[(i+delta+ids.length)%ids.length];if(owned()){setGarageSelection(selected);onSelect(selected,getFinalCarStats(selected,data))}renderAll();onPreview(selected,CAR_SPECS[selected])}
  function select(id){if(!data.owned.includes(id)){say("ACHÈTE D'ABORD CE VÉHICULE");return}selected=id;setGarageSelection(id);renderAll();onSelect(id,getFinalCarStats(id,data));onColor(paint().color,paint().finish)}
  function buy(){const r=purchaseCar(selected);if(!r.ok){say("CRÉDITS INSUFFISANTS · MANQUE "+r.missing+" CR");return}say("ACHAT CONFIRMÉ");renderAll();onSelect(selected,getFinalCarStats(selected,data));onColor(paint().color,paint().finish)}
  el("g-prev").onclick=()=>move(-1);el("g-next").onclick=()=>move(1);el("g-buy").onclick=buy;
