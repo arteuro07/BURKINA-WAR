@@ -36,6 +36,7 @@ button{font:800 12px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;bor
 <div id="speed"><b id="speednum">0</b><small>KM/H</small><div id="drivetrain">N · 900 RPM</div><div id="rpmbar"><div id="rpmfill"></div></div><div id="nitro-hud"><span>NITRO</span><i><b id="nitro-fill"></b></i></div></div><div id="asset-status" aria-live="polite">VOITURES 3D · CHARGEMENT</div>
 <section id="menu"><div class="panel"><div class="eyebrow">EURO RALLY BURKINA · SAISON 01</div><h1 class="hero">CHOISIS TON<br><em>DÉFI.</em></h1><p class="desc">Configure ta course avant de prendre le départ sur les pistes du Sahel.</p><div class="flag"><i></i><i></i><i></i></div>
 <div class="choice-title">1 · MODE DE JEU</div><div class="choices"><button class="choice selected" data-mode="rally">STREET<br><small>3 tours · concurrents IA</small></button><button class="choice" data-mode="time">CONTRE-LA-MONTRE<br><small>1 tour · ton meilleur chrono</small></button><button class="choice" data-mode="free">CONDUITE LIBRE<br><small>Explore sans limite de tours</small></button><button class="choice" data-mode="drift">DRIFT<br><small>120 s · score de glisse</small></button><button class="choice" data-mode="drag">DRAG<br><small>400 m · accélération</small></button></div>
+<div class="choice-title">2 · CIRCUIT</div><div class="choices"><button class="choice selected" data-track="sahel">SAHEL RALLY<br><small>Terre · moyen</small></button><button class="choice" data-track="asphalt">BURKINA GP<br><small>Goudron · long</small></button><button class="choice" data-track="drift">DRIFT DOCK<br><small>Goudron · virages serrés</small></button><button class="choice" data-track="long">SAHEL 100 KM<br><small>Terre · très long</small></button><button class="choice" data-track="desert">PISTE DES DUNES<br><small>Sable · long</small></button></div>
 <div class="choice-title">2 · TA VOITURE</div><div class="choices"><button class="choice selected" data-car="skyline">NISSAN SKYLINE V38<br><small>Sportive · modèle 3D</small></button><button class="choice" data-car="mustang">MUSTANG FASTBACK 1968<br><small>Muscle car · modèle 3D</small></button><button class="choice" data-car="rally">SAHEL RALLY X<br><small>Profil tout-terrain</small></button><button class="choice" data-car="gt">DESERT GT<br><small>Grand tourisme</small></button></div>
 <div class="choice-title">3 · DIFFICULTÉ</div><div class="choices"><button class="choice selected" data-difficulty="easy">DÉBUTANT</button><button class="choice" data-difficulty="normal">RALLYE</button><button class="choice" data-difficulty="pro">EXPERT</button></div>
 <div class="menu-actions"><button id="start">PRENDRE LE DÉPART ↗</button><button class="secondary" id="sound">SON : ON</button></div>
@@ -59,12 +60,39 @@ const sun=new THREE.DirectionalLight(0xffd59b,2.3);sun.position.set(-45,70,30);s
 const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
 const dirt=mat(0x9e542d),sand=mat(0xc28a4c),road=mat(0x80502f),roadEdge=mat(0xd49b58),grass=mat(0x9a803f),leaf=mat(0x3c5831),trunk=mat(0x55402a),black=mat(0x151719),rubber=mat(0x101112),glass=new THREE.MeshStandardMaterial({color:0x9db4b4,metalness:.4,roughness:.25}),white=mat(0xe9dfc9),gold=mat(0xe4b544);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),dirt);ground.rotation.x=-Math.PI/2;ground.position.y=-.25;scene.add(ground);
-// track is a closed, gently irregular oval. All vehicles follow the same centerline.
-const N=240,pts=[];for(let i=0;i<N;i++){let a=i/N*Math.PI*2;pts.push(new THREE.Vector3(Math.sin(a)*72+Math.sin(2*a)*7,0,Math.cos(a)*48+Math.sin(3*a)*5))}
-const curve=new THREE.CatmullRomCurve3(pts,true,'catmullrom',.25);
+// Circuits sélectionnables : chaque tracé possède sa propre géométrie et sa surface.
+const N=300,trackGroup=new THREE.Group();scene.add(trackGroup);
+const TRACKS={
+  sahel:{label:"SAHEL RALLY",surface:"TERRE",length:"MOYEN",shape:"sahel",road:0x80502f,edge:0xd49b58},
+  asphalt:{label:"BURKINA GP",surface:"GOUDRON",length:"LONG",shape:"asphalt",road:0x30343a,edge:0xaaaeb2},
+  drift:{label:"DRIFT DOCK",surface:"GOUDRON",length:"COURT",shape:"drift",road:0x34383d,edge:0xe5e5e5},
+  long:{label:"SAHEL 100 KM",surface:"TERRE",length:"TRÈS LONG",shape:"long",road:0x80502f,edge:0xc18b55},
+  desert:{label:"PISTE DES DUNES",surface:"SABLE",length:"LONG",shape:"desert",road:0x9b6338,edge:0xe0b46d}
+};
+let selectedTrack="sahel",curve;
 const sample=(t)=>curve.getPointAt(((t%1)+1)%1),tangent=(t)=>curve.getTangentAt(((t%1)+1)%1);
-function ribbon(width,y,material,offset=0){const verts=[],idx=[];for(let i=0;i<=N;i++){let t=i/N,p=sample(t),d=tangent(t),side=new THREE.Vector3(d.z,0,-d.x).normalize();p.addScaledVector(side,offset);verts.push(p.x+side.x*width/2,y,p.z+side.z*width/2,p.x-side.x*width/2,y,p.z-side.z*width/2);if(i<N){let k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,material);scene.add(m);return m}
-ribbon(13,.01,road);ribbon(15,.0,roadEdge);ribbon(12,.025,road);
+function ribbon(width,y,material){const verts=[],idx=[];for(let i=0;i<=N;i++){let t=i/N,p=sample(t),d=tangent(t),side=new THREE.Vector3(d.z,0,-d.x).normalize();verts.push(p.x+side.x*width/2,y,p.z+side.z*width/2,p.x-side.x*width/2,y,p.z-side.z*width/2);if(i<N){let k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,material);trackGroup.add(m);return m}
+function buildTrack(key){
+  const cfg=TRACKS[key]||TRACKS.sahel;
+  while(trackGroup.children.length){const o=trackGroup.children.pop();o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose();}
+  const pts=[];
+  for(let i=0;i<N;i++){
+    const a=i/N*Math.PI*2;let x,z;
+    if(cfg.shape==="sahel"){x=Math.sin(a)*72+Math.sin(2*a)*7;z=Math.cos(a)*48+Math.sin(3*a)*5;}
+    else if(cfg.shape==="asphalt"){x=Math.sin(a)*96+Math.sin(3*a)*13+Math.sin(5*a)*4;z=Math.cos(a)*61+Math.sin(2*a)*9;}
+    else if(cfg.shape==="drift"){x=Math.sin(a)*49+Math.sin(3*a)*12+Math.sin(5*a)*5;z=Math.cos(a)*35+Math.sin(2*a)*10+Math.sin(4*a)*4;}
+    else if(cfg.shape==="long"){x=Math.sin(a)*137+Math.sin(2*a)*19+Math.sin(5*a)*8;z=Math.cos(a)*82+Math.sin(3*a)*16+Math.sin(6*a)*6;}
+    else{x=Math.sin(a)*112+Math.sin(2*a)*24+Math.sin(4*a)*9;z=Math.cos(a)*69+Math.sin(3*a)*19+Math.sin(5*a)*7;}
+    pts.push(new THREE.Vector3(x,0,z));
+  }
+  curve=new THREE.CatmullRomCurve3(pts,true,"catmullrom",.25);
+  const center=mat(cfg.road),shoulder=mat(cfg.edge);
+  ribbon(16,.005,shoulder);ribbon(12,.025,center);
+  const dashMat=mat(cfg.surface==="GOUDRON"?0xe7e5d8:0xd8b17a);
+  for(let i=0;i<60;i+=2){const t=i/60,p=sample(t),d=tangent(t),dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,2.1),dashMat);dash.position.set(p.x,.055,p.z);dash.rotation.y=Math.atan2(-d.x,-d.z);trackGroup.add(dash);}
+  return cfg;
+}
+buildTrack(selectedTrack);
 // Les blocs de bordure ont été retirés : les accotements restent franchissables.
 // procedural Sahel scenery: acacias, scrub, stones and distant ridges
 const obstacleColliders=[];
@@ -132,6 +160,11 @@ function beep(f=440,d=.08){if(muted)return;try{audio??=new AudioContext();let o=
 let engineOsc=null,engineGain=null,tireOsc=null,tireGain=null;function updateEngineAudio(driftAmount=0){if(muted||!audio){if(engineGain)engineGain.gain.setTargetAtTime(0,audio.currentTime,.08);if(tireGain)tireGain.gain.setTargetAtTime(0,audio.currentTime,.08);return}try{if(audio.state==='suspended')audio.resume();if(!engineOsc){engineOsc=audio.createOscillator();engineGain=audio.createGain();engineOsc.type='sawtooth';engineGain.gain.value=0;engineOsc.connect(engineGain);engineGain.connect(audio.destination);engineOsc.start();tireOsc=audio.createOscillator();tireGain=audio.createGain();tireOsc.type='triangle';tireGain.gain.value=0;tireOsc.connect(tireGain);tireGain.connect(audio.destination);tireOsc.start()}engineOsc.frequency.setTargetAtTime(42+engineRPM/7200*155,audio.currentTime,.06);engineGain.gain.setTargetAtTime((running&&!paused)?(.018+speed/Math.max(1,playerSpec().maxSpeed)*.028):0,audio.currentTime,.08);tireOsc.frequency.setTargetAtTime(95+driftAmount*130,audio.currentTime,.06);tireGain.gain.setTargetAtTime(running&&!paused?driftAmount*.025:0,audio.currentTime,.08)}catch{}}
 function choose(selector,attr,value){document.querySelectorAll(selector).forEach(b=>b.classList.toggle('selected',b.getAttribute(attr)===value));}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;choose('[data-mode]','data-mode',selectedMode);});
+document.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>{
+  selectedTrack=b.dataset.track;choose('[data-track]','data-track',selectedTrack);
+  const cfg=buildTrack(selectedTrack);
+  toast(cfg.label+" · "+cfg.surface);
+});
 document.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{selectedCar=b.dataset.car;garage.setCar(selectedCar);choose('[data-car]','data-car',selectedCar);});
 document.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{selectedDifficulty=b.dataset.difficulty;choose('[data-difficulty]','data-difficulty',selectedDifficulty);});
 function reset(){running=true;paused=false;countdown=3.2;elapsed=0;speed=0;gear=1;engineRPM=900;shiftTimer=0;suspensionVelocity=0;bodyPitch=0;bodyRoll=0;nitroCharge=playerSpec().nitroCapacity;lastPosition=4;Object.assign(modeState,{driftScore:0,driftCombo:1,driftTime:0,dragDistance:0,shiftWindow:0,perfectShifts:0,launch:false,launchBonus:1,launchTimer:0,shiftHeld:false,finished:false});progress=0;playerOffset=0;lateralVelocity=0;steer=0;lap=1;finished=false;damage=0;impactCooldown=0;$("damage").textContent="100%";touch.left=touch.right=touch.gas=touch.brake=touch.hand=touch.nitro=touch.shift=false;const shiftControl=document.querySelector('[data-control="shift"]');if(shiftControl)shiftControl.style.display=selectedMode==='drag'?'block':'none';if(vehicleModels[selectedCar])installVehicleModel(player,vehicleModels[selectedCar],modelYaw[selectedCar]);player.position.copy(sample(0));player.position.y=0;const startTangent=tangent(0);player.rotation.y=Math.atan2(-startTangent.x,-startTangent.z);headingYaw=player.rotation.y;rivalProgress.splice(0,3,.025,.05,.075);rivals.forEach((c,i)=>{let t=rivalProgress[i]%1,p=sample(t),d=tangent(t);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(-d.x,-d.z);c.userData.spec=getSpec(c.userData.modelKey);rivalSpeeds[i]=c.userData.spec.maxSpeed*(.56+i*.035)});$('menu').style.display='none';$('finish').style.display='none';$('pause').style.display='none';$('countdown').style.display='flex';$('countdown').textContent='3';$('pauseBtn').style.display='block';$('cameraBtn').style.display='block';$('race').style.display='flex';$('speed').style.display='flex';$('touch').style.display='flex';$('start').blur();$('lap').textContent=selectedMode==='free'?'LIBRE':selectedMode==='time'?'01/01':'01/03';beep(660,.15)}
