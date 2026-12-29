@@ -226,7 +226,7 @@ window.addEventListener("garage:launch",e=>{
   selectedCar=garageState.carId||choice.carId||garage.getSelected();
   selectedCarStats=garageState.stats||choice.stats||getSpec(selectedCar);
   selectedMode=garageState.mode==="drift"?"drift":garageState.mode==="drag"?"drag":"rally";
-  selectedTrack=selectedMode==="drift"?"drift":selectedMode==="drag"?"asphalt":"sahel";
+  selectedTrack=garageState.track||(selectedMode==="drift"?"drift":selectedMode==="drag"?"asphalt":"sahel");
   buildTrack(selectedTrack);hud.setMode(selectedMode);UI.setState("COUNTDOWN");
   reset();
 });
