@@ -180,6 +180,22 @@ jobs:
               print(f'OK {p}: {len(data)} bytes')
           PY
 
+      - name: Validate streaming startup readiness
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          start=html.index('function showAssetState(){')
+          end=html.index('function applyRandomRivalModels', start)
+          asset_status=html[start:end]
+          assert 'asset-status' in asset_status
+          assert 'updateBootProgress' not in asset_status, 'Vehicle download must not block garage readiness'
+          assert 'ensureCarModel(selectedCar)' in html, 'Selected vehicle must stream in background'
+          assert 'requestAnimationFrame(()=>{UI.updateBootProgress(100,' in html, 'Garage readiness must unlock after first render frame'
+          assert 'window.__bootEstimateTimer' not in html, 'Do not display a fake timed download percentage'
+          assert 'CHARGEMENT EN ARRIÈRE-PLAN' in html, 'Background streaming status is missing'
+          print('Streaming startup readiness checks passed')
+          PY
       - name: Validate PWA manifest and service worker
         run: |
           python3 - <<'PY'
