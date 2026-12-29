@@ -89,6 +89,42 @@ jobs:
           assert 'Math.min(devicePixelRatio,1.5)' in html
           assert 'garage.addRaceReward' in html
           PY
+      - name: Validate vehicle physics, audio and career systems
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          physics=Path('js/physics.js').read_text()
+          drift=Path('js/driftNitro.js').read_text()
+          collisions=Path('js/collisions.js').read_text()
+          audio=Path('js/engineAudio.js').read_text()
+          modes=Path('js/modesEngine.js').read_text()
+          career=Path('js/careerData.js').read_text()
+          progression=Path('js/progression.js').read_text()
+          career_ui=Path('js/careerUI.js').read_text()
+          modals=Path('js/modals.js').read_text()
+          html=Path('index.html').read_text()
+          for token in ['FIXED_DT=1/60','createVehiclePhysics','getFinalCarStats','forwardSpeed','lateralSpeed','dragShiftEvaluation','offroadDrag']:
+              assert token in physics, 'Missing physics feature: '+token
+          for token in ['createDriftNitroState','stepDriftNitro','isDrifting','driftCombo','nitroActive']:
+              assert token in drift, 'Missing drift/nitro feature: '+token
+          for token in ['resolveObstacleCollision','resolveVehicleCollision','restitution','updateUnstuck']:
+              assert token in collisions, 'Missing collision feature: '+token
+          for token in ['AudioContext','setMuted','setVolumes','unlock','dispose','blowGain','tireGain','impact']:
+              assert token in audio, 'Missing procedural audio feature: '+token
+          for token in ['createModesEngine','dragShiftEvaluation','setGhost','getGhostSample','speedtrap']:
+              assert token in modes, 'Missing mode engine feature: '+token
+          for token in ['CAREER_CHAPTERS','CAREER_EVENTS','chapter1','chapter4','street_01','street_05','drag_03']:
+              assert token in career, 'Missing campaign feature: '+token
+          assert career.count('id:"') >= 16, 'Career chapter/event catalogue is incomplete'
+          for token in ['unlockedEvents','completedEvents','eventStars','bestTimes','bestDriftScores','bestDragTimes','bestSpeedtraps','currentChapter','rivalDefeated','completeRace','recordQuickMode']:
+              assert token in progression, 'Missing progression feature: '+token
+          for token in ['HISTOIRE','MODES RAPIDES','DÉFIS','data-event','data-quick','PR conseillé']:
+              assert token in career_ui, 'Missing career UI feature: '+token
+          assert 'data-global="career"' in modals, 'Missing career navigation button'
+          for token in ['createVehiclePhysics','createModesEngine','createCareerUI','completeRace','recordQuickMode','engineAudio.update','resolveVehicleCollision']:
+              assert token in html, 'Missing engine integration: '+token
+          assert 'activeCareerEvent?completeRace' in html, 'Career result is not connected to race finish'
+          PY
       - name: Validate collection and lazy loading
         run: |
           python3 - <<'PY'
