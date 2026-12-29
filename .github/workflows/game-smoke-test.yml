@@ -276,6 +276,50 @@ jobs:
           assert 'CHARGEMENT EN ARRIÈRE-PLAN' in html, 'Background streaming status is missing'
           print('Streaming startup readiness checks passed')
           PY
+      - name: Validate rotation, driving physics, AI bounds and fallback UI
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          physics=Path('js/physics.js').read_text()
+          collisions=Path('js/collisions.js').read_text()
+          controls=Path('js/controls.js').read_text()
+          theme=Path('css/theme.css').read_text()
+          garage=Path('js/garage.js').read_text()
+          for token in ['orientationchange','screen.orientation.lock(\'landscape\')','handleGameResize','removeEventListener(\'orientationchange\'']:
+              assert token in html, 'Missing orientation lifecycle: '+token
+          assert 'pointer-events:none!important' in theme and '#touch{z-index:40' in theme, 'Portrait hint must not block touch controls'
+          assert 'const steeringGain=' in physics and '(hand?1.28:1)' in physics, 'Steering/handbrake response regression'
+          assert 'state.position.y=0' in physics, 'Vehicle chassis must remain grounded'
+          for token in ['minimumSlide','VEHICLE_COLLISION_RADIUS','cache.stuckTime>1.8','Math.max(4.5']:
+              assert token in collisions, 'Missing collision recovery: '+token
+          assert 'orientationReset' in controls and 'removeEventListener("orientationchange",orientationReset)' in controls
+          assert 'rivalProgress[i]=THREE.MathUtils.clamp(rivalProgress[i],progress-.12,progress+.12)' in html, 'AI race gap is not bounded'
+          assert 'installProceduralFallback(player,key)' in html, 'GLB failure must install procedural fallback'
+          for token in ['min-width:0','text-overflow:ellipsis','overflow:hidden','gap:6px']:
+              assert token in garage, 'Garage top bar overflow guard missing: '+token
+          print('Rotation, handling, collision, AI and garage UI static checks passed')
+          PY
+      - name: Run driving and collision regression tests
+        run: |
+          node --experimental-default-type=module --input-type=module <<'JS'
+          import { resolveObstacleCollision, createCollisionState, updateUnstuck } from './js/collisions.js';
+          import { createVehiclePhysics } from './js/physics.js';
+          const car={position:{x:0,y:0,z:1.5},yaw:0,forwardSpeed:20,lateralSpeed:0};
+          const impact=resolveObstacleCollision(car,{x:0,z:0,radius:1},1/60,createCollisionState());
+          if(!(impact>0) || !(Math.abs(car.lateralSpeed)>2) || !(Math.hypot(car.forwardSpeed,car.lateralSpeed)>5)) throw new Error('Obstacle collision removed too much speed instead of sliding tangentially');
+          const stuck={position:{x:0,y:0,z:0},yaw:0,forwardSpeed:0,lateralSpeed:0},cache=createCollisionState();
+          let recovered=false;for(let i=0;i<6;i++)recovered=updateUnstuck(stuck,.4,cache)||recovered;
+          if(!recovered || !(stuck.forwardSpeed>=4.5) || !(Math.hypot(stuck.position.x,stuck.position.z)>1)) throw new Error('Unstuck recovery did not reposition and restore motion');
+          const stats={levels:{},owned:['skyline'],selected:'skyline'};
+          const physics=createVehiclePhysics('skyline',stats);
+          physics.reset({x:0,y:0,z:0},0);
+          let snap;for(let i=0;i<70;i++)snap=physics.step({throttle:1,steer:1,hand:true},.05,{surface:'asphalt'});
+          if(!(Math.abs(snap.yaw)>.35)) throw new Error('Steering response is too weak');
+          if(!snap.isDrifting) throw new Error('Handbrake + steering did not engage drift');
+          if(snap.position.y!==undefined && snap.position.y!==0) throw new Error('Vehicle chassis left ground plane');
+          console.log('Driving, handbrake drift, tangential collision and unstuck regression tests passed');
+          JS
       - name: Validate PWA manifest and service worker
         run: |
           python3 - <<'PY'
