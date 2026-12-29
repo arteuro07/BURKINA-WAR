@@ -11,7 +11,7 @@ export function createGarage({THREE,renderer,models={},onSelect=()=>{},onColor=(
   const stand=new THREE.Mesh(new THREE.CylinderGeometry(2.8,3.2,.16,48),new THREE.MeshStandardMaterial({color:0x383a34,metalness:.65,roughness:.3}));stand.position.y=.02;scene.add(stand);
   const carRoot=new THREE.Group();scene.add(carRoot);
   function fallbackCar(){
-    const g=new THREE.Group(),rally=selected==="rally",gt=selected==="gt",paint=new THREE.MeshStandardMaterial({color,metalness:finish==="metal"?.72:finish==="matte"?.08:.25,roughness:finish==="matte"?.82:.34});
+    const g=new THREE.Group(),rally=selected==="rally",gt=selected==="gt",paint=new THREE.MeshStandardMaterial({color,metalness:finish==="metal"?.72:finish==="matte"?.08:.25,roughness:finish==="matte"?.82:.34});paint.name="body-paint";
     const body=new THREE.Mesh(new THREE.BoxGeometry(rally?2.38:gt?2.08:2.15,rally?.72:.62,gt?4.55:rally?4.45:4.2),paint);body.position.y=.8;g.add(body);
     const cabin=new THREE.Mesh(new THREE.BoxGeometry(gt?1.5:rally?1.72:1.55,rally?.78:.7,gt?1.55:1.8),paint);cabin.position.set(0,rally?1.48:1.4,.1);g.add(cabin);
     if(rally){const rack=new THREE.Mesh(new THREE.BoxGeometry(1.5,.1,.5),new THREE.MeshStandardMaterial({color:0x17191a}));rack.position.set(0,2,.1);g.add(rack);for(const x of [-.48,0,.48]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:0xf4d36c}));lamp.position.set(x,2.08,-.1);g.add(lamp)}}
@@ -23,7 +23,7 @@ export function createGarage({THREE,renderer,models={},onSelect=()=>{},onColor=(
   function setCar(key,notify=true){
     const next=CAR_SPECS[key]?key:"skyline";if(!data.owned.includes(next)){const cost=CAR_UNLOCK_COSTS[next]||0;if(data.cash<cost){notifyUser("Il faut "+cost+" CR pour débloquer cette voiture");return}data.cash-=cost;data.owned.push(next);notifyUser("VOITURE DÉBLOQUÉE")}selected=next;data.selected=selected;color=data.colors[selected]||color;saveGarage(data);
     carRoot.clear();const src=models[selected];
-    if(src){previewModel=src.clone(true);previewModel.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();if(o.material?.color)o.material.color.set(color)}});const box=new THREE.Box3().setFromObject(previewModel);const size=box.getSize(new THREE.Vector3());const len=Math.max(size.x,size.z)||1;previewModel.scale.setScalar(4.2/len);const b=new THREE.Box3().setFromObject(previewModel);const c=b.getCenter(new THREE.Vector3());previewModel.position.set(-c.x,-b.min.y,-c.z);carRoot.add(previewModel)}
+    if(src){previewModel=src.clone(true);previewModel.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();const materials=Array.isArray(o.material)?o.material:[o.material];for(const material of materials){const name=((o.name||"")+" "+(material.name||"")).toLowerCase();if(!/glass|window|wheel|tire|tyre|rim|lamp|light|brake|rubber|trim|black/.test(name))material.color?.set(color)}}});const box=new THREE.Box3().setFromObject(previewModel);const size=box.getSize(new THREE.Vector3());const len=Math.max(size.x,size.z)||1;previewModel.scale.setScalar(4.2/len);const b=new THREE.Box3().setFromObject(previewModel);const c=b.getCenter(new THREE.Vector3());previewModel.position.set(-c.x,-b.min.y,-c.z);carRoot.add(previewModel)}
     else carRoot.add(fallbackCar());
     if(notify)onSelect(selected,getCarSpec(selected,data));
     renderStats();renderUpgrades();renderSelection();
