@@ -1,1 +1,1 @@
-Import nested BMW M4 CSL archive — 2026-12-29
+Import nested BMW model — retry 06 — 256px textures and decimation
