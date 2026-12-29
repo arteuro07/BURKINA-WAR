@@ -36,3 +36,9 @@ body.quality-low .ui-glass,body.quality-low .ui-modal-card{background:var(--bg-p
 body[data-ui-state=garage] #ui-global-actions{top:72px;bottom:auto;right:12px}body[data-ui-state=race] #ui-global-actions,body[data-ui-state=pause] #ui-global-actions{top:64px;bottom:auto;right:12px}
 body[data-ui-state=finish] #ui-global-actions{display:none!important}
 @media(max-width:650px){#ui-global-actions{top:calc(8px + var(--safe-top));bottom:auto;right:8px}body[data-ui-state=garage] #ui-global-actions{top:66px;bottom:auto;right:8px}body[data-ui-state=race] #ui-global-actions,body[data-ui-state=pause] #ui-global-actions{top:62px;bottom:auto;right:8px}}
+
+html,body{background:var(--bg-void);color:var(--text-main)}
+#top{display:none!important}
+body:not([data-ui-state=boot]) #asset-status{display:none!important}
+.hero,.ui-modal-card h2,.ui-boot-card h1{font-weight:1000;letter-spacing:-.035em}
+button#start,.g-play{transform:skewX(-5deg)}
