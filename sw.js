@@ -1,4 +1,4 @@
-const CACHE_NAME = "euro-rally-code-v3";
+const CACHE_NAME = "euro-rally-code-v4";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -6,6 +6,10 @@ const APP_SHELL = [
   "/assetsManifest.json",
   "/js/assetPacks.js",
   "/js/loaderScreen.js",
+  "/vendor/three/build/three.module.js",
+  "/vendor/three/examples/jsm/loaders/GLTFLoader.js",
+  "/vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+  "/vendor/three/examples/jsm/libs/meshopt_decoder.module.js",
   "/css/theme.css",
   "/css/controlsStyle.css",
   "/js/carSpecs.js",
