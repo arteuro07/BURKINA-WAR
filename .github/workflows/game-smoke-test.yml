@@ -8,6 +8,8 @@ on:
       - 'assets/cars/**'
       - 'js/**'
       - 'css/**'
+      - 'manifest.webmanifest'
+      - 'sw.js'
       - '.github/workflows/game-smoke-test.yml'
   workflow_dispatch:
 
@@ -177,3 +179,29 @@ jobs:
                   raise SystemExit(f'Invalid GLB version/length: {p}')
               print(f'OK {p}: {len(data)} bytes')
           PY
+
+      - name: Validate PWA manifest and service worker
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest=json.loads(Path('manifest.webmanifest').read_text())
+          assert manifest['name']=='Euro Rally Burkina'
+          assert manifest['short_name']=='Euro Rally'
+          assert manifest['start_url']=='/#game' and manifest['scope']=='/'
+          assert manifest['display']=='fullscreen'
+          assert manifest['display_override']==['fullscreen','standalone']
+          assert manifest['orientation']=='landscape'
+          assert manifest['background_color']=='#0b0e14' and manifest['theme_color']=='#0b0e14'
+          for icon in manifest['icons']:
+              assert icon['purpose']=='any maskable'
+              assert Path(icon['src'].lstrip('/')).is_file(), 'Missing PWA icon: '+icon['src']
+          sw=Path('sw.js').read_text()
+          for token in ['CACHE_NAME','network','request.mode === "navigate"','caches.delete','SKIP_WAITING']:
+              assert token in sw, 'Missing service worker feature: '+token
+          html=Path('index.html').read_text()
+          for token in ['rel="manifest"','mobile-web-app-capable','apple-mobile-web-app-capable','serviceWorker.register']:
+              assert token in html, 'Missing PWA integration: '+token
+          print('PWA manifest, icons and service worker checks passed')
+          PY
+          node --check sw.js
