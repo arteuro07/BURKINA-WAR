@@ -215,9 +215,9 @@ function buildTrack(key){
     const postGeo=new THREE.BoxGeometry(.18,.9,.18),railGeo=new THREE.BoxGeometry(.2,.24,4.2);
     const postMat=new THREE.MeshStandardMaterial({color:0x777d80,metalness:.72,roughness:.48});
     const railMat=new THREE.MeshStandardMaterial({color:0xb8bec0,metalness:.78,roughness:.4});
-    const posts=new THREE.InstancedMesh(postGeo,postMat,48),rails=new THREE.InstancedMesh(railGeo,railMat,48),guardDummy=new THREE.Object3D();
-    for(let i=0;i<48;i++){
-      const t=(i%24)/24,side=i<24?-1:1,p=sample(t),d=tangent(t),lat=new THREE.Vector3(d.z,0,-d.x).normalize(),yaw=Math.atan2(-d.x,-d.z);
+    const posts=new THREE.InstancedMesh(postGeo,postMat,144),rails=new THREE.InstancedMesh(railGeo,railMat,144),guardDummy=new THREE.Object3D();
+    for(let i=0;i<144;i++){
+      const t=(i%72)/72,side=i<72?-1:1,p=sample(t),d=tangent(t),lat=new THREE.Vector3(d.z,0,-d.x).normalize(),yaw=Math.atan2(-d.x,-d.z);
       p.addScaledVector(lat,side*8.35);
       guardDummy.position.set(p.x,.46,p.z);guardDummy.rotation.y=yaw;guardDummy.scale.set(1,1,1);guardDummy.updateMatrix();posts.setMatrixAt(i,guardDummy.matrix);
       guardDummy.position.y=.88;guardDummy.scale.set(1,1,1);guardDummy.updateMatrix();rails.setMatrixAt(i,guardDummy.matrix);
