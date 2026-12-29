@@ -151,7 +151,7 @@ $('drivetrain').textContent=gear+' · '+Math.round(engineRPM)+' RPM';$('rpmfill'
 const turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.damp(steer,turn,7,dt);
 progress+=speed/Math.max(1,curve.getLength())*dt;
 // Conduite libre : le volant commande le cap, la voiture n'est plus aimantée à la spline.
-const surfaceGrip=offRoad?.48:1;const grip=(hand?.16:spec.grip*condition)*surfaceGrip;
+let offRoad=false;const surfaceGrip=offRoad?.48:1;const grip=(hand?.16:spec.grip*condition)*surfaceGrip;
 headingYaw-=turn*(speed/spec.maxSpeed)*1.15*dt;
 const forward=new THREE.Vector3(-Math.sin(headingYaw),0,-Math.cos(headingYaw));
 const vehicleRight=new THREE.Vector3(Math.cos(headingYaw),0,-Math.sin(headingYaw));
@@ -173,7 +173,7 @@ for(let j=0;j<240;j++){const t=j/240,p=sample(t),dist=player.position.distanceTo
 const previousT=((progress%1)+1)%1;let delta=nearestT-previousT;if(delta<-.5)delta+=1;else if(delta>.5)delta-=1;progress=Math.max(0,progress+delta);
 const tan=tangent(nearestT),trackSide=new THREE.Vector3(-tan.z,0,tan.x);
 const trackCenter=sample(nearestT);playerOffset=(player.position.x-trackCenter.x)*trackSide.x+(player.position.z-trackCenter.z)*trackSide.z;
-const offRoad=Math.sqrt(nearestD)>7.0;
+offRoad=Math.sqrt(nearestD)>7.0;
 if(offRoad){speed*=Math.max(.1,1-dt*(hand?1.25:.72));lateralVelocity*=Math.max(0,1-dt*.22);suspensionVelocity+=Math.min(2,Math.abs(lateralVelocity)*.025);if(Math.random()<.4)spawnDust(player.position)}
 if(speed>5&&Math.random()<.18)spawnDust(player.position.clone().add(new THREE.Vector3((Math.random()-.5)*1.7,.2,1.4)));
 rivals.forEach((c,i)=>{const rs=c.userData.spec||getSpec(c.userData.modelKey);const target=rs.maxSpeed*(.62+i*.045)*difficultySpeed[selectedDifficulty];rivalSpeeds[i]=THREE.MathUtils.damp(rivalSpeeds[i],target,rs.acceleration*.045,dt);rivalProgress[i]+=rivalSpeeds[i]/Math.max(1,curve.getLength())*dt;let v=rivalProgress[i]%1,p=sample(v),d=tangent(v);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(-d.x,-d.z);c.userData.wheels.forEach(w=>w.w.rotation.x-=rivalSpeeds[i]*dt*1.8)});
