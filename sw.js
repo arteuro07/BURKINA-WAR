@@ -47,6 +47,8 @@ self.addEventListener("message", event => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
+// Network-first for navigations keeps Cloudflare Pages updates visible.
+// Cache-first for versioned local CSS, JS, manifest and icon assets.
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
