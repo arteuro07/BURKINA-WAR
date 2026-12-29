@@ -371,7 +371,8 @@ jobs:
           import json
           from pathlib import Path
           manifest=json.loads(Path('assetsManifest.json').read_text())
-          assert set(manifest['packs'])=={'core','cars_extra','tracks','audio_hq'}\n          assert manifest['packs']['core']['version']=='2'
+          assert set(manifest['packs'])=={'core','cars_extra','tracks','audio_hq'}
+          assert manifest['packs']['core']['version']=='2'
           assert len(manifest['assets'])==15
           assert sum(a['pack']=='core' for a in manifest['assets'])==2
           assert sum(a['pack']=='cars_extra' for a in manifest['assets'])==13
