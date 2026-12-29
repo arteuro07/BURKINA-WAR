@@ -1,19 +1,29 @@
-export function stepNitro(charge,dt,{requested=false,clean=false,drifting=false,overtake=false,capacity=100,power=1.42}={}){
-  const active=!!requested&&charge>0.5;
-  let next=charge;
-  if(active)next-=dt*25;
-  else if(clean)next+=dt*5.2;
-  if(drifting)next+=dt*9;
-  if(overtake)next+=dt*7;
-  next=Math.max(0,Math.min(capacity,next));
-  return {charge:next,active,power:active?power:1};
-}
-export function offroadMultiplier(spec,offRoad){return offRoad?Math.max(.12,1-(spec.offroadDrag??.8)*.58):1}
-export function driftIntensity({speed,hand,steer,grip=2}){
-  if(!hand||speed<7||Math.abs(steer)<.25)return 0;
-  return Math.max(0,Math.min(1,(speed/28)*Math.abs(steer)*(2.5/Math.max(.5,grip))));
-}
-export function collisionImpulse(playerMass,otherMass,relativeSpeed){
-  const total=Math.max(1,playerMass+otherMass);
-  return Math.min(28,Math.max(0,relativeSpeed)*(otherMass/total)*.72);
+import { getFinalCarStats, loadGarageData } from "./garageData.js";
+import { stepDriftNitro, createDriftNitroState } from "./driftNitro.js";
+import { resolveObstacleCollision, resolveVehicleCollision, createCollisionState, updateUnstuck } from "./collisions.js";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+export const FIXED_DT=1/60;
+export function dragShiftEvaluation(rpm,gear,pressed,state={}){const target=6100,window=280;const just=!!pressed&&!state.shiftHeld;state.shiftHeld=!!pressed;if(!just)return "";if(gear===1&&rpm<3000)return "LAUNCH";const delta=Math.abs(rpm-target);if(delta<=window)return "PERFECT SHIFT";if(delta<=900)return "GOOD";return "MISSED"}
+export function createVehiclePhysics(carId,saveState=loadGarageData()){
+ const spec=getFinalCarStats(carId,saveState),drift=createDriftNitroState(spec),collision=createCollisionState();
+ const state={position:{x:0,y:0,z:0},yaw:0,forwardSpeed:0,lateralSpeed:0,gear:1,rpm:1000,nitro:spec.nitroCapacity,nitroActive:false,driftScore:0,driftCombo:1,isDrifting:false,driftAngle:0,impactForce:0,dragTiming:"",surface:"asphalt",accumulator:0,previousRank:4,visualRoll:0,visualPitch:0};
+ const ratios=[0,3.15,2.15,1.55,1.18,.94,.78],redline=7500;
+ function snapshot(){return {position:state.position,yaw:state.yaw,speedKmh:Math.abs(state.forwardSpeed)*3.6,gear:state.gear,rpm:state.rpm,isDrifting:state.isDrifting,driftScore:Math.floor(state.driftScore),driftCombo:state.driftCombo,nitro:state.nitro/spec.nitroCapacity*100,nitroActive:state.nitroActive,surface:state.surface,impactForce:state.impactForce,dragTiming:state.dragTiming,forwardSpeed:state.forwardSpeed,lateralSpeed:state.lateralSpeed,visualRoll:state.visualRoll,visualPitch:state.visualPitch}}
+ function tick(input,dt,ctx){const throttle=clamp(Number(input.throttle)||0,0,1),brake=clamp(Number(input.brake)||0,0,1),hand=!!input.hand,steer=clamp(Number(input.steer)||0,-1,1),off=ctx.surface==="offroad";state.surface=off?"offroad":"asphalt";state.impactForce=0;
+ const speed=Math.abs(state.forwardSpeed),ratio=ratios[state.gear],wheelRpm=speed*60/(2*Math.PI*.34)*ratio*3.45,targetRpm=clamp(1000+wheelRpm,1000,redline);state.rpm=damp(state.rpm,Math.max(1000,throttle?targetRpm:1000+speed*95),throttle?7:3,dt);
+ if(input.shiftUp&&state.gear<6){state.gear++;state.rpm=Math.max(1000,state.rpm*.72)}if(input.shiftDown&&state.gear>1){state.gear--;state.rpm=Math.min(redline,state.rpm*1.18)}
+ if(!input.manualGear&&state.rpm>6900&&state.gear<6){state.gear++;state.rpm*=.69}if(!input.manualGear&&state.rpm<1850&&state.gear>1&&speed>7){state.gear--;state.rpm*=1.22}
+ const torque=[0,1.38,1.18,1,.88,.78,.7][state.gear],band=clamp((state.rpm-1000)/6500,0,1),curve=.72+.38*Math.sin(Math.PI*(.12+band*.72)),offAccel=off?clamp(1-(spec.offroadDrag||.8)*.24,.48,.94):1,offTop=off?clamp(1-(spec.offroadDrag||.8)*.18,.58,.96):1;
+ const nr=stepDriftNitro(drift,{dt,speed,steer,hand,brake,throttle,nitroRequested:!!input.nitro,slipAngle:Math.atan2(state.lateralSpeed,Math.max(1,speed)),rank:ctx.rank||4,previousRank:state.previousRank,offroad:off,capacity:spec.nitroCapacity,power:spec.nitroPower,maxSpeed:spec.maxSpeed});state.previousRank=ctx.rank||state.previousRank;state.nitro=drift.nitro;state.nitroActive=nr.nitroActive;
+ const accel=spec.acceleration*.42*torque*curve*offAccel*(state.nitroActive?spec.nitroPower:1)*throttle,brakeForce=spec.braking*.55*brake;
+ if(brake>0&&state.forwardSpeed>.6)state.forwardSpeed=Math.max(0,state.forwardSpeed-brakeForce*dt);else if(brake>0&&state.forwardSpeed<=.6)state.forwardSpeed=Math.max(-9,state.forwardSpeed-spec.acceleration*.2*dt);else if(throttle>0)state.forwardSpeed+=accel*dt;else state.forwardSpeed*=Math.exp(-.22*dt);
+ state.forwardSpeed=clamp(state.forwardSpeed,-9,spec.maxSpeed*offTop*(state.nitroActive?1.2:1));const speedFactor=clamp(speed/Math.max(1,spec.maxSpeed),0,1.25);state.yaw=wrap(state.yaw-spec.steering*.018*steer*(.35+speedFactor)*clamp(1-speedFactor*.25,.62,1)*dt*(state.forwardSpeed<0?-.65:1));
+ const slip=Math.atan2(state.lateralSpeed,Math.max(1,speed));const drifting=drift.isDrifting,grip=spec.grip*(off ? .68 : 1)*(drifting ? .19 : 1),lateralTarget=steer*speed*.34*(drifting?1.12:.48);state.lateralSpeed=damp(state.lateralSpeed,lateralTarget,grip*(drifting?1.05:5.2),dt);state.lateralSpeed*=Math.exp(-(off ? .48 : .12)*dt);
+ const fx=-Math.sin(state.yaw),fz=-Math.cos(state.yaw),rx=Math.cos(state.yaw),rz=-Math.sin(state.yaw);state.position.x+=(fx*state.forwardSpeed+rx*state.lateralSpeed)*dt;state.position.z+=(fz*state.forwardSpeed+rz*state.lateralSpeed)*dt;
+ state.visualRoll=damp(state.visualRoll,-steer*.12-state.lateralSpeed*.012,5,dt);state.visualPitch=damp(state.visualPitch,brake*.045-throttle*.025,5,dt);state.driftScore=drift.driftScore;state.driftCombo=drift.driftCombo;state.isDrifting=drift.isDrifting;state.driftAngle=drift.driftAngle;state.dragTiming=nr.dragTiming||state.dragTiming;
+ for(const o of ctx.obstacles||[]){const hit=resolveObstacleCollision(state,o,dt,collision);state.impactForce=Math.max(state.impactForce,hit)}for(const v of ctx.vehicles||[]){const hit=resolveVehicleCollision(state,v,dt,collision);state.impactForce=Math.max(state.impactForce,hit)}updateUnstuck(state,dt,collision)
+ }
+ function step(input={},dt=FIXED_DT,ctx={}){state.accumulator+=clamp(Number(dt)||0,0,.05);let count=0;while(state.accumulator>=FIXED_DT&&count<4){tick(input,FIXED_DT,ctx);state.accumulator-=FIXED_DT;count++}if(count===4&&state.accumulator>FIXED_DT*4)state.accumulator=0;return snapshot()}
+ function reset(position={x:0,y:0,z:0},yaw=0){Object.assign(state,{forwardSpeed:0,lateralSpeed:0,gear:1,rpm:1000,nitro:spec.nitroCapacity,nitroActive:false,driftScore:0,driftCombo:1,isDrifting:false,driftAngle:0,impactForce:0,dragTiming:"",accumulator:0,visualRoll:0,visualPitch:0});Object.assign(state.position,position);state.yaw=yaw;Object.assign(drift,createDriftNitroState(spec));Object.assign(collision,createCollisionState())}
+ return {state,spec,step,reset,snapshot,get fixedDt(){return FIXED_DT},unstuck(){state.forwardSpeed*=.35;state.lateralSpeed=0;state.position.y=0}}
 }
