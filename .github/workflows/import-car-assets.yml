@@ -62,12 +62,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender
 
+      - name: Install NumPy for Blender Python
+        run: |
+          python3 -m pip install --upgrade pip
+          mkdir -p /tmp/blender-site /tmp/numpy-wheel
+          python3 -m pip download --only-binary=:all: --no-deps --python-version 3.13 numpy -d /tmp/numpy-wheel
+          python3 - <<'PY'
+          import zipfile, pathlib
+          wheel = next(pathlib.Path('/tmp/numpy-wheel').glob('numpy-*.whl'))
+          with zipfile.ZipFile(wheel) as z:
+              z.extractall('/tmp/blender-site')
+          print('Prepared', wheel.name)
+          PY
+
       - name: Convert Mustang FBX to textured GLB
         run: |
           FBX_PATH="$(find /tmp/car-import/mustang -iname '*.fbx' -print -quit)"
           test -n "$FBX_PATH"
           cat > /tmp/convert_mustang.py <<'PY'
-          import bpy, os, sys
+          import sys
+          sys.path.insert(0, '/tmp/blender-site')
+          import bpy, os
           fbx = os.environ["FBX_PATH"]
           out = os.path.abspath("assets/cars/mustang-fastback-1968.glb")
           os.makedirs(os.path.dirname(out), exist_ok=True)
