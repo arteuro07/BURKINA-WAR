@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'assets/cars/**'
+      - 'js/**'
       - '.github/workflows/game-smoke-test.yml'
   workflow_dispatch:
 
@@ -30,14 +31,17 @@ jobs:
               raise SystemExit('Game module not found')
           open('/tmp/game.mjs', 'w', encoding='utf-8').write(match.group(1))
           required = ['data-control="left"', 'data-control="right"', 'data-control="gas"',
-                      'data-control="brake"', 'data-control="hand"', 'data-mode="rally"',
-                      'data-mode="time"', 'data-mode="free"', 'data-car="skyline"',
-                      'data-car="mustang"', 'data-difficulty="pro"']
+                      'data-control="brake"', 'data-control="hand"', 'data-control="nitro"',
+                      'data-control="shift"', 'data-mode="rally"', 'data-mode="time"',
+                      'data-mode="free"', 'data-mode="drift"', 'data-mode="drag"',
+                      'data-car="skyline"', 'data-car="mustang"', 'data-car="rally"',
+                      'data-car="gt"', 'data-difficulty="pro"']
           missing = [x for x in required if x not in html]
           if missing:
               raise SystemExit('Missing UI controls: ' + ', '.join(missing))
           PY
           node --check /tmp/game.mjs
+          for module in js/*.js; do node --check "$module"; done
       - name: Validate vehicle GLB containers
         run: |
           python3 - <<'PY'
