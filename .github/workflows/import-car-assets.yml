@@ -133,23 +133,59 @@ jobs:
               print('GLB OK',p.name,len(d))
           PY
 
-      - name: Extract GLB models from additional ZIP archives when present
-        continue-on-error: true
+      - name: Extract or convert models from additional ZIP archives
         run: |
           python3 - <<'PY'
           import urllib.request,zipfile,io,pathlib
-          sources={'bmw-m4csl.zip':'bmw_m4_csl.glb','lamborghini-aventador-roadster-wwwvecarzcom.zip':'lamborghini_aventador_roadster.glb'}
-          for archive,target in sources.items():
+          sources={'bmw-m4csl.zip':'bmw_m4_csl','lamborghini-aventador-roadster-wwwvecarzcom.zip':'lamborghini_aventador_roadster'}
+          root=pathlib.Path('/tmp/car-archives')
+          for archive,stem in sources.items():
+              folder=root/stem;folder.mkdir(parents=True,exist_ok=True)
               try:
-                  with urllib.request.urlopen('https://raw.githubusercontent.com/arteuro07/Euro-space/main/'+archive,timeout=120) as r: data=r.read()
+                  with urllib.request.urlopen('https://raw.githubusercontent.com/arteuro07/Euro-space/main/'+archive,timeout=180) as r:data=r.read()
                   with zipfile.ZipFile(io.BytesIO(data)) as z:
-                      candidates=[n for n in z.namelist() if n.lower().endswith('.glb')]
-                      if candidates:
-                          chosen=max(candidates,key=lambda n:z.getinfo(n).file_size)
-                          pathlib.Path('assets/cars',target).write_bytes(z.read(chosen));print('Extracted',chosen)
-                      else: print('No GLB in',archive,'(not added to catalogue)')
+                      names=z.namelist()
+                      print('Archive',archive,'entries:',names[:80])
+                      glbs=[n for n in names if n.lower().endswith('.glb')]
+                      if glbs:
+                          chosen=max(glbs,key=lambda n:z.getinfo(n).file_size)
+                          pathlib.Path('assets/cars',stem+'.glb').write_bytes(z.read(chosen))
+                          print('Extracted GLB',chosen)
+                      else:
+                          models=[n for n in names if n.lower().endswith(('.fbx','.obj'))]
+                          if models:
+                              chosen=max(models,key=lambda n:z.getinfo(n).file_size)
+                              for n in names:
+                                  if n.endswith('/') or not n.lower().endswith(('.fbx','.obj','.mtl','.png','.jpg','.jpeg','.tga','.bmp','.webp')):
+                                      continue
+                                  target=folder/pathlib.PurePosixPath(n).name
+                                  target.write_bytes(z.read(n))
+                              print('Extracted source model',chosen,'to',folder)
+                          else: print('No GLB/FBX/OBJ found in',archive)
               except Exception as e: print('Archive unavailable:',archive,e)
           PY
+          for source in /tmp/car-archives/*; do
+            [ -d "$source" ] || continue
+            MODEL="$(find "$source" -type f \( -iname '*.fbx' -o -iname '*.obj' \) -print -quit)"
+            [ -n "$MODEL" ] || continue
+            STEM="$(basename "$source")"
+            OUT="$PWD/assets/cars/$STEM.glb"
+            cat > /tmp/convert_archive_model.py <<'PY'
+          import bpy,os
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          src=os.environ['MODEL_PATH']
+          ext=os.path.splitext(src)[1].lower()
+          if ext=='.fbx': bpy.ops.import_scene.fbx(filepath=src)
+          elif ext=='.obj': bpy.ops.wm.obj_import(filepath=src)
+          for image in bpy.data.images:
+              try:
+                  if image.source=='FILE': image.pack()
+              except Exception as exc: print('Texture pack warning',image.name,exc)
+          bpy.ops.export_scene.gltf(filepath=os.environ['OUT_PATH'],export_format='GLB',export_image_format='AUTO',export_apply=True,export_yup=True)
+          print('Converted archive model:',os.environ['OUT_PATH'],os.path.getsize(os.environ['OUT_PATH']))
+          PY
+            MODEL_PATH="$MODEL" OUT_PATH="$OUT" blender -b -t 2 --python /tmp/convert_archive_model.py
+          done
 
       - name: Commit imported models
         run: |
@@ -160,5 +196,6 @@ jobs:
             echo "No asset changes to commit."
           else
             git commit -m "Add Nissan Skyline and Mustang 3D car assets"
-            git push origin HEAD:main
+            git pull --rebase origin main
+          git push origin HEAD:main
           fi
