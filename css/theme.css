@@ -31,7 +31,7 @@ body.quality-low .ui-glass,body.quality-low .ui-modal-card{background:var(--bg-p
 .ui-boot-card>small{font-size:9px;letter-spacing:.22em;color:var(--accent-cash);font-weight:900}.ui-boot-card h1{font-size:clamp(28px,8vw,44px);font-weight:1000;letter-spacing:-.04em}.ui-boot-card h1 em{font-style:normal;color:var(--accent-primary)}.ui-boot-card p{font-size:10px;letter-spacing:.14em;color:var(--text-muted)}
 .ui-boot-track{height:8px;background:#ffffff18;border-radius:20px;overflow:hidden;margin:18px 0 8px}.ui-boot-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--accent-primary),var(--accent-nitro));transition:width 180ms}
 .ui-boot-card>b{font-size:11px;color:var(--accent-nitro)}.ui-boot-card button{display:block;width:100%;margin-top:20px;min-height:54px;border-radius:10px;background:var(--accent-primary);color:white;font-weight:1000}.ui-boot-card button:disabled{opacity:.5}
-#speed,#race,#pauseBtn,#cameraBtn,#pause,#finish{display:none!important}
+#speed,#race,#pauseBtn,#cameraBtn,#pause{display:none!important}
 .brand,.hero,.result,#countdown,.finish-callout{font-family:system-ui,-apple-system,"Arial Narrow",sans-serif!important;font-variant-numeric:tabular-nums}
 body[data-ui-state=garage] #ui-global-actions{top:72px;bottom:auto;right:12px}body[data-ui-state=race] #ui-global-actions,body[data-ui-state=pause] #ui-global-actions{top:64px;bottom:auto;right:12px}
 body[data-ui-state=finish] #ui-global-actions{display:none!important}
