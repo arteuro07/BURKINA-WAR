@@ -286,7 +286,7 @@ function loadCarModel(path,key,label){if(vehicleModels[key])return Promise.resol
   const fail=e=>{assetState[key]='secours';assetProgress[key]=1;console.error(label,e);if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();if(garage)garage.setModels(vehicleModels);showAssetState();resolve(null)};
   prepareCarLoader().then(loader=>{if(!loader){fail(new Error('Chargeur GLTF indisponible; véhicule procédural conservé'));return}
     const loadOriginal=()=>loader.load(path,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},fail);
-    const optimizedPath=path.replace(/\\.glb$/i,'.meshopt.glb');
+    const optimizedPath=path.replace(/\.glb$/i,'.meshopt.glb');
     prepareMeshoptDecoder().then(ready=>{if(!ready){loadOriginal();return}loader.load(optimizedPath,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},e=>{console.warn('Modèle Meshopt indisponible, version originale utilisée:',label,e);loadOriginal()})});
   }).catch(fail);
 });return modelPromises[key]}
