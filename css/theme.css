@@ -54,3 +54,5 @@ body.quality-low .ui-modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter
 
 button:disabled,.ui-locked{opacity:.4!important;filter:grayscale(1)}
 #countdown,.ui-record,.ui-modal-card h2{transform:skewX(-8deg)}
+
+body.quality-low #ui-global-actions button,body.quality-low .hud-box,body.quality-low .hud-icon-btn,body.quality-low .hud-speed,body.quality-low .hud-leader,body.quality-low #touch button{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg-panel-solid)}
