@@ -200,7 +200,7 @@ const garage=createGarage({THREE,renderer,models:vehicleModels,modelYaw,onSelect
 function applyQuality(quality){const low=quality==="low",medium=quality==="medium",high=quality==="high";document.body.classList.toggle("quality-low",low);renderer.setPixelRatio(Math.min(devicePixelRatio,low?1:medium?1.25:1.5));renderer.shadowMap.enabled=high;sun.castShadow=high;sun.shadow.mapSize.set(512,512);sun.shadow.camera.near=1;sun.shadow.camera.far=220;sun.shadow.bias=-.0002;ground.receiveShadow=high;[player,...rivals].forEach(root=>root.traverse(o=>{if(o.isMesh){o.castShadow=high;o.receiveShadow=high}}));particleLimit=low?18:medium?34:54;}
 const uiRouter=createUIRouter({onState:(state)=>{
  const active=state==="COUNTDOWN"||state==="RACE"||state==="PAUSE";hud.show(active,state==="COUNTDOWN"||state==="RACE");
- const nav=document.getElementById("ui-global-actions");if(nav)nav.style.display=state==="BOOT"?"none":"flex";
+ const nav=document.getElementById("ui-global-actions");if(nav)nav.style.display=state==="GARAGE"?"flex":"none";
  if(state==="GARAGE"||state==="FINISH"){document.getElementById("touch").style.display="none";document.getElementById("hud-race").style.display="none";}
 }});
 const modals=createModals({UI:uiRouter,getTrackSelection:()=>({track:selectedTrack,mode:selectedMode}),getCash:()=>garage.getData().cash,tracks:{
