@@ -27,8 +27,8 @@ export function createGarageScene({THREE, renderer, models={}, modelYaw={}}) {
   let pointerId=null,lastX=0;
   const canvas=renderer.domElement;
   function disposeObject(root){root.traverse(o=>{if(!o.isMesh)return; const mats=Array.isArray(o.material)?o.material:[o.material]; mats.forEach(m=>{if(m?.userData?.garageOwned)m.dispose()})});}
-  function clonePaintMaterial(material,paint) {
-    const m=material.clone(); const n=((m.name||"")+"").toLowerCase();
+  function clonePaintMaterial(material,paint,meshName="") {
+    const m=material.clone(); const n=((m.name||"")+" "+meshName).toLowerCase();
     if(!/glass|window|tire|tyre|rubber|lamp|light|brake/.test(n)){m.color?.set(paint.color);m.metalness=paint.finish==="metal"?.78:paint.finish==="matte"?.08:.28;m.roughness=paint.finish==="matte"?.82:.3}
     if(/rim|wheel/.test(n))m.color?.set(paint.rimColor);
     if(/glass|window/.test(n))m.color?.set(paint.tint);
@@ -41,7 +41,7 @@ export function createGarageScene({THREE, renderer, models={}, modelYaw={}}) {
     if(!src)return false;
     const model=src.clone(true);
     model.rotation.y=Number(modelYaw[carId])||0;
-    model.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>clonePaintMaterial(m,paint)):clonePaintMaterial(o.material,paint)});
+    model.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>clonePaintMaterial(m,paint,o.name||"")):clonePaintMaterial(o.material,paint,o.name||"")});
     const bounds=new THREE.Box3().setFromObject(model), size=bounds.getSize(new THREE.Vector3());
     model.scale.setScalar(4.25/Math.max(size.x,size.z,1));
     const fitted=new THREE.Box3().setFromObject(model),center=fitted.getCenter(new THREE.Vector3());
