@@ -69,8 +69,8 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  const isCodeAsset = /\\.(?:css|js|webmanifest)$/i.test(url.pathname);
-  const isStaticAsset = /\\.(?:svg|png|ico|woff2?)$/i.test(url.pathname);
+  const isCodeAsset = /\.(?:css|js|webmanifest)$/i.test(url.pathname);
+  const isStaticAsset = /\.(?:svg|png|ico|woff2?)$/i.test(url.pathname);
   if (!isCodeAsset && !isStaticAsset) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
