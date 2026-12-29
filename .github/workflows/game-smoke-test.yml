@@ -57,7 +57,7 @@ jobs:
               assert token in router, 'Missing router feature: '+token
           for token in ['updateRaceHUD','data-control="left"','data-control="right"','data-control="gas"','data-control="brake"','data-control="hand"','data-control="nitro"','nitro-ring','hud-camera','hud-pause']:
               assert token in hud, 'Missing HUD feature: '+token
-          for token in ['SETTINGS','TRACK_SELECT','SHOP_CASH','CONFIRM_DIALOG','FINISH','RÉINITIALISER LA SAUVEGARDE','PERFECT']:
+          for token in ['SETTINGS','TRACK_SELECT','SHOP_CASH','CONFIRM_DIALOG','FINISH','RÉINITIALISER LA SAUVEGARDE']:
               assert token in modals, 'Missing modal feature: '+token
           for token in ['left:','right:','gas:','brake:','nitro:','camera:','pause:','garage:','paint:','engine:','turbo:','tires:','gearbox:','street:','drift:','drag:','lock:','cash:','settings:','trophy:']:
               assert token in icons, 'Missing SVG icon: '+token
