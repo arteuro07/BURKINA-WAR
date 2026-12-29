@@ -91,6 +91,19 @@ jobs:
           assert 'Math.min(devicePixelRatio,1.5)' in html
           assert 'garage.addRaceReward' in html
           PY
+      - name: Validate safe shared vehicle geometry lifecycle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          start=html.index('const sharedVehicleGeometries=new WeakSet();')
+          end=html.index('const carLoader=new GLTFLoader()', start)
+          lifecycle=html[start:end]
+          assert 'sharedVehicleGeometries.add(o.geometry)' in lifecycle
+          assert 'o.geometry&&!sharedVehicleGeometries.has(o.geometry)' in lifecycle
+          assert 'target.clear()' in lifecycle
+          print('Shared GLB geometry lifecycle checks passed')
+          PY
       - name: Validate quality-preserving adaptive rendering
         run: |
           python3 - <<'PY'
