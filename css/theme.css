@@ -39,7 +39,7 @@ body[data-ui-state=finish] #ui-global-actions{display:none!important}
 
 html,body{background:var(--bg-void);color:var(--text-main)}
 #top{display:none!important}
-body:not([data-ui-state=boot]) #asset-status{display:none!important}
+body:not([data-ui-state=boot]) #asset-status{display:block!important}
 .hero,.ui-modal-card h2,.ui-boot-card h1{font-weight:1000;letter-spacing:-.035em}
 button#start,.g-play{transform:skewX(-5deg)}
 
