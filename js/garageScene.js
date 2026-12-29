@@ -43,16 +43,48 @@ export function createGarageScene({THREE,renderer,models={},modelYaw={}}) {
   const previousToneMapping=renderer.toneMapping;
   const previousExposure=renderer.toneMappingExposure;
   function disposeObject(root){root.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m?.userData?.garageOwned)m.dispose()})});}
+  function materialBrightness(color){
+    if(!color)return 1;
+    return color.r*.2126+color.g*.7152+color.b*.0722;
+  }
   function clonePaintMaterial(material,paint,meshName=""){
-    const m=material.clone(),n=((m.name||"")+" "+meshName).toLowerCase();
-    if(!/glass|window|tire|tyre|rubber|lamp|light|brake/.test(n)){
-      m.color?.set(paint.color);
-      m.metalness=paint.finish==="metal"?.72:paint.finish==="matte"?.08:.3;
-      m.roughness=paint.finish==="matte"?.78:.29;
+    const source=material||new THREE.MeshStandardMaterial({color:0xffffff});
+    const m=new THREE.MeshPhysicalMaterial().copy(source);
+    const n=((source.name||"")+" "+meshName).toLowerCase();
+    const color=source.color||new THREE.Color(1,1,1);
+    const brightness=materialBrightness(color);
+    const alpha=source.opacity??1;
+    const glass=/glass|window|windscreen|windshield|screen/.test(n);
+    const rubber=/tire|tyre|rubber/.test(n)||brightness<.19;
+    const lamp=/lamp|light|headlight|taillight|brake|emissive/.test(n)||!!source.emissiveMap;
+    const wheel=/rim|wheel|alloy/.test(n);
+    const namedBody=/body|paint|chassis|fender|bumper|hood|bonnet|door|vehicle|car_shell/.test(n);
+    const likelyPaint=!glass&&!rubber&&!lamp&&!wheel&&alpha>.96&&brightness>.28&&((source.roughness??.65)<.88||namedBody);
+    if(likelyPaint){
+      m.color.set(paint.color||"#d9a83f");
+      if(paint.finish==="matte"){
+        m.metalness=.035;m.roughness=.82;m.clearcoat=.06;m.clearcoatRoughness=.48;
+      }else if(paint.finish==="vivid"){
+        m.metalness=.38;m.roughness=.24;m.clearcoat=.62;m.clearcoatRoughness=.18;
+      }else{
+        m.metalness=.68;m.roughness=.27;m.clearcoat=.92;m.clearcoatRoughness=.12;
+      }
+      m.envMapIntensity=1.25;
+    }else if(wheel){
+      m.color.set(paint.rimColor||"#b8bdc4");
+      m.metalness=.82;m.roughness=.24;m.clearcoat=.28;m.clearcoatRoughness=.2;
+    }else if(glass){
+      m.color.set(paint.tint||"#263744");
+      m.metalness=.18;m.roughness=.16;m.clearcoat=.95;m.clearcoatRoughness=.08;
+      m.envMapIntensity=1.35;
+    }else if(rubber){
+      m.color.copy(source.color||new THREE.Color(0x17191c));
+      m.metalness=.02;m.roughness=.94;m.clearcoat=0;
+    }else if(lamp){
+      m.metalness=source.metalness??.12;m.roughness=Math.min(.42,source.roughness??.35);
     }
-    if(/rim|wheel/.test(n))m.color?.set(paint.rimColor);
-    if(/glass|window/.test(n)){m.color?.set(paint.tint);m.roughness=.2;m.metalness=.22}
     m.userData.garageOwned=true;
+    m.needsUpdate=true;
     return m;
   }
   function showCar(carId,paint={}){
@@ -61,9 +93,9 @@ export function createGarageScene({THREE,renderer,models={},modelYaw={}}) {
     const src=models[carId];
     if(!src){
       const fallback=new THREE.Group();
-      const bodyMat=new THREE.MeshStandardMaterial({color:paint.color||0xd9a83f,metalness:paint.finish==="metal"?.72:.18,roughness:paint.finish==="matte"?.82:.34});
-      const glassMat=new THREE.MeshStandardMaterial({color:paint.tint||0x263744,metalness:.25,roughness:.2});
-      const rimMat=new THREE.MeshStandardMaterial({color:paint.rimColor||0xb8bdc4,metalness:.78,roughness:.25});
+      const bodyMat=new THREE.MeshPhysicalMaterial({color:paint.color||0xd9a83f,metalness:paint.finish==="metal"?.68:paint.finish==="matte"?.035:.38,roughness:paint.finish==="matte"?.82:paint.finish==="vivid"?.24:.27,clearcoat:paint.finish==="matte"?.06:paint.finish==="vivid"?.62:.92,clearcoatRoughness:.14});
+      const glassMat=new THREE.MeshPhysicalMaterial({color:paint.tint||0x263744,metalness:.18,roughness:.16,clearcoat:.95,clearcoatRoughness:.08});
+      const rimMat=new THREE.MeshPhysicalMaterial({color:paint.rimColor||0xb8bdc4,metalness:.82,roughness:.24,clearcoat:.28,clearcoatRoughness:.2});
       const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,.68,4.15),bodyMat);body.position.y=.76;fallback.add(body);
       const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.52,.68,1.9),glassMat);cabin.position.set(0,1.38,.12);fallback.add(cabin);
       for(const x of [-1.06,1.06])for(const z of [-1.34,1.34]){
