@@ -1,1 +1,1 @@
-Import Euro-space collection — retry 03 — ZIP FBX conversion
+Import Euro-space collection — retry 04 — safe push and texture optimization
