@@ -117,7 +117,7 @@ function applyRandomRivalModels(){
 function loadCarModel(path,key,label){carLoader.load(path,g=>{try{vehicleModels[key]=g.scene.clone(true);assetState[key]='ok';if(selectedCar===key)installVehicleModel(player,vehicleModels[key],modelYaw[key]);console.info(label+' chargée');}catch(e){assetState[key]='secours';console.error(label+' non intégrée',e);}if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();showAssetState();},p=>{if(p.total)$('asset-status').textContent=label.toUpperCase()+' · '+Math.round(p.loaded/p.total*100)+'%';},e=>{assetState[key]='secours';console.error(label+' GLB indisponible',e);if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();showAssetState();});}
 loadCarModel('/assets/cars/nissan-skyline-v38.glb','skyline','Nissan Skyline V38');
 loadCarModel('/assets/cars/mustang-fastback-1968.glb','mustang','Mustang Fastback 1968');
-let running=false,paused=false,countdown=0,elapsed=0,speed=0,steer=0,progress=0,playerOffset=0,lateralVelocity=0,lap=1,finished=false,muted=false,audio=null,damage=0,impactCooldown=0,headingYaw=0,gear=1,engineRPM=900,shiftTimer=0,suspensionVelocity=0,bodyPitch=0,bodyRoll=0;const rivalProgress=[.025,.05,.075],rivalSpeeds=[0,0,0];let selectedMode='rally',selectedCar='skyline',selectedDifficulty='easy';const vehicleModels={};const difficultySpeed={easy:.78,normal:1,pro:1.22};
+let running=false,paused=false,countdown=0,elapsed=0,speed=0,steer=0,progress=0,playerOffset=0,lateralVelocity=0,lap=1,finished=false,muted=false,audio=null,damage=0,impactCooldown=0,headingYaw=0,gear=1,engineRPM=900,shiftTimer=0,suspensionVelocity=0,bodyPitch=0,bodyRoll=0,offRoad=false;const rivalProgress=[.025,.05,.075],rivalSpeeds=[0,0,0];let selectedMode='rally',selectedCar='skyline',selectedDifficulty='easy';const vehicleModels={};const difficultySpeed={easy:.78,normal:1,pro:1.22};
 const vehicleSpecs={skyline:{name:'Nissan Skyline V38',maxSpeed:52,acceleration:31,braking:43,grip:2.65,steering:19,mass:1480},mustang:{name:'Mustang Fastback 1968',maxSpeed:47,acceleration:27,braking:36,grip:1.85,steering:14.5,mass:1680},fallback:{name:'Voiture standard',maxSpeed:44,acceleration:25,braking:34,grip:1.7,steering:13,mass:1550}};
 const getSpec=key=>vehicleSpecs[key]||vehicleSpecs.fallback;const playerSpec=()=>getSpec(selectedCar);
 function impact(amount,side=0){if(impactCooldown>0)return;impactCooldown=.55;damage=Math.min(100,damage+amount);speed*=Math.max(.28,1-amount*.012);lateralVelocity+=side*2.8;if(side)playerOffset=THREE.MathUtils.clamp(playerOffset+side*.9,-6.25,6.25);spawnDust(player.position.clone());$('damage').textContent=Math.max(0,100-Math.round(damage))+'%';toast(damage>55?'VÉHICULE ENDOMMAGÉ':'CHOC !');beep(115,.12);}
@@ -151,7 +151,7 @@ $('drivetrain').textContent=gear+' · '+Math.round(engineRPM)+' RPM';$('rpmfill'
 const turn=(right?1:0)-(left?1:0);steer=THREE.MathUtils.damp(steer,turn,7,dt);
 progress+=speed/Math.max(1,curve.getLength())*dt;
 // Conduite libre : le volant commande le cap, la voiture n'est plus aimantée à la spline.
-let offRoad=false;const surfaceGrip=offRoad?.48:1;const grip=(hand?.16:spec.grip*condition)*surfaceGrip;
+const surfaceGrip=offRoad?.48:1;const grip=(hand?.16:spec.grip*condition)*surfaceGrip;
 headingYaw-=turn*(speed/spec.maxSpeed)*1.15*dt;
 const forward=new THREE.Vector3(-Math.sin(headingYaw),0,-Math.cos(headingYaw));
 const vehicleRight=new THREE.Vector3(Math.cos(headingYaw),0,-Math.sin(headingYaw));
