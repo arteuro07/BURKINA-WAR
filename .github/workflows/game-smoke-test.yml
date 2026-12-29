@@ -373,6 +373,7 @@ jobs:
           sw=Path('sw.js').read_text()
           assert 'euro-rally-code-v3' in sw and 'euro-rally-assets-' not in sw.split('const APP_SHELL')[0]
           assert 'webmanifest|json' in sw
+          assert 'url.searchParams.has("__asset_version")' in sw and 'key.startsWith("euro-rally-assets-")' in sw, 'Versioned assets must use a separate cache-first namespace'
           html=Path('index.html').read_text()
           assert 'createLoaderScreen' in html and 'ASSET_PACKS.installPack("core"' in html
           assert 'ASSET_PACKS.getAssetObjectURL' in html
