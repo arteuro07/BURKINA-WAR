@@ -8,15 +8,17 @@ export const UPGRADE_KEYS=["engine","turbo","tires","gearbox","nitro"];
 export const UPGRADE_LABELS={engine:"Moteur",turbo:"Turbo",tires:"Pneus",gearbox:"Boîte",nitro:"Nitro"};
 export const UPGRADE_COSTS=[450,750,1150,1650,2250];
 export const GARAGE_KEY="euroRallyGarage_v1";
+let cachedGarage=null;
 export function loadGarage(){
+  if(cachedGarage)return cachedGarage;
   const base={cash:1800,owned:["skyline","mustang","rally","gt"],selected:"skyline",levels:{},colors:{},finishes:{}};
   try{
     const saved=JSON.parse(localStorage.getItem(GARAGE_KEY)||"null");
-    if(!saved||typeof saved!=="object")return base;
-    return {...base,...saved,owned:Array.isArray(saved.owned)?saved.owned:base.owned,levels:saved.levels&&typeof saved.levels==="object"?saved.levels:{},colors:saved.colors&&typeof saved.colors==="object"?saved.colors:{},finishes:saved.finishes&&typeof saved.finishes==="object"?saved.finishes:{}};
-  }catch{return base}
+    if(!saved||typeof saved!=="object"){cachedGarage=base;return cachedGarage}
+    cachedGarage={...base,...saved,owned:Array.isArray(saved.owned)?saved.owned:base.owned,levels:saved.levels&&typeof saved.levels==="object"?saved.levels:{},colors:saved.colors&&typeof saved.colors==="object"?saved.colors:{},finishes:saved.finishes&&typeof saved.finishes==="object"?saved.finishes:{}};return cachedGarage;
+  }catch{cachedGarage=base;return cachedGarage}
 }
-export function saveGarage(data){try{localStorage.setItem(GARAGE_KEY,JSON.stringify(data));return true}catch{return false}}
+export function saveGarage(data){cachedGarage=data;try{localStorage.setItem(GARAGE_KEY,JSON.stringify(data));return true}catch{return false}}
 export function getCarSpec(key,data=loadGarage()){
   const base=CAR_SPECS[key]||CAR_SPECS.skyline, lv=data.levels?.[key]||{};
   const out={...base};
