@@ -23,13 +23,13 @@ button{font:800 12px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;bor
 </style>
 <link rel="stylesheet" href="./css/theme.css">
 <link rel="stylesheet" href="./css/controlsStyle.css">
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script>
   // Visible diagnostic even when a module/CDN/WebGL startup fails.
   window.__gameBooted=false;
   window.addEventListener('error',e=>{const el=document.getElementById('asset-status');if(el){el.textContent='ERREUR · '+(e.message||'initialisation');el.style.color='#ff806b'}const b=document.getElementById('start');if(b)b.disabled=true;});
   window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('asset-status');if(el){el.textContent='ERREUR · '+String(e.reason?.message||e.reason||'ressource');el.style.color='#ff806b'}});
-  setTimeout(()=>{if(!window.__gameBooted){const el=document.getElementById('asset-status');if(el){el.textContent='MOTEUR 3D NON CHARGÉ · vérifie Internet/WebGL';el.style.color='#ff806b'}const b=document.getElementById('start');if(b){b.disabled=true;b.textContent='MOTEUR 3D INDISPONIBLE'}}},12000);
+  setTimeout(()=>{if(!window.__gameBooted){const el=document.getElementById('asset-status');if(el){el.textContent='INITIALISATION 3D BLOQUÉE · CDN / MODULE / WEBGL';el.style.color='#ff806b'}const b=document.getElementById('start');if(b){b.disabled=true;b.textContent='INITIALISATION 3D ÉCHOUÉE'}}},18000);
 </script>
 </head>
 <body>
@@ -60,7 +60,7 @@ button{font:800 12px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;bor
     }
   });
 })();
-</script>>
+</script>
 <div id="vignette"></div>
 <header id="top"><div><div class="brand">EURO <span>RALLY</span></div><div class="sub">BURKINA FASO · MOTORSPORT</div></div><div id="race"><div class="metric"><small>TOUR</small><strong id="lap">01/03</strong></div><div class="metric"><small>TEMPS</small><strong id="timer">00:00</strong></div><div class="metric"><small>POSITION</small><strong id="position">1/4</strong></div><div class="metric"><small>ÉTAT</small><strong id="damage">100%</strong></div></div></header>
 <div id="speed"><b id="speednum">0</b><small>KM/H</small><div id="drivetrain">N · 900 RPM</div><div id="rpmbar"><div id="rpmfill"></div></div><div id="nitro-hud"><span>NITRO</span><i><b id="nitro-fill"></b></i></div></div><div id="asset-status" aria-live="polite">VOITURES 3D · CHARGEMENT</div>
@@ -74,7 +74,18 @@ button{font:800 12px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;bor
 <div id="countdown">3</div><button id="pauseBtn" aria-label="Mettre en pause">Ⅱ</button><button id="cameraBtn" aria-label="Changer de caméra">CAM</button><section id="pause"><div class="panel"><div class="eyebrow">EURO RALLY BURKINA</div><h2 class="hero">COURSE<br><em>EN PAUSE</em></h2><p class="desc">La simulation est suspendue.</p><div class="menu-actions"><button id="resume">REPRENDRE</button><button id="restart">RECOMMENCER</button><button class="secondary" id="toMenu">MENU PRINCIPAL</button></div></div></section><section id="finish"><div class="finish-callout">ARRIVÉE !<em>EURO RALLY BURKINA</em><small>BRAVO PILOTE · COURSE TERMINÉE</small></div><div class="panel"><div class="eyebrow">EURO RALLY BURKINA · RÉSULTATS</div><div class="result" id="result">VICTOIRE</div><p id="finaltime">Ton chrono : 00:00</p><button id="again">REJOUER</button></div></section>
 <div id="touch"><div><button data-control="left">◀</button><button data-control="right">▶</button></div><div class="pedals"><button class="brake" data-control="brake" aria-label="Freiner">▼</button><button class="hand" data-control="hand" aria-label="Frein à main">HB</button><button class="shift" data-control="shift" aria-label="Changer de rapport">SHIFT</button><button class="gas" data-control="gas" aria-label="Accélérer">▲</button><button class="nitro" data-control="nitro" aria-label="Nitro">N₂O</button></div></div><div id="toast">BONNE COURSE !</div>
 <script type="module">
-import * as THREE from 'three';
+async function importWithFallback(urls,label){
+    let lastError;
+    for(const url of urls){try{return await import(url)}catch(error){lastError=error;console.warn(label+' indisponible:',url,error)}}
+    const status=document.getElementById('asset-status');
+    if(status){status.textContent='ÉCHEC · '+label+' · vérifie la connexion';status.style.color='#ff806b'}
+    const start=document.getElementById('start');if(start){start.disabled=true;start.textContent=label+' INDISPONIBLE'}
+    throw lastError||new Error(label+' indisponible');
+  }
+  const THREE=await importWithFallback([
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+    'https://unpkg.com/three@0.160.0/build/three.module.js'
+  ],'THREE.JS');
 import {CAR_SPECS,getCarSpec,raceReward} from './js/carSpecs.js';
 import {loadGarageData,getFinalCarStats} from './js/garageData.js';
 import {createControls} from './js/controls.js';
@@ -90,7 +101,10 @@ import {createGarage} from './js/garage.js';
 import {createUIRouter} from './js/uiRouter.js';
 import {createRaceHUD} from './js/hudRace.js';
 import {createModals} from './js/modals.js';
-import { GLTFLoader } from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+const {GLTFLoader}=await importWithFallback([
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
+    'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
+  ],'CHARGEUR GLTF');
 const $=id=>document.getElementById(id);
 const engineAudio=createEngineAudio();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc68a50);scene.fog=new THREE.FogExp2(0xc68a50,.008);
