@@ -1,6 +1,6 @@
 import {icon} from "./icons.js";
 export function createModals({UI,tracks={},getTrackSelection=()=>({track:"sahel",mode:"rally"}),getCash=()=>0,onQuality=()=>{},onSound=()=>{},onControlMode=()=>{},onTrack=()=>{},onReset=()=>{},onResume=()=>{},onRestart=()=>{},onGarage=()=>{},onNext=()=>{},onReplay=()=>{},onCareer=()=>{}}){
- const nav=document.createElement("nav");nav.id="ui-global-actions";nav.innerHTML='<button data-global="settings">'+icon("settings",18)+'<span>PARAMÈTRES</span></button><button data-global="tracks">'+icon("street",18)+'<span>CIRCUITS</span></button><button data-global="cash">'+icon("cash",18)+'<span>CASH · <b id="ui-cash-balance">0</b></span></button>';document.body.appendChild(nav);
+const nav=document.createElement("nav");nav.id="ui-global-actions";nav.innerHTML='<button data-global="settings">'+icon("settings",18)+'<span>PARAMÈTRES</span></button><button data-global="tracks">'+icon("street",18)+'<span>CIRCUITS</span></button><button data-global="cash">'+icon("cash",18)+'<span>CASH · <b id="ui-cash-balance">0</b></span></button><button data-global="career">'+icon("trophy",18)+'<span>CARRIÈRE</span></button>';document.body.appendChild(nav);
  nav.querySelector('[data-global="settings"]').onclick=()=>open("SETTINGS",{});
  nav.querySelector('[data-global="tracks"]').onclick=()=>open("TRACK_SELECT",getTrackSelection());
  nav.querySelector('[data-global="cash"]').onclick=()=>open("SHOP_CASH",{});\n nav.querySelector('[data-global="career"]').onclick=onCareer;
