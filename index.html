@@ -158,12 +158,13 @@ for(let x of [-.72,.72]){let lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.
 const stripe=new THREE.Mesh(new THREE.BoxGeometry(.18,.025,3.9),gold);stripe.position.set(0,1.15,0);root.add(stripe);
 const plate=new THREE.Mesh(new THREE.BoxGeometry(.6,.22,.03),white);plate.position.set(0,.87,-2.16);root.add(plate);
 root.userData.wheels=wheels;return root}
-const player=makeCar(0xd9a83f);scene.add(player);
+const player=makeCar(0xd9a83f);scene.add(player);addNitroFlames(player);
 const rivals=[makeCar(0xe6e0d3),makeCar(0x277c56),makeCar(0xb33d30)];rivals.forEach((c,i)=>scene.add(c));
 const rivalCollisionStates=rivals.map(()=>({position:{x:0,y:0,z:0},yaw:0,forwardSpeed:0,lateralSpeed:0,mass:1450}));
 
 // Real vehicle models load progressively; procedural cars remain as a safe fallback.
 const modelYaw={skyline:Math.PI/2,mustang:Math.PI};
+function addNitroFlames(target){if(target.userData.nitroFlames?.parent===target)return;const group=new THREE.Group();for(const x of [-.58,.58]){const outer=new THREE.Mesh(new THREE.ConeGeometry(.22,1.05,7),new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:.82,depthWrite:false}));outer.rotation.x=Math.PI/2;outer.position.set(x,.62,2.2);group.add(outer);const core=new THREE.Mesh(new THREE.ConeGeometry(.105,.72,6),new THREE.MeshBasicMaterial({color:0xffa33a,transparent:true,opacity:.9,depthWrite:false}));core.rotation.x=Math.PI/2;core.position.set(x,.62,2.35);group.add(core)}group.visible=false;target.add(group);target.userData.nitroFlames=group}
 function installVehicleModel(target, source, yaw=0, disposeOld=true){
   const model=source.clone(true);
   const initialBox=new THREE.Box3().setFromObject(model);
@@ -184,7 +185,7 @@ function installVehicleModel(target, source, yaw=0, disposeOld=true){
   target.clear();
   if(disposeOld)oldChildren.forEach(child=>child.traverse(o=>{if(o.geometry)o.geometry.dispose()}));
   target.userData.wheels=[];
-  target.add(model);
+  target.add(model);addNitroFlames(target);
 }
 const carLoader=new GLTFLoader();const assetState={skyline:'chargement',mustang:'chargement'},modelPromises={},assetProgress={skyline:0,mustang:0};const vehicleModels={};let UI=null;
 function showAssetState(){const total=Object.keys(assetState).length,ok=Object.values(assetState).filter(v=>v==='ok').length,fail=Object.values(assetState).filter(v=>v==='secours').length;$('asset-status').textContent='VOITURES 3D · '+ok+'/'+total+' OK · '+fail+' SECOURS';if(UI&&UI.updateBootProgress){const done=ok+fail,loading=Object.keys(assetState).reduce((n,k)=>n+(assetState[k]==='chargement'?(assetProgress[k]||0):0),0);UI.updateBootProgress(Math.round((done+loading)/total*100),fail?'MODÈLE DE SECOURS DISPONIBLE':'CHARGEMENT DES VOITURES 3D');}}
@@ -286,7 +287,7 @@ const physicsSnapshot=vehiclePhysics.step({throttle:up?(selectedMode==="drag"&&m
 speed=physicsSnapshot.forwardSpeed;lateralVelocity=physicsSnapshot.lateralSpeed;headingYaw=physicsSnapshot.yaw;gear=physicsSnapshot.gear;engineRPM=physicsSnapshot.rpm;nitroCharge=physicsSnapshot.nitro/100*spec.nitroCapacity;
 player.position.set(physicsSnapshot.position.x,0,physicsSnapshot.position.z);player.rotation.y=headingYaw;player.rotation.z=physicsSnapshot.visualRoll;player.rotation.x=physicsSnapshot.visualPitch;bodyRoll=physicsSnapshot.visualRoll;bodyPitch=physicsSnapshot.visualPitch;
 for(let i=0;i<player.userData.wheels.length;i++){const w=player.userData.wheels[i];w.pivot.rotation.y=i<2?steer*.35:0;w.w.rotation.x-=speed*dt*1.8}
-const drift=physicsSnapshot.isDrifting?1:0,nitro={active:physicsSnapshot.nitroActive};if(physicsSnapshot.impactForce>12&&impactCooldown<=0)impact(Math.min(30,physicsSnapshot.impactForce*.45),Math.sign(turn)||1);
+const drift=physicsSnapshot.isDrifting?1:0,nitro={active:physicsSnapshot.nitroActive};if(player.userData.nitroFlames){player.userData.nitroFlames.visible=physicsSnapshot.nitroActive;player.userData.nitroFlames.scale.setScalar(.75+Math.random()*.45)}if(physicsSnapshot.impactForce>12&&impactCooldown<=0)impact(Math.min(30,physicsSnapshot.impactForce*.45),Math.sign(turn)||1);
 $('drivetrain').textContent=gear+' · '+Math.round(engineRPM)+' RPM';updateEngineAudio(drift);$('rpmfill').style.width=(engineRPM/7500*100)+'%';$('rpmfill').style.background=engineRPM>6500?'#e45a45':'#e8b94e';
 progress+=Math.max(0,speed)/Math.max(1,curve.getLength())*dt;
 // Projection sur la piste pour compter les tours sans contraindre la position de la voiture.
@@ -311,7 +312,7 @@ const playerLapProgress=((progress%1)+1)%1;const position=1+rivalProgress.filter
 UI?.updateRaceHUD({speedKmh:speed*3.6,gear,rpm:engineRPM,lap:Math.min(lap,targetLaps),totalLaps:targetLaps,rank:position,totalCars:4,gapToLeader,nitro:nitroCharge/Math.max(1,spec.nitroCapacity)*100,driftScore:modeState.driftScore,driftCombo:modeState.driftCombo,dragTiming:dragTimingLabel,timeText:fmt(selectedMode==='drift'?Math.max(0,120-elapsed):elapsed).slice(0,5),modeLabel:selectedMode==='drift'?'DRIFT':selectedMode==='drag'?'DRAG':'STREET'});
 }
 const dusts=[],dustPool=[],dustGeometry=new THREE.SphereGeometry(.28,5,4);function spawnDust(p,color=0xc28b58){if(dusts.length>=particleLimit&&!dustPool.length)return;let item=dustPool.pop();if(!item){const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.4,depthWrite:false});item={m:new THREE.Mesh(dustGeometry,material),life:1};}item.life=1;item.m.material.color.set(color);item.m.material.opacity=.4;item.m.scale.setScalar(.75+Math.random()*.8);item.m.position.copy(p);item.m.position.y+=.3;scene.add(item.m);dusts.push(item)}
-function cameraFollow(dt){const yaw=player.rotation.y;let target,look;if(cameraMode===1){target=player.position.clone().add(new THREE.Vector3(0,1.35,.15).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));look=player.position.clone().add(new THREE.Vector3(0,1,-14).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));}else{const distance=cameraMode===2?13:10,height=cameraMode===2?6.2:4.5;target=player.position.clone().add(new THREE.Vector3(0,height,distance).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));look=player.position.clone().add(new THREE.Vector3(0,1,cameraMode===2?-10:-7).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));}if(nitroCharge>0&&(touch.nitro||keys.shift)){target.x+=Math.sin(elapsed*48)*.055;target.y+=Math.cos(elapsed*39)*.035;}camera.position.lerp(target,1-Math.exp(-4*dt));camera.lookAt(look);camera.fov=THREE.MathUtils.damp(camera.fov,nitroCharge>0&&(touch.nitro||keys.shift)?72:66,4,dt);camera.updateProjectionMatrix()}
+function cameraFollow(dt){const yaw=player.rotation.y;let target,look;if(cameraMode===1){target=player.position.clone().add(new THREE.Vector3(0,1.35,.15).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));look=player.position.clone().add(new THREE.Vector3(0,1,-14).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));}else{const distance=cameraMode===2?13:10,height=cameraMode===2?6.2:4.5;target=player.position.clone().add(new THREE.Vector3(0,height,distance).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));look=player.position.clone().add(new THREE.Vector3(0,1,cameraMode===2?-10:-7).applyAxisAngle(new THREE.Vector3(0,1,0),yaw));}if(vehiclePhysics?.state.nitroActive){target.x+=Math.sin(elapsed*48)*.12;target.y+=Math.cos(elapsed*39)*.08;}camera.position.lerp(target,1-Math.exp(-4*dt));camera.lookAt(look);camera.fov=THREE.MathUtils.damp(camera.fov,vehiclePhysics?.state.nitroActive?74:66,4,dt);camera.updateProjectionMatrix()}
 camera.position.set(0,6,14);camera.lookAt(0,0,0);
 let toastTimer=0;function toast(s){if(UI){UI.toast(s);return}$('toast').textContent=s;$('toast').style.opacity=1;toastTimer=1.6}
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);update(dt);const uiState=UI?.getState?.();if(uiState==='GARAGE'||uiState==='BOOT'){garage.render(dt)}else if(uiState==='PAUSE'){}else{cameraFollow(dt);for(let i=dusts.length-1;i>=0;i--){let d=dusts[i];d.life-=dt;d.m.scale.multiplyScalar(1+dt*.8);d.m.material.opacity=Math.max(0,d.life*.35);if(d.life<=0){scene.remove(d.m);d.m.material.opacity=0;dusts.splice(i,1);if(dustPool.length<54)dustPool.push(d)}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}renderer.render(scene,camera)} }
