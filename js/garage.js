@@ -43,8 +43,8 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
   const panel=document.createElement("section");panel.id="garage-extra";panel.innerHTML='<h3>GARAGE · '+(data.cash||0)+' CRÉDITS</h3><div id="garage-cash" style="color:#e8b94e;font-weight:900;font-size:13px;margin-bottom:8px"></div><div class="garage-cars">'+Object.entries(CAR_SPECS).map(([k,v])=>'<button type="button" data-garage-car="'+k+'">'+v.name+'</button>').join("")+'</div><h3>CONFIGURATION · STATS</h3><div id="garage-stats"></div><h3>PEINTURE</h3><div class="garage-colors"><input id="garage-color" type="color" value="'+color+'"><button type="button" data-finish="metal">MÉTALLIQUE</button><button type="button" data-finish="matte">MAT</button><button type="button" data-finish="vivid">VIF</button></div><h3>AMÉLIORATIONS</h3><div id="garage-upgrades" class="garage-upgrades"></div><div id="garage-message"></div>';
   const menu=document.querySelector("#menu .panel");if(menu)menu.appendChild(panel);
   panel.querySelectorAll("[data-garage-car]").forEach(b=>b.onclick=()=>setCar(b.dataset.garageCar));
-  el("garage-color").addEventListener("input",e=>{color=e.target.value;data.colors[selected]=color;saveGarage(data);setCar(selected);onColor(color,finish)});
-  panel.querySelectorAll("[data-finish]").forEach(b=>b.onclick=()=>{finish=b.dataset.finish;data.finishes[selected]=finish;saveGarage(data);setCar(selected);onColor(color,finish)});
+  el("garage-color").addEventListener("input",e=>{color=e.target.value;data.colors[selected]=color;saveGarage(data);setCar(selected)});
+  panel.querySelectorAll("[data-finish]").forEach(b=>b.onclick=()=>{finish=b.dataset.finish;data.finishes[selected]=finish;saveGarage(data);setCar(selected)});
   function setModels(next){models=next||{};setCar(selected,false)}
   function render(dt){carRoot.rotation.y+=dt*.28;const menuVisible=el("menu")?.style.display!=="none";if(menuVisible){renderer.setScissorTest(false);renderer.render(scene,camera)}}
   function resize(){const w=Math.max(1,renderer.domElement.clientWidth),h=Math.max(1,renderer.domElement.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix()}
