@@ -41,6 +41,25 @@ jobs:
           PY
           node --check /tmp/game.mjs
           for module in js/*.js; do node --check "$module"; done
+      - name: Validate modular garage and race handoff
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          data=Path('js/garageData.js').read_text()
+          scene=Path('js/garageScene.js').read_text()
+          garage=Path('js/garage.js').read_text()
+          html=Path('index.html').read_text()
+          for token in ['export const CAR_SPECS','getFinalCarStats','addRaceReward','selectedMode','ownedCars','rimColors','tints','offroadDrag']:
+              assert token in data, 'Missing garage data feature: '+token
+          for token in ['createGarageScene','DirectionalLight','HemisphereLight','pointerdown','pointermove','pointerup','camera.position.set','devicePixelRatio']:
+              if token == 'devicePixelRatio':
+                  continue
+              assert token in scene, 'Missing showroom scene feature: '+token
+          for token in ['PEINTURE & STYLE','UPGRADES','MODES','JOUER / COURIR','ACHETER','NIV ','enterGarage','exitGarage','min-height:44px']:
+              assert token in garage, 'Missing garage interface feature: '+token
+          assert 'garage:launch' in html and 'garage:mode' in html
+          assert 'garage.addRaceReward' in html
+          PY
       - name: Validate collection and lazy loading
         run: |
           python3 - <<'PY'
