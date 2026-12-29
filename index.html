@@ -205,6 +205,7 @@ UI={setState:(state,payload)=>{if(state==="PAUSE"&&running){paused=true;clearCon
 window.UI=UI;
 window.addEventListener("ui:open-settings",()=>modals.showSettings());
 UI.onAction("pause",()=>setPaused(true));UI.onAction("resume",()=>setPaused(false));UI.onAction("restart",()=>reset());UI.onAction("toGarage",()=>toGarage());UI.onAction("changeQuality",q=>{document.body.classList.toggle("quality-low",q==="low")});UI.onAction("resetSave",()=>{localStorage.removeItem("euroRallyGarage_v1");location.reload()});
+modals.refreshCash();
 const initialPrefs=modals.getSettings();hud.setControlMode(initialPrefs.controls,initialPrefs.sensitivity);soundSettings={engine:initialPrefs.engine,effects:initialPrefs.effects,music:initialPrefs.music};muted=!initialPrefs.sound;applyQuality(initialPrefs.quality);
 const boot=document.createElement("section");boot.id="ui-boot";boot.innerHTML='<div class="ui-boot-card"><small>EURO RALLY BURKINA · MOTORSPORT</small><h1>INITIALISATION <em>3D</em></h1><p id="boot-progress-label">CHARGEMENT DES MODÈLES</p><div class="ui-boot-track"><i id="boot-progress-fill"></i></div><b id="boot-progress-value">0%</b><button id="boot-enter" disabled>PRÉPARATION…</button></div>';document.body.appendChild(boot);
 UI.setState("BOOT");garage.exitGarage();
