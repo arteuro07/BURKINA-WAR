@@ -12,6 +12,8 @@ export const CAR_SPECS = {
   porsche_911:{name:"Porsche 911 Turbo 930",kind:"Classic Sport",model:"glb",asset:"free_1975_porsche_911_930_turbo.glb",maxSpeed:51,acceleration:31,braking:41,grip:2.35,steering:17,mass:1190,offroadDrag:1.05,nitroCapacity:95,nitroPower:1.44,drive:"RWD",price:6900},
   challenger:{name:"Dodge Challenger SRT",kind:"Muscle",model:"glb",asset:"free__dodge_challenger_srt.glb",maxSpeed:53,acceleration:33,braking:39,grip:2,steering:15,mass:1915,offroadDrag:1.12,nitroCapacity:110,nitroPower:1.55,drive:"RWD",price:7600},
   revuelto:{name:"Lamborghini Revuelto",kind:"Hypercar",model:"glb",asset:"free_lamborghini_revuelto.glb",maxSpeed:60,acceleration:39,braking:48,grip:3.1,steering:20,mass:1772,offroadDrag:1.18,nitroCapacity:110,nitroPower:1.7,drive:"AWD",price:13200},
+  bmw_m4_csl:{name:"BMW M4 CSL",kind:"Track",model:"glb",asset:"bmw_m4_csl.glb",maxSpeed:57,acceleration:35,braking:47,grip:2.95,steering:19,mass:1625,offroadDrag:1.16,nitroCapacity:105,nitroPower:1.55,drive:"RWD",price:9800},
+  aventador_roadster:{name:"Lamborghini Aventador Roadster",kind:"Supercar",model:"glb",asset:"lamborghini_aventador_roadster.glb",maxSpeed:59,acceleration:38,braking:47,grip:3.0,steering:19.5,mass:1625,offroadDrag:1.16,nitroCapacity:108,nitroPower:1.66,drive:"AWD",price:12800},
   venevo:{name:"Lamborghini Veneno",kind:"Hypercar",model:"glb",asset:"lamborghini_venevo.glb",maxSpeed:59,acceleration:38,braking:47,grip:3,steering:19.5,mass:1450,offroadDrag:1.16,nitroCapacity:108,nitroPower:1.68,drive:"AWD",price:11800},
 };
 export const UPGRADE_KEYS=["engine","turbo","tires","gearbox","nitro"];
