@@ -306,9 +306,10 @@ jobs:
           node --experimental-default-type=module --input-type=module <<'JS'
           import { resolveObstacleCollision, createCollisionState, updateUnstuck } from './js/collisions.js';
           import { createVehiclePhysics } from './js/physics.js';
-          const car={position:{x:0,y:0,z:1.5},yaw:0,forwardSpeed:20,lateralSpeed:0};
-          const impact=resolveObstacleCollision(car,{x:0,z:0,radius:1},1/60,createCollisionState());
+          const car={position:{x:0,y:0,z:1.5},yaw:0,forwardSpeed:20,lateralSpeed:0},collisionCache=createCollisionState();
+          const impact=resolveObstacleCollision(car,{x:0,z:0,radius:1},1/60,collisionCache);
           if(!(impact>0) || !(Math.abs(car.lateralSpeed)>2) || !(Math.hypot(car.forwardSpeed,car.lateralSpeed)>5)) throw new Error('Obstacle collision removed too much speed instead of sliding tangentially');
+          if(!(collisionCache.recoveryTime>0)) throw new Error('Impact did not open a bounded unstuck recovery window');
           const stuck={position:{x:0,y:0,z:0},yaw:0,forwardSpeed:0,lateralSpeed:0},cache=createCollisionState();
           let recovered=false;for(let i=0;i<6;i++)recovered=updateUnstuck(stuck,.4,cache)||recovered;
           if(!recovered || !(stuck.forwardSpeed>=4.5) || !(Math.hypot(stuck.position.x,stuck.position.z)>1)) throw new Error('Unstuck recovery did not reposition and restore motion');
@@ -319,7 +320,8 @@ jobs:
           if(!(Math.abs(snap.yaw)>.35)) throw new Error('Steering response is too weak');
           if(!snap.isDrifting) throw new Error('Handbrake + steering did not engage drift');
           if(snap.position.y!==undefined && snap.position.y!==0) throw new Error('Vehicle chassis left ground plane');
-          console.log('Driving, handbrake drift, tangential collision and unstuck regression tests passed');
+          const idlePhysics=createVehiclePhysics('skyline',stats);idlePhysics.reset({x:0,y:0,z:0},0);for(let i=0;i<120;i++)idlePhysics.step({},.05,{surface:'asphalt'});if(Math.hypot(idlePhysics.state.position.x,idlePhysics.state.position.z)>.01)throw new Error('Unstuck teleported a vehicle that was intentionally stationary');
+          console.log('Driving, handbrake drift, tangential collision and bounded unstuck regression tests passed');
           JS
       - name: Validate PWA manifest and service worker
         run: |
