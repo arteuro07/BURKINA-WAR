@@ -23,7 +23,7 @@ export function createGarageScene({THREE, renderer, models={}, modelYaw={}}) {
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(5.8,3.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(blobCanvas),transparent:true,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2; shadow.position.y=.151; turntable.add(shadow);
   const carRoot=new THREE.Group(); turntable.add(carRoot);
-  let activeCar=null, azimuth=0, velocity=0, targetVelocity=0, autoResume=0, lastTime=0, raf=0, active=false, disposed=false;
+  let activeCar=null, azimuth=.64, velocity=0, targetVelocity=0, autoResume=0, lastTime=0, raf=0, active=false, disposed=false;
   let pointerId=null,lastX=0;
   const canvas=renderer.domElement;
   function disposeObject(root){root.traverse(o=>{if(!o.isMesh)return; o.geometry?.dispose(); const mats=Array.isArray(o.material)?o.material:[o.material]; mats.forEach(m=>{if(m?.userData?.garageOwned)m.dispose()})});}
@@ -59,8 +59,8 @@ export function createGarageScene({THREE, renderer, models={}, modelYaw={}}) {
     if(disposed||!active)return;
     const step=Math.min(.05,Math.max(0,dt||0));
     if(pointerId===null){if(autoResume>0)autoResume-=step;else targetVelocity=.28;velocity=THREE.MathUtils.damp(velocity,targetVelocity,2.8,step)}
-    azimuth+=velocity*step; turntable.rotation.y=azimuth;
-    camera.position.set(Math.sin(0)*6+6,3.4,8); camera.lookAt(0,.9,0);
+    azimuth+=velocity*step; turntable.rotation.y+=step*.055;
+    camera.position.set(Math.sin(azimuth)*10,3.45,Math.cos(azimuth)*10); camera.lookAt(0,.9,0);
     renderer.render(scene,camera);
   }
   function enter(){if(disposed)return;active=true;attach();lastTime=performance.now();resize()}
