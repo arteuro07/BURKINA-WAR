@@ -66,7 +66,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
  el("g-settings").onclick=()=>el("g-settings-panel").hidden=!el("g-settings-panel").hidden;el("g-close-settings").onclick=()=>el("g-settings-panel").hidden=true;
  el("g-sound").onclick=()=>{const on=el("g-sound").textContent.includes("ON");el("g-sound").textContent=on?"SON : OFF":"SON : ON";window.dispatchEvent(new CustomEvent("garage:sound",{detail:{enabled:!on}}))};
  el("g-quality").onclick=()=>{const high=el("g-quality").textContent.includes("HAUTE");el("g-quality").textContent=high?"QUALITÉ : BASSE":"QUALITÉ : HAUTE";window.dispatchEvent(new CustomEvent("garage:quality",{detail:{high:!high}}))};
- renderAll();
+ renderAll();view.enter();onSelect(selected,getFinalCarStats(selected,data));onColor(paint().color,paint().finish);
  function setModels(next){models=next||{};view.setModels(models);renderStats()}
  function render(dt){view.render(dt)}
  function resize(){view.resize()}
