@@ -393,3 +393,7 @@ jobs:
           PY
           node --check js/assetPacks.js
           node --check js/loaderScreen.js
+          node --check vendor/three/build/three.module.js
+          node --check vendor/three/examples/jsm/loaders/GLTFLoader.js
+          node --check vendor/three/examples/jsm/utils/BufferGeometryUtils.js
+          node --check vendor/three/examples/jsm/libs/meshopt_decoder.module.js
