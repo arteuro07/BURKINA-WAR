@@ -1,8 +1,8 @@
 export const CAR_SPECS = {
   skyline:{name:"Skyline V38",kind:"Sport",model:"skyline",maxSpeed:52,acceleration:31,braking:43,grip:2.65,steering:19,mass:1480,offroadDrag:.72,nitroCapacity:100,nitroPower:1.42,drive:"AWD"},
   mustang:{name:"Fastback 1968",kind:"Muscle",model:"mustang",maxSpeed:47,acceleration:27,braking:36,grip:1.85,steering:14.5,mass:1680,offroadDrag:1.08,nitroCapacity:100,nitroPower:1.5,drive:"RWD"},
-  rally:{name:"Sahel Rally X",kind:"Rally",model:"procedural",maxSpeed:48,acceleration:29,braking:39,grip:2.35,steering:17,mass:1390,offroadDrag:.38,nitroCapacity:115,nitroPower:1.35,drive:"AWD"},
-  gt:{name:"Desert GT",kind:"Grand Tourer",model:"procedural",maxSpeed:55,acceleration:28,braking:40,grip:2.15,steering:16,mass:1540,offroadDrag:.92,nitroCapacity:95,nitroPower:1.58,drive:"RWD"}
+  rally:{name:"Sahel Rally X",kind:"Rally",model:"procedural",maxSpeed:48,acceleration:29,braking:39,grip:2.35,steering:17,mass:1390,offroadDrag:.38,nitroCapacity:115,nitroPower:1.35,drive:"AWD",price:2200},
+  gt:{name:"Desert GT",kind:"Grand Tourer",model:"procedural",maxSpeed:55,acceleration:28,braking:40,grip:2.15,steering:16,mass:1540,offroadDrag:.92,nitroCapacity:95,nitroPower:1.58,drive:"RWD",price:3200},
   bolide:{name:"Bugatti Bolide Concept",kind:"Hypercar",model:"glb",asset:"2020_bugatti_bolide_concept.glb",maxSpeed:62,acceleration:39,braking:48,grip:3.05,steering:20,mass:1240,offroadDrag:1.2,nitroCapacity:110,nitroPower:1.72,drive:"AWD",price:12500},
   tourbillon:{name:"Bugatti Tourbillon 2026",kind:"Hypercar",model:"glb",asset:"2026_bugatti_tourbillon.glb",maxSpeed:61,acceleration:38,braking:49,grip:3.15,steering:20.5,mass:1995,offroadDrag:1.18,nitroCapacity:115,nitroPower:1.68,drive:"AWD",price:14500},
   audi_r8:{name:"Audi R8",kind:"Supercar",model:"glb",asset:"audi_r8.glb",maxSpeed:57,acceleration:35,braking:46,grip:2.85,steering:19,mass:1595,offroadDrag:1.12,nitroCapacity:105,nitroPower:1.58,drive:"AWD",price:9200},
