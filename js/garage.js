@@ -63,7 +63,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
  function select(id){if(!data.owned.includes(id)){say("ACHÈTE D'ABORD CE VÉHICULE");return}selected=id;setGarageSelection(id);renderAll();onSelect(id,getFinalCarStats(id,data));onColor(paint().color,paint().finish)}
  function buy(){const r=purchaseCar(selected);if(!r.ok){say("CRÉDITS INSUFFISANTS · MANQUE "+r.missing+" CR");return}say("ACHAT CONFIRMÉ");renderAll();onSelect(selected,getFinalCarStats(selected,data));onColor(paint().color,paint().finish)}
  el("g-prev").onclick=()=>move(-1);el("g-next").onclick=()=>move(1);el("g-buy").onclick=buy;
- el("g-play").onclick=()=>{if(!owned()){buy();return}persistGarageData(data);window.dispatchEvent(new CustomEvent("garage:launch",{detail:{carId:selected,stats:getFinalCarStats(selected,data),paint:paint(),mode}}))};
+ el("g-play").onclick=()=>{if(!owned()){buy();return}persistGarageData(data);window.dispatchEvent(new CustomEvent("garage:launch",{detail:{carId:selected,stats:getFinalCarStats(selected,data),paint:paint(),mode,track:data.selectedTrack}}))};
  root.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;root.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));renderContent()});
  el("g-settings").onclick=()=>window.dispatchEvent(new CustomEvent("ui:open-settings"));el("g-close-settings").onclick=()=>el("g-settings-panel").hidden=true;
  el("g-sound").onclick=()=>{const on=el("g-sound").textContent.includes("ON");el("g-sound").textContent=on?"SON : OFF":"SON : ON";window.dispatchEvent(new CustomEvent("garage:sound",{detail:{enabled:!on}}))};
