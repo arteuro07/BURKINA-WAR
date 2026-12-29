@@ -1,8 +1,11 @@
-const CACHE_NAME = "euro-rally-static-v2";
+const CACHE_NAME = "euro-rally-code-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
+  "/assetsManifest.json",
+  "/js/assetPacks.js",
+  "/js/loaderScreen.js",
   "/css/theme.css",
   "/css/controlsStyle.css",
   "/js/carSpecs.js",
@@ -38,7 +41,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("euro-rally-static-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => (key.startsWith("euro-rally-code-") || key.startsWith("euro-rally-static-")) && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
