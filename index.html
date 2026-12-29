@@ -234,6 +234,7 @@ window.addEventListener("garage:mode",e=>{
   buildTrack(selectedTrack);
 });
 window.addEventListener("garage:launch",e=>{
+  activeCareerEvent=null;activeCareerTarget={};careerAiDifficulty=1;
   const choice=e.detail||{};
   const garageState=garage.exitGarage();
   selectedCar=garageState.carId||choice.carId||garage.getSelected();
@@ -250,7 +251,7 @@ window.addEventListener("garage:quality",e=>{
 });
 document.getElementById("menu").style.pointerEvents="none";document.getElementById("menu").style.display="none";
 
-function impact(amount,side=0){if(impactCooldown>0)return;impactCooldown=.55;damage=Math.min(100,damage+amount);speed*=Math.max(.28,1-amount*.012);lateralVelocity+=side*2.8;if(vehiclePhysics){vehiclePhysics.state.forwardSpeed=speed;vehiclePhysics.state.lateralSpeed=lateralVelocity;}if(side)playerOffset=THREE.MathUtils.clamp(playerOffset+side*.9,-6.25,6.25);spawnDust(player.position.clone());$('damage').textContent=Math.max(0,100-Math.round(damage))+'%';toast(damage>55?'VÉHICULE ENDOMMAGÉ':'CHOC !');beep(115,.12);}
+function impact(amount,side=0){if(impactCooldown>0)return;impactCooldown=.55;damage=Math.min(100,damage+amount);speed*=Math.max(.28,1-amount*.012);lateralVelocity+=side*2.8;if(vehiclePhysics){vehiclePhysics.state.forwardSpeed=speed;vehiclePhysics.state.lateralSpeed=lateralVelocity;}if(side)playerOffset=THREE.MathUtils.clamp(playerOffset+side*.9,-6.25,6.25);spawnDust(player.position.clone());$('damage').textContent=Math.max(0,100-Math.round(damage))+'%';toast(damage>55?'VÉHICULE ENDOMMAGÉ':'CHOC !');beep(115,.12);engineAudio.impact(amount);}
 const hud=createRaceHUD({onPause:()=>{if(running)uiRouter.emit("pause")},onCamera:index=>{cameraMode=index}});hud.setMode(selectedMode);
 const input=createControls({onPause:()=>{if(running)setPaused(!paused)}});hud.setInput(input);const keys=input.keys,touch=input.touch;function clearControls(){input.clear()}
 function beep(f=440,d=.08){if(muted||soundSettings.effects<=0)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.045*soundSettings.effects/100,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
@@ -315,7 +316,7 @@ camera.position.set(0,6,14);camera.lookAt(0,0,0);
 let toastTimer=0;function toast(s){if(UI){UI.toast(s);return}$('toast').textContent=s;$('toast').style.opacity=1;toastTimer=1.6}
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);update(dt);const uiState=UI?.getState?.();if(uiState==='GARAGE'||uiState==='BOOT'){garage.render(dt)}else if(uiState==='PAUSE'){}else{cameraFollow(dt);for(let i=dusts.length-1;i>=0;i--){let d=dusts[i];d.life-=dt;d.m.scale.multiplyScalar(1+dt*.8);d.m.material.opacity=Math.max(0,d.life*.35);if(d.life<=0){scene.remove(d.m);d.m.material.opacity=0;dusts.splice(i,1);if(dustPool.length<54)dustPool.push(d)}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}renderer.render(scene,camera)} }
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));garage.resize()});
-function toGarage(){running=false;paused=false;countdown=0;clearControls();$('countdown').style.display='none';$('finish').style.display='none';$('pause').style.display='none';$('pauseBtn').style.display='none';$('cameraBtn').style.display='none';$('race').style.display='none';$('speed').style.display='none';$('touch').style.display='none';UI.setState('GARAGE');UI.toast('RETOUR AU GARAGE','success')}
+function toGarage(){activeCareerEvent=null;activeCareerTarget={};careerAiDifficulty=1;running=false;paused=false;countdown=0;clearControls();$('countdown').style.display='none';$('finish').style.display='none';$('pause').style.display='none';$('pauseBtn').style.display='none';$('cameraBtn').style.display='none';$('race').style.display='none';$('speed').style.display='none';$('touch').style.display='none';UI.setState('GARAGE');UI.toast('RETOUR AU GARAGE','success')}
 
 </script>
 </body></html>
