@@ -125,6 +125,28 @@ jobs:
               assert token in html, 'Missing engine integration: '+token
           assert 'activeCareerEvent?completeRace' in html, 'Career result is not connected to race finish'
           PY
+      - name: Run career progression regression tests
+        run: |
+          node --experimental-default-type=module --input-type=module <<'JS'
+          const store = new Map();
+          globalThis.localStorage = {
+            getItem: key => store.has(key) ? store.get(key) : null,
+            setItem: (key, value) => store.set(key, String(value)),
+            removeItem: key => store.delete(key)
+          };
+          const { completeRace, getProgress } = await import('./js/progression.js');
+          let credited = 0;
+          const { configureProgression } = await import('./js/progression.js');
+          configureProgression({ garage: { addCash: amount => { credited += amount; } } });
+          const first = completeRace({ eventId: 'drift_01', driftScore: 900, score: 900, time: 120 });
+          if (!first.success || first.stars !== 1) throw new Error('Career event completion/star calculation failed');
+          if (first.chapterBonus !== 900 || first.reward !== 1700) throw new Error('First chapter-clear reward is incorrect: ' + JSON.stringify(first));
+          const replay = completeRace({ eventId: 'drift_01', driftScore: 900, score: 900, time: 120 });
+          if (replay.chapterBonus !== 0 || replay.firstClearBonus !== 0 || replay.reward !== 400) throw new Error('Career replay paid a one-time bonus twice');
+          if (credited !== 2100) throw new Error('Garage credit total is incorrect: ' + credited);
+          if (!getProgress().rivalDefeated.includes('chapter1')) throw new Error('Chapter completion was not saved');
+          console.log('Career progression regression tests passed');
+          JS
       - name: Validate collection and lazy loading
         run: |
           python3 - <<'PY'
