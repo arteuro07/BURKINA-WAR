@@ -194,6 +194,7 @@ window.addEventListener("garage:mode",e=>{
 });
 window.addEventListener("garage:launch",e=>{
   const choice=e.detail||{};
+  garage.exitGarage();
   selectedCar=choice.carId||garage.getSelected();
   selectedMode=choice.mode==="drift"?"drift":choice.mode==="drag"?"drag":"rally";
   selectedTrack=selectedMode==="drift"?"drift":selectedMode==="drag"?"asphalt":"sahel";
