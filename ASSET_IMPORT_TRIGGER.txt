@@ -1,0 +1,1 @@
+Trigger automated 3D vehicle asset import after Blender 5 compatibility fix.
