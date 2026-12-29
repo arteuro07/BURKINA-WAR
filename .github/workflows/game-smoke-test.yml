@@ -46,9 +46,13 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           s=Path('js/carSpecs.js').read_text(); h=Path('index.html').read_text()
-          for k in ['bolide','tourbillon','audi_r8','bmw_e34','bmw_f22','bmw_m4_wide','porsche_911','challenger','revuelto','venevo']:
+          for k in ['bolide','tourbillon','audi_r8','bmw_e34','bmw_f22','bmw_m4_wide','porsche_911','challenger','revuelto','bmw_m8','aventador_roadster','venevo']:
               assert k in s, 'Missing car '+k
           assert 'ensureCarModel' in h and "s?.model==='glb'" in h
+          import re
+          assets=re.findall(r'model:"glb",asset:"([^"]+)"',s)
+          missing=[a for a in assets if not (Path('assets/cars')/a).is_file()]
+          if missing: raise SystemExit('Missing catalog GLB assets: '+', '.join(missing))
           PY
       - name: Validate vehicle GLB containers
         run: |
