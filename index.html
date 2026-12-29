@@ -58,7 +58,7 @@ button{font:800 12px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;bor
 </style>
 <link rel="stylesheet" href="./css/theme.css">
 <link rel="stylesheet" href="./css/controlsStyle.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js"}}</script>
 <script>
   // Visible diagnostic even when a module/CDN/WebGL startup fails.
   window.__gameBooted=false;
@@ -128,6 +128,7 @@ async function importWithFallback(urls,label){
     throw lastError||new Error(label+' indisponible');
   }
   const THREE=await importWithFallback([
+    '/vendor/three/build/three.module.js',
     'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
     'https://unpkg.com/three@0.160.0/build/three.module.js'
   ],'THREE.JS');
@@ -275,10 +276,12 @@ function installVehicleModel(target, source, yaw=0, disposeOld=true){
 function installProceduralFallback(target,key){const color=key==="rally"?0x3c875b:key==="gt"?0x4b79a7:0xd9a83f,variant=makeCar(color,key);target.clear();while(variant.children.length)target.add(variant.children[0]);target.userData.wheels=variant.userData.wheels;addNitroFlames(target);target.userData.modelKey="fallback:"+key;}
 let carLoader=null,carLoaderPromise=null,meshoptDecoderPromise=null;
 function prepareCarLoader(){if(!carLoaderPromise)carLoaderPromise=(async()=>{for(const url of [
+  '/vendor/three/examples/jsm/loaders/GLTFLoader.js',
   'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
   'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'
 ]){try{const m=await import(url);carLoader=new m.GLTFLoader();return carLoader}catch(error){console.warn('Chargeur GLTF différé indisponible:',url,error)}}return null})();return carLoaderPromise}
 function prepareMeshoptDecoder(){if(!meshoptDecoderPromise)meshoptDecoderPromise=(async()=>{const loader=await prepareCarLoader();if(!loader)return false;for(const url of [
+  '/vendor/three/examples/jsm/libs/meshopt_decoder.module.js',
   'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js',
   'https://unpkg.com/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js'
 ]){try{const m=await import(url);loader.setMeshoptDecoder(m.MeshoptDecoder);return true}catch(error){console.warn('Décodeur Meshopt facultatif indisponible:',url,error)}}return false})();return meshoptDecoderPromise}
