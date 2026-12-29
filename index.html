@@ -193,7 +193,7 @@ const uiRouter=createUIRouter({onState:(state)=>{
  const nav=document.getElementById("ui-global-actions");if(nav)nav.style.display=state==="BOOT"?"none":"flex";
  if(state==="GARAGE"||state==="FINISH"){document.getElementById("touch").style.display="none";document.getElementById("hud-race").style.display="none";}
 }});
-const modals=createModals({UI:uiRouter,tracks:{
+const modals=createModals({UI:uiRouter,getTrackSelection:()=>({track:selectedTrack,mode:selectedMode}),tracks:{
  sahel:{label:"SAHEL RALLY",surface:"TERRE",difficulty:"MOYEN",record:"—",reward:1050},
  asphalt:{label:"BURKINA GP",surface:"GOUDRON",difficulty:"DIFFICILE",record:"—",reward:1250},
  drift:{label:"DRIFT DOCK",surface:"GOUDRON",difficulty:"TECHNIQUE",record:"—",reward:850},
