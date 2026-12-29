@@ -3,7 +3,7 @@
   "generatedAt": "2026-12-29",
   "packs": {
     "core": {
-      "version": "1",
+      "version": "2",
       "optional": false,
       "label": "Essentiel",
       "description": "Voiture de départ, intérieur du salon automobile et moteur minimal généré par Web Audio."
