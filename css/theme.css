@@ -33,6 +33,6 @@ body.quality-low .ui-glass,body.quality-low .ui-modal-card{background:var(--bg-p
 .ui-boot-card>b{font-size:11px;color:var(--accent-nitro)}.ui-boot-card button{display:block;width:100%;margin-top:20px;min-height:54px;border-radius:10px;background:var(--accent-primary);color:white;font-weight:1000}.ui-boot-card button:disabled{opacity:.5}
 #speed,#race,#pauseBtn,#cameraBtn,#pause,#finish{display:none!important}
 .brand,.hero,.result,#countdown,.finish-callout{font-family:system-ui,-apple-system,"Arial Narrow",sans-serif!important;font-variant-numeric:tabular-nums}
-body[data-ui-state=garage] #ui-global-actions{top:auto;bottom:calc(12px + var(--safe-bottom))}
+body[data-ui-state=garage] #ui-global-actions{top:72px;bottom:auto;right:12px}
 body[data-ui-state=finish] #ui-global-actions{display:none!important}
-@media(max-width:650px){#ui-global-actions{top:calc(8px + var(--safe-top));bottom:auto;right:8px}body[data-ui-state=garage] #ui-global-actions{top:auto;bottom:calc(12px + var(--safe-bottom))}}
+@media(max-width:650px){#ui-global-actions{top:calc(8px + var(--safe-top));bottom:auto;right:8px}body[data-ui-state=garage] #ui-global-actions{top:66px;bottom:auto;right:8px}}
