@@ -18,12 +18,12 @@ export function createGarage({THREE,renderer,models={},onSelect=()=>{},onColor=(
     for(const x of [-1.12,1.12])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.26,14),new THREE.MeshStandardMaterial({color:0x101010,roughness:1}));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);g.add(w)}
     return g;
   }
-  function setCar(key){
+  function setCar(key,notify=true){
     selected=CAR_SPECS[key]?key:"skyline";data.selected=selected;color=data.colors[selected]||color;saveGarage(data);
     carRoot.clear();const src=models[selected];
     if(src){previewModel=src.clone(true);previewModel.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();if(o.material?.color)o.material.color.set(color)}});const box=new THREE.Box3().setFromObject(previewModel);const size=box.getSize(new THREE.Vector3());const len=Math.max(size.x,size.z)||1;previewModel.scale.setScalar(4.2/len);const b=new THREE.Box3().setFromObject(previewModel);const c=b.getCenter(new THREE.Vector3());previewModel.position.set(-c.x,-b.min.y,-c.z);carRoot.add(previewModel)}
     else carRoot.add(fallbackCar());
-    onSelect(selected,getCarSpec(selected,data));
+    if(notify)onSelect(selected,getCarSpec(selected,data));
     renderStats();renderUpgrades();renderSelection();
   }
   function el(id){return document.getElementById(id)}
@@ -43,7 +43,7 @@ export function createGarage({THREE,renderer,models={},onSelect=()=>{},onColor=(
   panel.querySelectorAll("[data-garage-car]").forEach(b=>b.onclick=()=>setCar(b.dataset.garageCar));
   el("garage-color").addEventListener("input",e=>{color=e.target.value;data.colors[selected]=color;saveGarage(data);setCar(selected);onColor(color,finish)});
   panel.querySelectorAll("[data-finish]").forEach(b=>b.onclick=()=>{finish=b.dataset.finish;data.finishes[selected]=finish;saveGarage(data);setCar(selected);onColor(color,finish)});
-  function setModels(next){models=next||{};setCar(selected)}
+  function setModels(next){models=next||{};setCar(selected,false)}
   function render(dt){carRoot.rotation.y+=dt*.28;const menuVisible=el("menu")?.style.display!=="none";if(menuVisible){renderer.setScissorTest(false);renderer.render(scene,camera)}}
   function resize(){const w=Math.max(1,renderer.domElement.clientWidth),h=Math.max(1,renderer.domElement.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix()}
   setCar(selected);return {setModels,setCar,render,resize,getData:()=>data,getSelected:()=>selected,addCash(amount){data.cash+=Math.max(0,Math.floor(amount));saveGarage(data);renderStats()}};
