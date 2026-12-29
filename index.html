@@ -51,7 +51,8 @@ import * as THREE from 'three';
 import {CAR_SPECS,getCarSpec,raceReward} from './js/carSpecs.js';
 import {loadGarageData,getFinalCarStats} from './js/garageData.js';
 import {createControls} from './js/controls.js';
-import {createVehiclePhysics,collisionImpulse} from './js/physics.js';
+import {createVehiclePhysics} from './js/physics.js';
+import {resolveVehicleCollision} from './js/collisions.js';
 import {createModeState,dragShift} from './js/modes.js';
 import {createModesEngine} from './js/modesEngine.js';
 import {configureProgression,completeRace} from './js/progression.js';
@@ -158,6 +159,7 @@ const plate=new THREE.Mesh(new THREE.BoxGeometry(.6,.22,.03),white);plate.positi
 root.userData.wheels=wheels;return root}
 const player=makeCar(0xd9a83f);scene.add(player);
 const rivals=[makeCar(0xe6e0d3),makeCar(0x277c56),makeCar(0xb33d30)];rivals.forEach((c,i)=>scene.add(c));
+const rivalCollisionStates=rivals.map(()=>({position:{x:0,y:0,z:0},yaw:0,forwardSpeed:0,lateralSpeed:0,mass:1450}));
 
 // Real vehicle models load progressively; procedural cars remain as a safe fallback.
 const modelYaw={skyline:Math.PI/2,mustang:Math.PI};
@@ -247,7 +249,7 @@ window.addEventListener("garage:quality",e=>{
 });
 document.getElementById("menu").style.pointerEvents="none";document.getElementById("menu").style.display="none";
 
-function impact(amount,side=0){if(impactCooldown>0)return;impactCooldown=.55;damage=Math.min(100,damage+amount);speed*=Math.max(.28,1-amount*.012);lateralVelocity+=side*2.8;if(side)playerOffset=THREE.MathUtils.clamp(playerOffset+side*.9,-6.25,6.25);spawnDust(player.position.clone());$('damage').textContent=Math.max(0,100-Math.round(damage))+'%';toast(damage>55?'VÉHICULE ENDOMMAGÉ':'CHOC !');beep(115,.12);}
+function impact(amount,side=0){if(impactCooldown>0)return;impactCooldown=.55;damage=Math.min(100,damage+amount);speed*=Math.max(.28,1-amount*.012);lateralVelocity+=side*2.8;if(vehiclePhysics){vehiclePhysics.state.forwardSpeed=speed;vehiclePhysics.state.lateralSpeed=lateralVelocity;}if(side)playerOffset=THREE.MathUtils.clamp(playerOffset+side*.9,-6.25,6.25);spawnDust(player.position.clone());$('damage').textContent=Math.max(0,100-Math.round(damage))+'%';toast(damage>55?'VÉHICULE ENDOMMAGÉ':'CHOC !');beep(115,.12);}
 const hud=createRaceHUD({onPause:()=>{if(running)uiRouter.emit("pause")},onCamera:index=>{cameraMode=index}});hud.setMode(selectedMode);
 const input=createControls({onPause:()=>{if(running)setPaused(!paused)}});hud.setInput(input);const keys=input.keys,touch=input.touch;function clearControls(){input.clear()}
 function beep(f=440,d=.08){if(muted||soundSettings.effects<=0)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.045*soundSettings.effects/100,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
@@ -278,7 +280,7 @@ const up=keys.w||keys.z||keys.arrowup||touch.gas,down=keys.s||keys.arrowdown||to
 const spec=playerSpec(),turn=(right?1:0)-(left?1:0),shiftPressed=touch.shift||keys.e;let shiftResult="";
 if(selectedMode==="drag"){shiftResult=dragShift(modeState,engineRPM,shiftPressed,dt);if(shiftResult==="PERFECT SHIFT"){dragTimingLabel="PERFECT SHIFT";toast("PERFECT SHIFT")}else if(shiftResult==="MISSED"){dragTimingLabel="SHIFT MANQUÉ";toast("SHIFT MANQUÉ")}else if(shiftResult==="GOOD"){dragTimingLabel="GOOD SHIFT";toast("GOOD SHIFT")}}
 steer=THREE.MathUtils.damp(steer,turn,7,dt);
-const physicsSnapshot=vehiclePhysics.step({throttle:up?(selectedMode==="drag"&&modeState.launchTimer>0?modeState.launchBonus:1):0,brake:down?1:0,hand,steer:turn,nitro:touch.nitro||keys.shift,manualGear:selectedMode==="drag",shiftUp:shiftResult==="PERFECT SHIFT"||shiftResult==="GOOD",shiftDown:false},dt,{surface:offRoad?"offroad":"asphalt",rank:lastPosition,obstacles:obstacleColliders});
+const physicsSnapshot=vehiclePhysics.step({throttle:up?(selectedMode==="drag"&&modeState.launchTimer>0?modeState.launchBonus:1):0,brake:down?1:0,hand,steer:turn,nitro:touch.nitro||keys.shift,manualGear:selectedMode==="drag",shiftUp:shiftResult==="PERFECT SHIFT"||shiftResult==="GOOD",shiftDown:false},dt,{surface:offRoad?"offroad":"asphalt",rank:1+rivalProgress.filter(v=>v>progress).length,obstacles:obstacleColliders});
 speed=physicsSnapshot.forwardSpeed;lateralVelocity=physicsSnapshot.lateralSpeed;headingYaw=physicsSnapshot.yaw;gear=physicsSnapshot.gear;engineRPM=physicsSnapshot.rpm;nitroCharge=physicsSnapshot.nitro/100*spec.nitroCapacity;
 player.position.set(physicsSnapshot.position.x,0,physicsSnapshot.position.z);player.rotation.y=headingYaw;player.rotation.z=physicsSnapshot.visualRoll;player.rotation.x=physicsSnapshot.visualPitch;bodyRoll=physicsSnapshot.visualRoll;bodyPitch=physicsSnapshot.visualPitch;
 for(let i=0;i<player.userData.wheels.length;i++){const w=player.userData.wheels[i];w.pivot.rotation.y=i<2?steer*.35:0;w.w.rotation.x-=speed*dt*1.8}
@@ -297,7 +299,7 @@ if(selectedMode==='drift'){modeState.driftScore=physicsSnapshot.driftScore;modeS
 rivals.forEach((c,i)=>{const rs=c.userData.spec||getSpec(c.userData.modelKey);const target=rs.maxSpeed*(.62+i*.045)*difficultySpeed[selectedDifficulty];rivalSpeeds[i]=THREE.MathUtils.damp(rivalSpeeds[i],target,rs.acceleration*.045,dt);rivalProgress[i]+=rivalSpeeds[i]/Math.max(1,curve.getLength())*dt;let v=rivalProgress[i]%1,p=sample(v),d=tangent(v);c.position.set(p.x,0,p.z);c.rotation.y=Math.atan2(-d.x,-d.z);c.userData.wheels.forEach(w=>w.w.rotation.x-=rivalSpeeds[i]*dt*1.8)});
 // Collisions entre voitures : transfert d'impulsion et perte de vitesse.
 impactCooldown=Math.max(0,impactCooldown-dt);
-for(let i=0;i<rivals.length;i++){const rival=rivals[i],dx=player.position.x-rival.position.x,dz=player.position.z-rival.position.z,dist=Math.hypot(dx,dz);if(dist<2.55&&dist>.001){const nx=dx/dist,nz=dz/dist,sideSign=Math.sign(nx*(-tan.z)+nz*tan.x)||1,relative=Math.abs(speed-rivalSpeeds[i]),rivalSpec=rival.userData.spec||getSpec(rival.userData.modelKey),impulse=collisionImpulse(playerSpec().mass,rivalSpec.mass,relative);if(impactCooldown<=0)impact(8+impulse,sideSign);rivalSpeeds[i]*=1-(playerSpec().mass/(playerSpec().mass+rivalSpec.mass))*.18;rival.position.x-=nx*.22;rival.position.z-=nz*.22;}}
+for(let i=0;i<rivals.length;i++){const rival=rivals[i],proxy=rivalCollisionStates[i],rivalSpec=rival.userData.spec||getSpec(rival.userData.modelKey);proxy.position.x=rival.position.x;proxy.position.z=rival.position.z;proxy.yaw=rival.rotation.y;proxy.forwardSpeed=rivalSpeeds[i];proxy.lateralSpeed=0;proxy.mass=rivalSpec.mass;const force=resolveVehicleCollision(vehiclePhysics.state,proxy,dt);if(force>0){rival.position.x=proxy.position.x;rival.position.z=proxy.position.z;rivalSpeeds[i]=Math.max(0,proxy.forwardSpeed);player.position.set(vehiclePhysics.state.position.x,0,vehiclePhysics.state.position.z);speed=vehiclePhysics.state.forwardSpeed;lateralVelocity=vehiclePhysics.state.lateralSpeed;if(force>12&&impactCooldown<=0)impact(force*.42,Math.sign(turn)||1);}}
 // Les collisions décor sont résolues par le module physique à pas fixe.
 lap=Math.floor(progress)+1;
 modeState.dragDistance+=selectedMode==='drag'?speed*dt:0;const targetLaps=selectedMode==='time'?1:3;
