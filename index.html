@@ -29,7 +29,16 @@ button{font:800 12px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;bor
   window.__gameBooted=false;
   window.addEventListener('error',e=>{const el=document.getElementById('asset-status');if(el){el.textContent='ERREUR · '+(e.message||'initialisation');el.style.color='#ff806b'}const b=document.getElementById('start');if(b)b.disabled=true;});
   window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('asset-status');if(el){el.textContent='ERREUR · '+String(e.reason?.message||e.reason||'ressource');el.style.color='#ff806b'}});
-  setTimeout(()=>{if(!window.__gameBooted){const el=document.getElementById('asset-status');if(el){el.textContent='INITIALISATION 3D BLOQUÉE · CDN / MODULE / WEBGL';el.style.color='#ff806b'}const b=document.getElementById('start');if(b){b.disabled=true;b.textContent='INITIALISATION 3D ÉCHOUÉE'}}},18000);
+  setTimeout(()=>{
+    if(!window.__gameBooted && !document.getElementById('ui-boot')){
+      const detail=document.getElementById('asset-status')?.textContent||'Le module principal ne s’est pas initialisé.';
+      const panel=document.createElement('section');
+      panel.id='boot-recovery';
+      panel.style.cssText='position:fixed;z-index:2000;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#070a10;color:#fff;font:14px system-ui';
+      panel.innerHTML='<div style="width:min(440px,94vw);padding:24px;border:1px solid #ffffff30;border-radius:16px;background:#151b25;text-align:center"><small style="color:#e8b94e;letter-spacing:3px;font-weight:900">EURO RALLY BURKINA</small><h2 style="font-size:25px;margin:16px 0 8px">DÉMARRAGE BLOQUÉ</h2><p style="color:#c5ced9;line-height:1.5">Le jeu n’a pas terminé son initialisation. Détail détecté :</p><p id="boot-recovery-detail" style="padding:12px;background:#080c12;border-radius:8px;color:#ff9b87;overflow-wrap:anywhere">'+detail.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p><button onclick="location.reload()" style="width:100%;padding:14px;border:0;border-radius:8px;background:#e8b94e;color:#151515;font-weight:900">RÉESSAYER</button></div>';
+      document.body.appendChild(panel);
+    }
+  },12000);
 </script>
 </head>
 <body>
