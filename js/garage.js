@@ -1,4 +1,4 @@
-import {CAR_SPECS,UPGRADE_KEYS,UPGRADE_COSTS,loadGarageData,persistGarageData,getFinalCarStats,purchaseCar,purchaseUpgrade,setGarageSelection,setGarageMode,addRaceReward} from "./garageData.js";
+import {CAR_SPECS,UPGRADE_KEYS,UPGRADE_COSTS,loadGarageData,persistGarageData,getFinalCarStats,purchaseCar,purchaseUpgrade,setGarageSelection,setGarageMode,addRaceReward as addGarageRaceReward} from "./garageData.js";
 import {createGarageScene} from "./garageScene.js";
 const names={engine:"MOTEUR",turbo:"TURBO",tires:"PNEUS",gearbox:"BOÎTE",nitro:"NITRO"};
 const palette=["#d9a83f","#e33d32","#168c76","#2874c7","#eeeeee","#20242a","#8b4ab4","#ff7b26"];
@@ -73,5 +73,5 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
  function enterGarage(){root.style.display="";view.enter();renderAll()}
  function exitGarage(){view.exit();root.style.display="none";return {carId:selected,stats:getFinalCarStats(selected,data),paint:paint(),mode}}
  function setCar(id,notify=true){if(!CAR_SPECS[id]||!data.owned.includes(id))return;selected=id;setGarageSelection(id);renderAll();if(notify)onSelect(id,getFinalCarStats(id,data))}
- return {setModels,setCar,render,resize,enterGarage,exitGarage,getData:()=>data,getSelected:()=>selected,addCash(n){data.cash+=Math.max(0,Math.floor(n));persistGarageData(data);renderAll()},addRaceReward(position,modeName,score=0){const reward=addRaceReward(position,modeName,score);renderAll();return reward},dispose(){view.dispose();root.remove();css.remove()}};
+ return {setModels,setCar,render,resize,enterGarage,exitGarage,getData:()=>data,getSelected:()=>selected,addCash(n){data.cash+=Math.max(0,Math.floor(n));persistGarageData(data);renderAll()},addRaceReward(position,modeName,score=0){const reward=addGarageRaceReward(position,modeName,score);renderAll();return reward},dispose(){view.dispose();root.remove();css.remove()}};
 }
