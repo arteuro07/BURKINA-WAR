@@ -5,8 +5,8 @@ export const CAREER_CHAPTERS=[
 {id:"chapter4",name:"L'ULTIME DÉFI",rival:"Boss Final",recommendedPR:600,reward:4000,events:["drift_04","drag_03","street_05"]}
 ];
 export const CAREER_EVENTS=[
-{id:"street_01",chapterId:"chapter1",title:"Premier virage",mode:"street",trackId:"sahel",target:{position:3,laps:2},rewardCash:350,firstClearBonus:250,starsThresholds:[3,2,1],aiDifficulty:.78},
-{id:"street_02",chapterId:"chapter1",title:"Poussière rouge",mode:"street",trackId:"desert",target:{position:2,laps:2},rewardCash:450,firstClearBonus:300,starsThresholds:[2,1.5,1],aiDifficulty:.84},
+{id:"street_01",chapterId:"chapter1",title:"Premier virage",mode:"street",trackId:"sahel",target:{position:3,laps:2},rewardCash:350,firstClearBonus:250,starsThresholds:[1,2,3],aiDifficulty:.78},
+{id:"street_02",chapterId:"chapter1",title:"Poussière rouge",mode:"street",trackId:"desert",target:{position:2,laps:2},rewardCash:450,firstClearBonus:300,starsThresholds:[1,2,3],aiDifficulty:.84},
 {id:"drift_01",chapterId:"chapter1",title:"Initiation à la glisse",mode:"drift",trackId:"drift",target:{score:900},rewardCash:400,firstClearBonus:300,starsThresholds:[1500,1200,900],aiDifficulty:.8},
 {id:"drift_02",chapterId:"chapter2",title:"Couronne de fumée",mode:"drift",trackId:"drift",target:{score:2200},rewardCash:600,firstClearBonus:400,starsThresholds:[3200,2700,2200],aiDifficulty:.88},
 {id:"street_03",chapterId:"chapter2",title:"La reine du bitume",mode:"street",trackId:"asphalt",target:{position:2,laps:3},rewardCash:650,firstClearBonus:450,starsThresholds:[1,2,3],aiDifficulty:.94},
