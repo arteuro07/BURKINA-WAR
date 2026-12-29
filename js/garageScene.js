@@ -38,7 +38,22 @@ export function createGarageScene({THREE, renderer, models={}, modelYaw={}}) {
     while(carRoot.children.length){const child=carRoot.children[0];carRoot.remove(child);disposeObject(child)}
     activeCar=carId;
     const src=models[carId];
-    if(!src)return false;
+    if(!src){
+      const fallback=new THREE.Group();
+      const bodyMat=new THREE.MeshStandardMaterial({color:paint.color||0xd9a83f,metalness:paint.finish==="metal"?.72:.18,roughness:paint.finish==="matte"?.82:.34});
+      const glassMat=new THREE.MeshStandardMaterial({color:paint.tint||0x263744,metalness:.35,roughness:.22});
+      const rimMat=new THREE.MeshStandardMaterial({color:paint.rimColor||0xb8bdc4,metalness:.78,roughness:.25});
+      const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,.68,4.15),bodyMat);body.position.y=.76;fallback.add(body);
+      const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.52,.68,1.9),glassMat);cabin.position.set(0,1.38,.12);fallback.add(cabin);
+      for(const x of [-1.06,1.06])for(const z of [-1.34,1.34]){
+        const wheel=new THREE.Group();
+        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.25,16),new THREE.MeshStandardMaterial({color:0x111318,roughness:.9}));
+        tire.rotation.z=Math.PI/2;wheel.add(tire);
+        const rim=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.265,12),rimMat);rim.rotation.z=Math.PI/2;wheel.add(rim);
+        wheel.position.set(x,.43,z);fallback.add(wheel);
+      }
+      carRoot.add(fallback);return true;
+    }
     const model=src.clone(true);
     model.rotation.y=Number(modelYaw[carId])||0;
     model.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>clonePaintMaterial(m,paint,o.name||"")):clonePaintMaterial(o.material,paint,o.name||"")});
