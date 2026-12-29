@@ -51,10 +51,9 @@ export function createGarageScene({THREE, renderer, models={}, modelYaw={}}) {
   function pointerDown(e){if(e.button!==undefined&&e.button!==0)return;pointerId=e.pointerId;lastX=e.clientX;targetVelocity=0;autoResume=0;canvas.setPointerCapture?.(pointerId)}
   function pointerMove(e){if(pointerId!==e.pointerId)return;const dx=e.clientX-lastX;lastX=e.clientX;velocity=THREE.MathUtils.clamp(velocity+dx*.006,-.22,.22);autoResume=0}
   function pointerUp(e){if(pointerId!==e.pointerId)return;pointerId=null;autoResume=3.2}
-  canvas.addEventListener("pointerdown",pointerDown,{passive:true});
-  canvas.addEventListener("pointermove",pointerMove,{passive:true});
-  canvas.addEventListener("pointerup",pointerUp,{passive:true});
-  canvas.addEventListener("pointercancel",pointerUp,{passive:true});
+  let listenersAttached=false;
+  function attach(){if(listenersAttached)return;listenersAttached=true;canvas.addEventListener("pointerdown",pointerDown,{passive:true});canvas.addEventListener("pointermove",pointerMove,{passive:true});canvas.addEventListener("pointerup",pointerUp,{passive:true});canvas.addEventListener("pointercancel",pointerUp,{passive:true});}
+  function detach(){if(!listenersAttached)return;listenersAttached=false;canvas.removeEventListener("pointerdown",pointerDown);canvas.removeEventListener("pointermove",pointerMove);canvas.removeEventListener("pointerup",pointerUp);canvas.removeEventListener("pointercancel",pointerUp);pointerId=null;}
   function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix()}
   function render(dt) {
     if(disposed||!active)return;
@@ -64,9 +63,9 @@ export function createGarageScene({THREE, renderer, models={}, modelYaw={}}) {
     camera.position.set(Math.sin(0)*6+6,3.4,8); camera.lookAt(0,.9,0);
     renderer.render(scene,camera);
   }
-  function enter(){if(disposed)return;active=true;lastTime=performance.now();resize()}
-  function exit(){active=false;pointerId=null;targetVelocity=0;velocity=0}
+  function enter(){if(disposed)return;active=true;attach();lastTime=performance.now();resize()}
+  function exit(){active=false;detach();targetVelocity=0;velocity=0}
   function setModels(next){models=next||{}}
-  function dispose(){if(disposed)return;exit();disposed=true;canvas.removeEventListener("pointerdown",pointerDown);canvas.removeEventListener("pointermove",pointerMove);canvas.removeEventListener("pointerup",pointerUp);canvas.removeEventListener("pointercancel",pointerUp);while(carRoot.children.length){const child=carRoot.children[0];carRoot.remove(child)}scene.clear()}
+  function dispose(){if(disposed)return;exit();disposed=true;while(carRoot.children.length){const child=carRoot.children[0];carRoot.remove(child)}scene.clear()}
   return {scene,camera,enter,exit,render,resize,showCar,setModels,dispose,get active(){return active}};
 }
