@@ -146,6 +146,8 @@ import {createGarage} from './js/garage.js';
 import {createUIRouter} from './js/uiRouter.js';
 import {createRaceHUD} from './js/hudRace.js';
 import {createModals} from './js/modals.js';
+import {ASSET_PACKS} from './js/assetPacks.js';
+import {createLoaderScreen} from './js/loaderScreen.js';
 const $=id=>document.getElementById(id);
 const engineAudio=createEngineAudio();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc68a50);scene.fog=new THREE.FogExp2(0xc68a50,.008);
@@ -283,13 +285,21 @@ function prepareMeshoptDecoder(){if(!meshoptDecoderPromise)meshoptDecoderPromise
 const assetState={},modelPromises={},assetProgress={};const vehicleModels={};let UI=null;
 function showAssetState(){const keys=Object.keys(assetState),ok=Object.values(assetState).filter(v=>v==='ok').length,fail=Object.values(assetState).filter(v=>v==='secours').length,pending=keys.some(k=>assetState[k]==='chargement');$('asset-status').textContent='VOITURES 3D · '+ok+'/'+keys.length+' OK · '+fail+' SECOURS'+(pending?' · CHARGEMENT EN ARRIÈRE-PLAN':'');}
 function applyRandomRivalModels(){const keys=Object.keys(vehicleModels).filter(k=>vehicleModels[k]&&assetState[k]==='ok');if(!keys.length)return;rivals.forEach(c=>{const k=keys[Math.floor(Math.random()*keys.length)];try{installVehicleModel(c,vehicleModels[k],modelYaw[k]||0,false);c.userData.modelKey=k;c.userData.spec=getSpec(k)}catch(e){console.warn(e)}})}
+let corePackPromise=null,assetPackLoader=null;
 function loadCarModel(path,key,label){if(vehicleModels[key])return Promise.resolve(vehicleModels[key]);if(modelPromises[key])return modelPromises[key];assetState[key]='chargement';showAssetState();modelPromises[key]=new Promise(resolve=>{
   const finish=g=>{try{vehicleModels[key]=g.scene.clone(true);assetState[key]='ok';assetProgress[key]=1;if(selectedCar===key)installVehicleModel(player,vehicleModels[key],modelYaw[key]||0)}catch(e){assetState[key]='secours';console.error(label,e);if(selectedCar===key)installProceduralFallback(player,key)}if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();if(garage)garage.setModels(vehicleModels);showAssetState();resolve(vehicleModels[key]||null)};
   const fail=e=>{assetState[key]='secours';assetProgress[key]=1;console.error(label,e);if(selectedCar===key)installProceduralFallback(player,key);if(!Object.values(assetState).includes('chargement'))applyRandomRivalModels();if(garage)garage.setModels(vehicleModels);showAssetState();resolve(null)};
-  prepareCarLoader().then(loader=>{if(!loader){fail(new Error('Chargeur GLTF indisponible; véhicule procédural conservé'));return}
+  prepareCarLoader().then(async loader=>{if(!loader){fail(new Error('Chargeur GLTF indisponible; véhicule procédural conservé'));return}
     const loadOriginal=()=>loader.load(path,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},fail);
     const optimizedPath=path.replace(/\.glb$/i,'.meshopt.glb');
-    prepareMeshoptDecoder().then(ready=>{if(!ready){loadOriginal();return}loader.load(optimizedPath,finish,p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);$('asset-status').textContent=label+' · '+Math.round(p.loaded/p.total*100)+'%';showAssetState()}},e=>{console.warn('Modèle Meshopt indisponible, version originale utilisée:',label,e);loadOriginal()})});
+    try{
+      if(key==="skyline"&&corePackPromise)await corePackPromise;
+      else await ASSET_PACKS.ensureAssetByUrl(optimizedPath);
+      const ready=await prepareMeshoptDecoder();if(!ready){loadOriginal();return}
+      const objectUrl=await ASSET_PACKS.getAssetObjectURL(optimizedPath);
+      if(!objectUrl){loadOriginal();return}
+      loader.load(objectUrl,g=>{URL.revokeObjectURL(objectUrl);finish(g)},p=>{if(p.total){assetProgress[key]=Math.min(.92,p.loaded/p.total*.92);showAssetState()}},e=>{URL.revokeObjectURL(objectUrl);console.warn('GLB en cache illisible, version originale utilisée:',label,e);loadOriginal()});
+    }catch(error){console.warn('Pack local indisponible, tentative réseau directe:',label,error);loadOriginal()}
   }).catch(fail);
 });return modelPromises[key]}
 function ensureCarModel(k){const s=CAR_SPECS[k];return s?.model==='glb'?loadCarModel('/assets/cars/'+s.asset,k,s.name):Promise.resolve(null)}
@@ -321,6 +331,10 @@ UI.onAction("pause",()=>setPaused(true));UI.onAction("resume",()=>setPaused(fals
 modals.refreshCash();
 const initialPrefs=modals.getSettings();soundSettings={engine:initialPrefs.engine,effects:initialPrefs.effects,music:initialPrefs.music};muted=!initialPrefs.sound;engineAudio.setMuted(muted);engineAudio.setVolumes({master:1,engine:initialPrefs.engine/100,sfx:initialPrefs.effects/100});applyQuality(initialPrefs.quality);
 const boot=document.getElementById("startup-splash")||document.createElement("section");boot.id="ui-boot";boot.innerHTML='<div class="ui-boot-card"><div class="ui-boot-brand"><span class="ui-boot-mark">ER</span><span>EURO <em>RALLY</em></span></div><small class="ui-boot-kicker">BURKINA FASO · MOTORSPORT</small><div class="ui-boot-scene"><div class="ui-boot-orbit"></div><svg class="ui-boot-car" viewBox="0 0 300 100" fill="none" aria-hidden="true"><path d="M35 66 49 44q5-8 17-10l38-5 26-19q7-5 17-5h43q11 0 18 8l23 22 27 8q10 3 14 14l5 17H27z" fill="#172534" stroke="#e8b94e" stroke-width="3"/><path d="m111 30 24-17q5-3 12-3h42q7 0 12 6l19 19H98z" fill="#263e51" stroke="#8ca2b5" stroke-width="2"/><path d="M142 12v24m49-24 12 24M42 55h215M35 68h230" stroke="#e8b94e" stroke-width="2"/><circle cx="82" cy="72" r="15" fill="#080d14" stroke="#91a3b5" stroke-width="4"/><circle cx="82" cy="72" r="5" fill="#e8b94e"/><circle cx="220" cy="72" r="15" fill="#080d14" stroke="#91a3b5" stroke-width="4"/><circle cx="220" cy="72" r="5" fill="#e8b94e"/></svg><div class="ui-boot-lights"></div></div><h1>INITIALISATION <em>3D</em></h1><p id="boot-progress-label">CHARGEMENT DES MODÈLES</p><div class="ui-boot-track"><i id="boot-progress-fill"></i></div><div class="ui-boot-meta"><span>SAHEL · BURKINA FASO</span><b id="boot-progress-value">0%</b></div><button id="boot-enter" disabled>PRÉPARATION…</button></div>';if(!boot.isConnected)document.body.appendChild(boot);
+assetPackLoader=createLoaderScreen({root:boot});
+const installCorePack=()=>{corePackPromise=ASSET_PACKS.installPack("core",p=>assetPackLoader.update(p)).catch(error=>{assetPackLoader.setOffline(error.message);return null});return corePackPromise;};
+installCorePack();
+window.addEventListener("asset-packs:retry-core",()=>{installCorePack();});
 UI.setState("BOOT");garage.exitGarage();
 document.getElementById("boot-enter").onclick=()=>{const enter=document.getElementById("boot-enter");if(enter.disabled)return;enter.disabled=true;try{audio??=new AudioContext();if(audio.state==="suspended")audio.resume();startMusic();engineAudio.unlock()}catch{}boot.classList.add("boot-exit");setTimeout(()=>{boot.remove();UI.setState("GARAGE");UI.toast("GARAGE PRÊT","success");},460);};
 showAssetState();
