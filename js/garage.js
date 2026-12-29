@@ -64,7 +64,7 @@ export function createGarage({THREE,renderer,models={},modelYaw={},onSelect=()=>
  el("g-prev").onclick=()=>move(-1);el("g-next").onclick=()=>move(1);el("g-buy").onclick=buy;
  el("g-play").onclick=()=>{if(!owned()){buy();return}persistGarageData(data);window.dispatchEvent(new CustomEvent("garage:launch",{detail:{carId:selected,stats:getFinalCarStats(selected,data),paint:paint(),mode}}))};
  root.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;root.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));renderContent()});
- el("g-settings").onclick=()=>el("g-settings-panel").hidden=!el("g-settings-panel").hidden;el("g-close-settings").onclick=()=>el("g-settings-panel").hidden=true;
+ el("g-settings").onclick=()=>window.dispatchEvent(new CustomEvent("ui:open-settings"));el("g-close-settings").onclick=()=>el("g-settings-panel").hidden=true;
  el("g-sound").onclick=()=>{const on=el("g-sound").textContent.includes("ON");el("g-sound").textContent=on?"SON : OFF":"SON : ON";window.dispatchEvent(new CustomEvent("garage:sound",{detail:{enabled:!on}}))};
  el("g-quality").onclick=()=>{const high=el("g-quality").textContent.includes("HAUTE");el("g-quality").textContent=high?"QUALITÉ : BASSE":"QUALITÉ : HAUTE";window.dispatchEvent(new CustomEvent("garage:quality",{detail:{high:!high}}))};
  renderAll();view.enter();onSelect(selected,getFinalCarStats(selected,data));onColor(paint().color,paint().finish);
