@@ -1,4 +1,4 @@
-const CACHE_NAME = "euro-rally-static-v1";
+const CACHE_NAME = "euro-rally-static-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -48,7 +48,7 @@ self.addEventListener("message", event => {
 });
 
 // Network-first for navigations keeps Cloudflare Pages updates visible.
-// Cache-first for versioned local CSS, JS, manifest and icon assets.
+// Network-first for app code so deployments are not trapped behind an old PWA cache; cache is the offline fallback.
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -69,14 +69,24 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  const isAppAsset = /\.(?:css|js|webmanifest|svg|png|ico|woff2?)$/i.test(url.pathname);
-  if (!isAppAsset) return;
+  const isCodeAsset = /\\.(?:css|js|webmanifest)$/i.test(url.pathname);
+  const isStaticAsset = /\\.(?:svg|png|ico|woff2?)$/i.test(url.pathname);
+  if (!isCodeAsset && !isStaticAsset) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+    if (isCodeAsset) {
+      try {
+        const response = await fetch(request, {cache:"no-store"});
+        if (response && response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch (_) {
+        return (await cache.match(request)) || Response.error();
+      }
+    }
     const cached = await cache.match(request);
     if (cached) return cached;
     const response = await fetch(request);
-    if (response && response.ok) cache.put(request, response.clone());
+    if (response && response.ok) await cache.put(request, response.clone());
     return response;
   })());
 });
