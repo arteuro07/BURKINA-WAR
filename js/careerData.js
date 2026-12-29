@@ -1,8 +1,8 @@
 export const CAREER_CHAPTERS=[
-{id:"chapter1",name:"LES RUES DE OUAGA",rival:"Rival de quartier",recommendedPR:120,reward:900,events:["street_01","street_02","drift_01"]},
-{id:"chapter2",name:"LA REINE DU DRIFT",rival:"Reine du Drift",recommendedPR:260,reward:1500,events:["drift_02","street_03","drift_03"]},
-{id:"chapter3",name:"ROI DU 400 M",rival:"Roi du 400 m",recommendedPR:420,reward:2200,events:["drag_01","drag_02","street_04"]},
-{id:"chapter4",name:"L'ULTIME DÉFI",rival:"Boss Final",recommendedPR:600,reward:4000,events:["drift_04","drag_03","street_05"]}
+{id:"chapter1",name:"LES RUES DE OUAGA",rival:"Rival de quartier",recommendedPR:650,reward:900,events:["street_01","street_02","drift_01"]},
+{id:"chapter2",name:"LA REINE DU DRIFT",rival:"Reine du Drift",recommendedPR:720,reward:1500,events:["drift_02","street_03","drift_03"]},
+{id:"chapter3",name:"ROI DU 400 M",rival:"Roi du 400 m",recommendedPR:790,reward:2200,events:["drag_01","drag_02","street_04"]},
+{id:"chapter4",name:"L'ULTIME DÉFI",rival:"Boss Final",recommendedPR:860,reward:4000,events:["drift_04","drag_03","street_05"]}
 ];
 export const CAREER_EVENTS=[
 {id:"street_01",chapterId:"chapter1",title:"Premier virage",mode:"street",trackId:"sahel",target:{position:3,laps:2},rewardCash:350,firstClearBonus:250,starsThresholds:[1,2,3],aiDifficulty:.78},
