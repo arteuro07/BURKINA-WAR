@@ -6,7 +6,7 @@
       "version": "1",
       "optional": false,
       "label": "Essentiel",
-      "description": "Skyline de départ et moteur minimal généré par Web Audio."
+      "description": "Voiture de départ, intérieur du salon automobile et moteur minimal généré par Web Audio."
     },
     "cars_extra": {
       "version": "1",
@@ -138,6 +138,14 @@
       "pack": "core",
       "version": "49dd0ec20b50b26556e1ed2ad72549bf614c91c5",
       "sizeBytes": 2362712,
+      "mime": "model/gltf-binary"
+    },
+    {
+      "id": "warehouse_lowpoly_garage_carport",
+      "url": "/assets/showroom/warehouse_lowpoly_garage_carport.glb",
+      "pack": "core",
+      "version": "860dcb51a7b605d1c016d08bdbc654ea94b1a86b",
+      "sizeBytes": 673180,
       "mime": "model/gltf-binary"
     }
   ]
