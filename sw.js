@@ -72,6 +72,19 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  if (url.pathname.startsWith("/assets/") && url.searchParams.has("__asset_version")) {
+    event.respondWith((async () => {
+      const keys = (await caches.keys()).filter(key => key.startsWith("euro-rally-assets-"));
+      for (const key of keys) {
+        const cache = await caches.open(key);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+      }
+      return fetch(request);
+    })());
+    return;
+  }
+
   const isCodeAsset = /\.(?:css|js|webmanifest|json)$/i.test(url.pathname);
   const isStaticAsset = /\.(?:svg|png|ico|woff2?)$/i.test(url.pathname);
   if (!isCodeAsset && !isStaticAsset) return;
