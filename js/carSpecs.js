@@ -7,11 +7,12 @@ export const CAR_SPECS = {
 export const UPGRADE_KEYS=["engine","turbo","tires","gearbox","nitro"];
 export const UPGRADE_LABELS={engine:"Moteur",turbo:"Turbo",tires:"Pneus",gearbox:"Boîte",nitro:"Nitro"};
 export const UPGRADE_COSTS=[450,750,1150,1650,2250];
+export const CAR_UNLOCK_COSTS={rally:2200,gt:3200};
 export const GARAGE_KEY="euroRallyGarage_v1";
 let cachedGarage=null;
 export function loadGarage(){
   if(cachedGarage)return cachedGarage;
-  const base={cash:1800,owned:["skyline","mustang","rally","gt"],selected:"skyline",levels:{},colors:{},finishes:{}};
+  const base={cash:1800,owned:["skyline","mustang"],selected:"skyline",levels:{},colors:{},finishes:{}};
   try{
     const saved=JSON.parse(localStorage.getItem(GARAGE_KEY)||"null");
     if(!saved||typeof saved!=="object"){cachedGarage=base;return cachedGarage}
