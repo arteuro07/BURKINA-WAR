@@ -24,7 +24,7 @@ export const GARAGE_KEY="euroRallyGarage_v1";
 let cachedGarage=null;
 export function loadGarage(){
   if(cachedGarage)return cachedGarage;
-  const base={cash:1800,owned:["skyline","mustang"],selected:"skyline",levels:{},colors:{},finishes:{},accessories:{}};
+  const base={cash:5000,owned:["skyline","mustang"],selected:"skyline",levels:{},colors:{},finishes:{},accessories:{}};
   try{
     const saved=JSON.parse(localStorage.getItem(GARAGE_KEY)||"null");
     if(!saved||typeof saved!=="object"){cachedGarage=base;return cachedGarage}
