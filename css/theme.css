@@ -87,3 +87,14 @@ body.quality-low #ui-global-actions button,body.quality-low .hud-box,body.qualit
 }
 
 #pwa-update[hidden]{display:none!important}#pwa-update{position:fixed;z-index:1200;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid #e8b94e;border-radius:9px;background:#e8b94e;color:#15130d;font-size:11px;font-weight:1000;white-space:nowrap;box-shadow:0 8px 28px #0009;touch-action:manipulation}
+
+/* Portrait guidance stays non-blocking: racing controls remain reachable. */
+#orientation-warning{z-index:9!important;pointer-events:none!important}
+@media(orientation:portrait) and (max-width:760px){
+ #orientation-warning{inset:calc(6px + env(safe-area-inset-top)) 50% auto auto!important;transform:translateX(50%);width:max-content;max-width:calc(100vw - 20px);height:auto!important;min-height:0!important;display:flex!important;flex-direction:row!important;gap:7px!important;padding:6px 10px!important;border:1px solid #ffd16655;border-radius:999px;background:#0b0e14d9!important;font-size:9px!important;line-height:1.2!important;letter-spacing:.06em!important;white-space:nowrap}
+ #orientation-warning:before{display:none!important}
+ #orientation-warning br{display:none}
+ #orientation-warning small{font-size:8px!important;letter-spacing:.04em!important}
+ #touch{z-index:40!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
+}
+#touch{z-index:40;isolation:isolate}
