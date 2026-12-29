@@ -3,7 +3,7 @@
 .ui-glass{background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:var(--radius);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.ui-title,.ui-primary{transform:skewX(-8deg)}.ui-primary{background:linear-gradient(110deg,#ff6a21,var(--accent-primary));color:white;border:0;font-weight:900;letter-spacing:.08em}
 body.quality-low .ui-glass,body.quality-low .ui-modal-card{background:var(--bg-panel-solid);backdrop-filter:none;-webkit-backdrop-filter:none}
 #orientation-warning{display:none;position:fixed;z-index:1000;inset:0;background:var(--bg-void);color:var(--text-main);align-items:center;justify-content:center;text-align:center;padding:30px;font-weight:900;letter-spacing:.12em}
-@media(orientation:portrait) and (max-width:760px){#orientation-warning{display:flex}}
+@media(orientation:portrait) and (max-width:760px){#orientation-warning{display:flex;flex-direction:column;gap:14px;font-size:clamp(18px,4vw,30px);line-height:1.5}#orientation-warning:before{content:"";display:block;width:54px;height:86px;border:3px solid var(--accent-cash);border-radius:10px;box-shadow:inset 0 0 0 4px #ffffff10;transform:rotate(90deg);margin:0 auto 8px}#orientation-warning small{display:block;color:var(--accent-cash);font-size:11px;letter-spacing:.18em}}
 
 #ui-global-actions{position:fixed;z-index:34;right:12px;top:max(10px,var(--safe-top));display:flex;gap:6px;pointer-events:auto}
 #ui-global-actions button{display:flex;align-items:center;gap:5px;min-height:48px;padding:6px 10px;border:1px solid var(--border-subtle);border-radius:10px;background:var(--bg-panel);color:var(--text-main);font-size:9px;font-weight:900;letter-spacing:.06em;backdrop-filter:blur(8px)}
