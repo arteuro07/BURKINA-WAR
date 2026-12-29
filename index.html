@@ -200,6 +200,30 @@ function buildTrack(key){
   ribbon(16,.005,shoulder);ribbon(12,.025,center);
   const dashMat=mat(cfg.surface==="GOUDRON"?0xe7e5d8:0xd8b17a);
   for(let i=0;i<60;i+=2){const t=i/60,p=sample(t),d=tangent(t),dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,2.1),dashMat);dash.position.set(p.x,.055,p.z);dash.rotation.y=Math.atan2(-d.x,-d.z);trackGroup.add(dash);}
+  // Détails de piste : vibreurs peints et glissières légères sur les circuits goudronnés.
+  if(cfg.surface==="GOUDRON"){
+    const curbGeo=new THREE.BoxGeometry(.42,.16,2.35);
+    const curbMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.86});
+    const curbs=new THREE.InstancedMesh(curbGeo,curbMat,120),curbDummy=new THREE.Object3D();
+    for(let i=0;i<120;i++){
+      const t=(i%60)/60,side=i<60?-1:1,p=sample(t),d=tangent(t),lat=new THREE.Vector3(d.z,0,-d.x).normalize();
+      p.addScaledVector(lat,side*6.05);
+      curbDummy.position.set(p.x,.13,p.z);curbDummy.rotation.y=Math.atan2(-d.x,-d.z);curbDummy.scale.set(1,1,1);curbDummy.updateMatrix();curbs.setMatrixAt(i,curbDummy.matrix);
+      curbs.setColorAt(i,new THREE.Color((i%6<3)?0xc84b3d:0xe8e5d8));
+    }
+    curbs.instanceMatrix.needsUpdate=true;if(curbs.instanceColor)curbs.instanceColor.needsUpdate=true;trackGroup.add(curbs);
+    const postGeo=new THREE.BoxGeometry(.18,.9,.18),railGeo=new THREE.BoxGeometry(.2,.24,4.2);
+    const postMat=new THREE.MeshStandardMaterial({color:0x777d80,metalness:.72,roughness:.48});
+    const railMat=new THREE.MeshStandardMaterial({color:0xb8bec0,metalness:.78,roughness:.4});
+    const posts=new THREE.InstancedMesh(postGeo,postMat,144),rails=new THREE.InstancedMesh(railGeo,railMat,144),guardDummy=new THREE.Object3D();
+    for(let i=0;i<144;i++){
+      const t=(i%72)/72,side=i<72?-1:1,p=sample(t),d=tangent(t),lat=new THREE.Vector3(d.z,0,-d.x).normalize(),yaw=Math.atan2(-d.x,-d.z);
+      p.addScaledVector(lat,side*8.35);
+      guardDummy.position.set(p.x,.46,p.z);guardDummy.rotation.y=yaw;guardDummy.scale.set(1,1,1);guardDummy.updateMatrix();posts.setMatrixAt(i,guardDummy.matrix);
+      guardDummy.position.y=.88;guardDummy.scale.set(1,1,1);guardDummy.updateMatrix();rails.setMatrixAt(i,guardDummy.matrix);
+    }
+    posts.instanceMatrix.needsUpdate=true;rails.instanceMatrix.needsUpdate=true;trackGroup.add(posts,rails);
+  }
   // Décor de circuit : panneaux sponsorisés, drapeaux, tribunes et arrivée.
   const sideAt=(t,side,offset)=>{const p=sample(t),d=tangent(t),v=new THREE.Vector3(d.z,0,-d.x).normalize();return p.addScaledVector(v,side*offset)};
   // Végétation basse et pierres sahéliennes : deux lots instanciés pour limiter les draw calls.
